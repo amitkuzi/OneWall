@@ -53,7 +53,7 @@ ok(/'ribs', 0, 48, 1/.test(js), 'spiral rib control present');
 // 4. session round-trip includes gridfinity state
 ok(/mode:\s*MODE\.mode/.test(js) && /gridfinity: \{ \.\.\.GP \}/.test(js),
    'session snapshot stores mode + GP');
-ok(/data\.gridfinity/.test(js) && /data\.mode === 'onewall'/.test(js),
+ok(/data\.gridfinity/.test(js) && /MODE_TABS\.some\(t => t\.id === data\.mode\)/.test(js),
    'session restore reads mode + GP back');
 
 // 5. STL export awareness
@@ -66,8 +66,16 @@ ok(/MODE\.mode === 'gridfinity'\)\s*\?\s*null : makeSigCarveGeometry\(\)/.test(j
 ok(/from '\.\/assets\/step-exporter\.js'/.test(js), 'imports ./assets/step-exporter.js');
 ok(/function exportBaseName\(\)/.test(js), 'filename stem factored out for both writers');
 ok(/async function prepareExportRoot\(/.test(js), 'carve factored out for both writers');
-ok((js.match(/prepareExportRoot\(/g) || []).length === 4,
-   'STL, STEP and 3MF all go through prepareExportRoot()');
+ok((js.match(/prepareExportRoot\(/g) || []).length === 2 &&
+   (js.match(/prepareOrReport\('(STL|STEP|3MF)'\)/g) || []).length === 3,
+   'STL, STEP and 3MF all go through prepareExportRoot() (via prepareOrReport)');
+
+// 5c. Trays tab
+ok(/\{ id: 'trays',\s+label: 'Trays' \}/.test(js), 'Trays tab registered in MODE_TABS');
+ok(/from '\.\/assets\/tray\.js'/.test(js), 'imports ./assets/tray.js');
+ok(/MODE\.mode === 'trays'\) \{\s*const r = rebuildTray\(\)/.test(js), 'rebuild() builds the tray in the Trays tab');
+ok(/tray: \{ \.\.\.TP, layout: TL\.layout/.test(js) && /data\.tray\.layout/.test(js), 'session round-trips the tray and its layout');
+ok(/id="tray-editor"/.test(html) && /data-act="v"/.test(html) && /data-act="grid"/.test(html), '2D compartment editor present');
 ok((js.match(/(?<!function )makeSigCarveGeometry\(\)/g) || []).length === 1,
    'signature carve has exactly one call site');
 ok(/exportBaseName\(\) \+ '\.stl'/.test(js) && /name \+ '\.step'/.test(js),

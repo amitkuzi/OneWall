@@ -347,24 +347,47 @@ export function exportSTEP(root, opts = {}) {
     faceIds.push(face);
   }
 
-  // ── Shell, solid, shape representation ─────────────────────
+  // ── Shells, solids, shape representation ───────────────────
+  // One solid per connected piece: a print layout (tray + lid + loose
+  // divider plates) has to arrive in CAD as separate bodies, not one
+  // shell that happens to be in several places. Pieces are the
+  // components of the welded vertex graph.
+  const uf = Int32Array.from({ length: nVerts }, (_, k) => k);
+  const find = v => { while (uf[v] !== v) v = uf[v] = uf[uf[v]]; return v; };
+  for (let t = 0; t < tris.length; t += 3) {
+    const a = find(tris[t]);
+    uf[find(tris[t + 1])] = a;
+    uf[find(tris[t + 2])] = a;
+  }
+  const pieces = new Map();
+  faceIds.forEach((f, k) => {
+    const r = find(tris[k * 3]);
+    if (!pieces.has(r)) pieces.set(r, []);
+    pieces.get(r).push(f);
+  });
+
   // CLOSED_SHELL takes the entire face list on one line. That line is
   // huge, so build it directly into parts instead of through emit().
-  flush();
-  const shell = next();
-  parts.push(`#${shell}=CLOSED_SHELL('',(`);
-  const CHUNK = 2000;
-  for (let i = 0; i < faceIds.length; i += CHUNK) {
-    const slice = faceIds.slice(i, i + CHUNK).map(f => '#' + f).join(',');
-    parts.push(i === 0 ? slice : ',' + slice);
+  const breps = [];
+  let n = 0;
+  for (const faces of pieces.values()) {
+    flush();
+    const shell = next();
+    parts.push(`#${shell}=CLOSED_SHELL('',(`);
+    const CHUNK = 2000;
+    for (let i = 0; i < faces.length; i += CHUNK) {
+      const slice = faces.slice(i, i + CHUNK).map(f => '#' + f).join(',');
+      parts.push(i === 0 ? slice : ',' + slice);
+    }
+    parts.push('));\n');
+    const brep = next();
+    const solidName = pieces.size > 1 ? `${name}_${++n}` : name;
+    emit(`#${brep}=MANIFOLD_SOLID_BREP('${S(solidName)}',#${shell});`);
+    breps.push(brep);
   }
-  parts.push('));\n');
-
-  const brep = next();
-  emit(`#${brep}=MANIFOLD_SOLID_BREP('${S(name)}',#${shell});`);
   const shapeRep = next();
   emit(`#${shapeRep}=ADVANCED_BREP_SHAPE_REPRESENTATION('${S(name)}',`
-     + `(#${originAxis},#${brep}),#${geoCtx});`);
+     + `(#${originAxis},${breps.map(b => '#' + b).join(',')}),#${geoCtx});`);
   emit(`#${next()}=SHAPE_DEFINITION_REPRESENTATION(#${pds},#${shapeRep});`);
   flush();
 
@@ -374,6 +397,7 @@ export function exportSTEP(root, opts = {}) {
     parts,
     triangles: faceIds.length,
     vertices:  nVerts,
+    solids:    breps.length,
     skipped,            // collinear slivers dropped
     collapsed,          // triangles welding reduced to a line
     nonManifoldEdges,   // edges with 3+ faces — shell is not a clean solid

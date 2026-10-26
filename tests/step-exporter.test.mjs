@@ -190,5 +190,21 @@ try { exportSTEP({ updateMatrixWorld() {}, traverse() {} }, { name: 'empty' }); 
 catch { threw = true; }
 ok(threw, 'empty scene throws instead of emitting an empty shell');
 
+// Disjoint pieces (a print layout: tray + lid + plates) are separate solids.
+{
+  const two = { isMesh: false, updateMatrixWorld() {}, traverse(cb) {
+    cb(this);
+    cb(fakeMesh(CUBE_POS, CUBE_IDX));
+    cb(fakeMesh(CUBE_POS, CUBE_IDX, [1,0,0,0, 0,1,0,0, 0,0,1,0, 5,0,0,1]));
+  } };
+  const res = exportSTEP(two, { name: 'pair' });
+  const txt = res.parts.join('');
+  ok(res.solids === 2 && (txt.match(/MANIFOLD_SOLID_BREP/g) || []).length === 2,
+     'two disjoint cubes → two MANIFOLD_SOLID_BREPs');
+  ok(/MANIFOLD_SOLID_BREP\('pair_1'/.test(txt) && /MANIFOLD_SOLID_BREP\('pair_2'/.test(txt),
+     'pieces are named name_1, name_2');
+  ok(exportSTEP(fakeMesh(CUBE_POS, CUBE_IDX), { name: 'one' }).solids === 1, 'one cube → one solid');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -16,8 +16,9 @@
 $ErrorActionPreference = 'Stop'
 
 # Product version (bump manually for real releases)
-$base  = 'v0.2'
+$base  = 'v0.3'
 $ts    = Get-Date -Format 'MMdd-HHmmss'
+$date  = Get-Date -Format 'yyyy-MM-dd'   # release date, ISO - shown in About
 $stamp = "${base}-${ts}"
 
 # Repo root = parent of /tools
@@ -39,8 +40,8 @@ $content   = [System.IO.File]::ReadAllText($html, $utf8NoBom)
 # in safe-ASCII (avoids any future encoding surprises).
 $middot = [char]0x00B7
 
-$verPattern  = '<span class="ver">[^<]+</span>'
-$verReplace  = "<span class=`"ver`">$stamp</span>"
+$verPattern  = '<span class="ver"[^>]*>[^<]+</span>'
+$verReplace  = "<span class=`"ver`" data-date=`"$date`">$stamp</span>"
 
 # Match "OneWall ` v0.1[trailing]" where ` is the middle dot.
 $footPattern = "OneWall $middot v0\.[0-9]+[A-Za-z0-9\-]*"

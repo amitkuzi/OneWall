@@ -30,6 +30,15 @@ LOW   ＼________／  bottom → wall transition
 The slicer spiralizes the outer perimeter into one nozzle-wide
 continuous wall — the model is delivered as a solid body.
 
+**Trays tab** (`index.html#trays`, v0.3) — an organiser tray with
+compartments: set the outside size, split it in the 2D top-view editor
+(select → split │ / ─, drag dividers, remove splits, equal grid), choose
+built-in dividers (one solid) or removable plates that sit in floor
+tracks and wall slots, add a lift-off lid or a stackable foot, and
+export STL / 3MF (one object per part) / STEP (one solid per part).
+Geometry: [`assets/tray.js`](assets/tray.js); spec:
+[`design/PRD-TRAYS.md`](design/PRD-TRAYS.md).
+
 ---
 
 ## Files

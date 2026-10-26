@@ -301,6 +301,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     right: auto !important; left: 0 !important;
   }
 
+  /* ── Trays: 2D compartment editor ───────────────────── */
+  #tray-editor {
+    position: fixed; left: 12px; bottom: 28px; z-index: 15; width: 340px; max-width: calc(100vw - 24px);
+    box-sizing: border-box; padding: 10px; border-radius: 10px;
+    background: var(--header-bg); border: 1px solid var(--border);
+    color: var(--fg); font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  #tray-editor[hidden] { display: none; }
+  #tray-editor .te-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  #tray-editor .te-head small { color: var(--muted); }
+  #te-svg { display: block; width: 100%; max-height: 230px; touch-action: none; user-select: none; }
+  #te-svg .te-wall { fill: rgba(127,127,127,.35); }
+  #te-svg .te-inner { fill: rgba(127,127,127,.12); }
+  #te-svg .te-cell rect { fill: rgba(106,166,255,.06); cursor: pointer; }
+  #te-svg .te-cell:hover rect { fill: rgba(106,166,255,.16); }
+  #te-svg .te-cell.sel rect { fill: rgba(106,166,255,.35); }
+  #te-svg .te-cell text { fill: var(--muted); text-anchor: middle; dominant-baseline: middle; pointer-events: none; font-family: ui-monospace, monospace; }
+  #te-svg .te-div rect { fill: var(--accent); }
+  #te-svg .te-div.v { cursor: ew-resize; }
+  #te-svg .te-div.h { cursor: ns-resize; }
+  #te-svg .te-div rect.hit { fill: transparent; }
+  #te-svg .te-div.sel rect:not(.hit) { fill: #6aa6ff; }
+  #tray-editor .te-tools { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  #tray-editor button {
+    background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 5px;
+    padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  #tray-editor button:hover { border-color: var(--accent); color: var(--accent); }
+  #tray-editor input[type=number] {
+    width: 52px; padding: 2px 4px; font: inherit; color: inherit;
+    background: transparent; border: 1px solid var(--border); border-radius: 4px;
+  }
+  #tray-editor input:disabled { opacity: .4; }
+  #te-sel { color: var(--muted); margin-top: 6px; }
+  #te-msg { color: #ffb020; margin: 4px 0 0; min-height: 1em; }
+  #te-msg:empty { display: none; }
+
   /* ── Cookie-consent banner ──────────────────────────── */
   #cookie-banner {
     position: fixed; bottom: 12px; left: 12px; right: 12px;
@@ -343,7 +381,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="brand">
     <span class="logo"><span class="one">One</span>Wall</span>
     <span class="tagline" data-i18n="tagline">Vase-Mode Containers &amp; Gridfinity Bins / Baseplates</span>
-    <span class="ver">v0.2-1017-154851</span>
+    <span class="ver" data-date="2026-10-26">v0.3-1026-090826</span>
   </div>
   <div id="mode-tabs" role="tablist" aria-label="Mode"></div>
   <nav>
@@ -371,6 +409,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button class="nav lang" id="btn-lang" title="Switch language">EN</button>
   </nav>
 </header>
+
+<!-- ───── Trays: 2D compartment editor (shown in the Trays tab) ───── -->
+<div id="tray-editor" hidden>
+  <div class="te-head"><b>Compartments</b><small>top view · clear mm · drag dividers (Shift = no snap)</small></div>
+  <svg id="te-svg" role="img" aria-label="Tray compartments, top view"></svg>
+  <div id="te-sel"></div>
+  <div class="te-tools">
+    <button data-act="v" title="Split the selected compartment with a vertical divider">Split │</button>
+    <button data-act="h" title="Split the selected compartment with a horizontal divider">Split ─</button>
+    <button data-act="del" title="Remove the selected divider, or merge the selected compartment with its neighbour">Remove split</button>
+    <label title="Clear width of the compartment before the selected divider">Before divider <input type="number" id="te-pos" step="0.5" disabled> mm</label>
+  </div>
+  <div class="te-tools">
+    Grid <input type="number" id="te-cols" min="1" max="30" step="1" aria-label="Columns"> ×
+    <input type="number" id="te-rows" min="1" max="30" step="1" aria-label="Rows">
+    <button data-act="grid">Equal grid</button>
+    <button data-act="open">Open tray</button>
+  </div>
+  <p id="te-msg" role="status"></p>
+</div>
 
 <!-- ───── Help modal (filled in Phase 2 with full param docs) ───── -->
 <dialog id="modal-help" class="ow-modal">
@@ -752,6 +810,10 @@ import('https://cdn.jsdelivr.net/npm/manifold-3d@3.5.4/manifold.js')
 import { CONTAINER_DEFAULTS, CONTAINER_KEYS, PATTERNS as CON_PATTERNS,
          buildContainer }
   from './assets/container.js';
+// Tray Studio — organiser tray with dividers (also unit-tested in Node)
+import { TRAY_DEFAULTS, TRAY_KEYS, MIN_CELL, gridLayout, splitCell, mergeCell, removeDivider,
+         setCut, planTray, buildTray, printLayout as trayPrintLayout }
+  from './assets/tray.js';
 // Gridfinity Creator — shared math module (also unit-tested in Node)
 import { buildBin as gfBuildBin, buildBaseplate as gfBuildPlate,
          planPlateTiles as gfPlanTiles, packBuildPlates as gfPackPlates,
@@ -842,6 +904,14 @@ const CP = { ...CONTAINER_DEFAULTS };
 const CV = { section: false };
 const CPC = { size: '', outer: '', lid: '', fillet: '', seal: '', engine: '', pattern: '', magnets: '',
               travel: '', strength: '', note: '' };
+
+// ── Tray Studio state ───────────────────────────────────────
+// TP mirrors TRAY_DEFAULTS; TL.layout is the split tree the 2D editor
+// edits (see assets/tray.js). TV only moves the preview.
+const TP = { ...TRAY_DEFAULTS };
+const TL = { layout: gridLayout(3, 2, TP.width - 2 * TP.wall, TP.depth - 2 * TP.wall, TP.div_t), cols: 3, rows: 2 };
+const TV = { view: 'assembled', sel: null };   // sel: { kind: 'cell' | 'div', path, idx }
+const TPC = { size: '', cells: '', parts: '', dividers: '', note: '' };
 
 // ── Printer / build plate ───────────────────────────────────
 // Not gridfinity-specific: "will this come off my printer?" is a
@@ -1159,7 +1229,8 @@ const BUILD_STAMP = (document.querySelector('#brand .ver')?.textContent || '').t
 document.getElementById('stats-stamp').textContent = BUILD_STAMP;
 // The About colophon read from a hand-typed copy of the stamp and went
 // stale every release — it reads the header now, like everything else.
-document.getElementById('about-stamp').textContent = BUILD_STAMP;
+const RELEASE_DATE = document.querySelector('#brand .ver')?.dataset.date || '';
+document.getElementById('about-stamp').textContent = BUILD_STAMP + (RELEASE_DATE ? ` · released ${RELEASE_DATE}` : '');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -1996,6 +2067,299 @@ function refreshContainerCalc(plan, mc) {
   conCalcCtrls.forEach(c => c.updateDisplay());
 }
 
+// ════════════════════════════════════════════════════════════
+//  TRAY STUDIO — organiser tray, built-in or removable dividers
+// ════════════════════════════════════════════════════════════
+// assets/tray.js plans the compartments and builds every part with
+// Manifold, so the tray needs MF: until it has loaded the canvas stays
+// empty and the status line says why.
+const trayPlateMat = new THREE.MeshPhysicalMaterial({ color: 0xe0a050, roughness: 0.55, clearcoat: 0.2 });
+let trayCache = null;
+function getTray() {
+  if (!MF) return null;
+  const key = JSON.stringify([TRAY_KEYS.map(k => TP[k]), TL.layout]);
+  if (trayCache && trayCache.key === key) return trayCache.built;
+  const built = buildTray(TP, TL.layout, MF);
+  trayCache = { key, built };
+  return built;
+}
+function trayGeom(part) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(part.p), 3));
+  g.setIndex(part.i);
+  const flat = g.toNonIndexed();           // flat shading: no smoothing across the sharp edges
+  g.dispose();
+  flat.computeVertexNormals();
+  flat.computeBoundingBox();
+  return flat;
+}
+// Parts as they go to the printer: lid flipped, plates flat, packed to
+// the usable width of the selected bed.
+function trayPrintParts(built) {
+  const bp = currentPlate();
+  return trayPrintLayout(built.parts, Math.max(60, bp.w - 2 * PRINTER.margin));
+}
+
+let trayFramed = false;
+function frameTray(plan) {
+  const r = Math.max(plan.W, plan.D) / 2;
+  controls.target.set(0, 0, plan.H * 0.3);
+  camera.position.set(r * 0.9, -r * 2.8, r * 2.2 + plan.H);
+  controls.update();
+}
+
+function rebuildTray() {
+  let built;
+  try { built = getTray(); }
+  catch (err) {
+    console.error('OneWall tray build failed:', err);
+    return { note: '  ⚠ tray build failed: ' + err.message + ' — undo the last change or reset the layout (Open tray)', tris: 0, bed: null };
+  }
+  if (!built) return { note: '  loading the geometry engine (manifold-3d)… if this stays, check the network and reload', tris: 0, bed: null };
+  const { plan } = built;
+  bayRoot = new THREE.Group();
+  const bp = currentPlate();
+  let tris = 0, layW = plan.W, layD = plan.D;
+  if (TV.view === 'print') {
+    const lay = trayPrintParts(built);
+    layW = lay.width; layD = lay.depth;
+    for (const p of lay.parts) {
+      const m = new THREE.Mesh(trayGeom(p), p.kind === 'plate' ? trayPlateMat : material);
+      m.name = p.name;
+      bayRoot.add(m);
+      tris += p.i.length / 3;
+    }
+  } else {
+    for (const p of built.parts) {
+      let mat = p.kind === 'plate' ? trayPlateMat : material;
+      const m = new THREE.Mesh(trayGeom(p), mat);
+      if (p.kind === 'lid') {
+        // lifted and see-through, so the compartments stay visible
+        m.material = material.clone();
+        m.material.transparent = true; m.material.opacity = 0.35; m.material.depthWrite = false;
+        m.position.z = Math.max(12, plan.H * 0.5);
+      }
+      m.name = p.name;
+      bayRoot.add(m);
+      tris += p.i.length / 3;
+    }
+    const hl = trayHighlight(plan);
+    if (hl) bayRoot.add(hl);
+  }
+  printGroup.add(bayRoot);
+  if (!trayFramed) { frameTray(plan); trayFramed = true; }
+
+  const cells = plan.cells.length;
+  let note = `${plan.W}×${plan.D}×${plan.H} mm · ${cells} compartment${cells === 1 ? '' : 's'}`
+           + (plan.divs.length ? ` · ${plan.divs.length} ${plan.removable ? 'removable' : 'built-in'} divider${plan.divs.length === 1 ? '' : 's'}, ${(plan.zTop - plan.zFloor).toFixed(1)} mm tall` : '')
+           + ` · ${built.parts.length} part${built.parts.length === 1 ? '' : 's'}`
+           + (TV.view === 'print' ? ` · print layout ${layW.toFixed(0)}×${layD.toFixed(0)} mm` : '');
+  if (layW > bp.w - 2 * PRINTER.margin || layD > bp.d - 2 * PRINTER.margin)
+    note += `  ⚠ ${TV.view === 'print' ? 'print layout' : 'tray'} is larger than the usable bed of ${bp.name}`
+          + (TV.view === 'print' ? ' — print the parts in several jobs' : '');
+  else if (bp.h && plan.H > bp.h)
+    note += `  ⚠ taller than the build height of ${bp.name}`;
+  for (const w of plan.warnings) note += `  ⚠ ${w}`;
+  refreshTrayCalc(plan, built);
+  return { plan, note, tris, bed: TV.view === 'print' ? { w: bp.w, d: bp.d } : bp };
+}
+
+// The compartment or divider picked in the 2D editor, shown in 3D.
+function trayHighlight(plan) {
+  const s = TV.sel;
+  if (!s) return null;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x6aa6ff, transparent: true, opacity: 0.45, depthWrite: false });
+  if (s.kind === 'cell') {
+    const c = plan.cells.find(c => samePath(c.path, s.path));
+    if (!c) return null;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(c.w, c.d), mat);
+    m.position.set((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, plan.zFloor + 0.05);
+    return m;
+  }
+  const d = plan.divs.find(d => samePath(d.path, s.path) && d.idx === s.idx);
+  if (!d) return null;
+  const len = d.a1 - d.a0, h = Math.max(plan.zTop - plan.zFloor, 0.5);
+  const g = new THREE.BoxGeometry(d.dir === 'v' ? plan.t + 0.4 : len, d.dir === 'v' ? len : plan.t + 0.4, h + 0.4);
+  const m = new THREE.Mesh(g, mat);
+  const mid = (d.a0 + d.a1) / 2;
+  m.position.set(d.dir === 'v' ? d.c : mid, d.dir === 'v' ? mid : d.c, plan.zFloor + h / 2);
+  return m;
+}
+const samePath = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+let trayCalcCtrls = [];
+function refreshTrayCalc(plan, built) {
+  const f1 = v => (+v).toFixed(1);
+  TPC.size = `${f1(plan.iw)} × ${f1(plan.id)} mm clear inside, floor ${f1(plan.floor)} mm`;
+  TPC.cells = `${plan.cells.length}: ` + plan.cells.slice(0, 6).map(c => `${f1(c.w)}×${f1(c.d)}`).join(', ')
+            + (plan.cells.length > 6 ? ', …' : '');
+  TPC.dividers = plan.divs.length
+    ? `${plan.removable ? 'removable plates, ' + plan.fit.toFixed(2) + ' mm fit, ' + f1(plan.trackD) + ' mm tracks' : 'built-in'}, top ${f1(plan.gap)} mm below the rim`
+    : 'none — open tray';
+  TPC.parts = built.parts.map(p => p.name).join(', ');
+  TPC.note = plan.warnings.length ? plan.warnings[0] : 'ok';
+  trayCalcCtrls.forEach(c => c.updateDisplay());
+  drawTrayEditor(plan);
+}
+
+// ── 2D compartment editor (top view, clear interior mm) ─────
+const teRoot = document.getElementById('tray-editor');
+const teSvg  = document.getElementById('te-svg');
+const teMsg  = document.getElementById('te-msg');
+const tePos  = document.getElementById('te-pos');
+const SVGNS = 'http://www.w3.org/2000/svg';
+let tePlan = null, teDrag = null;
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function trayEditorPlan() { return tePlan || planTray(TP, TL.layout); }
+function drawTrayEditor(plan) {
+  tePlan = plan;
+  if (MODE.mode !== 'trays') return;
+  const pad = 4;
+  teSvg.setAttribute('viewBox', `${-plan.W / 2 - pad} ${-plan.D / 2 - pad} ${plan.W + 2 * pad} ${plan.D + 2 * pad}`);
+  teSvg.replaceChildren();
+  // top view: +y (the back of the tray) is up, so SVG y = −tray y
+  const r = Math.min(plan.R, plan.W / 2, plan.D / 2);
+  svgEl('rect', { x: -plan.W / 2, y: -plan.D / 2, width: plan.W, height: plan.D, rx: r, class: 'te-wall' }, teSvg);
+  svgEl('rect', { x: -plan.iw / 2, y: -plan.id / 2, width: plan.iw, height: plan.id, rx: plan.ri, class: 'te-inner' }, teSvg);
+  const fs = Math.max(3, Math.min(plan.W, plan.D) / 22);
+  for (const c of plan.cells) {
+    const sel = TV.sel && TV.sel.kind === 'cell' && samePath(TV.sel.path, c.path);
+    const g = svgEl('g', { class: 'te-cell' + (sel ? ' sel' : '') }, teSvg);
+    svgEl('rect', { x: c.x0, y: -c.y1, width: Math.max(c.w, 0), height: Math.max(c.d, 0) }, g);
+    if (c.w > fs * 3 && c.d > fs * 1.4) {
+      const t = svgEl('text', { x: (c.x0 + c.x1) / 2, y: -(c.y0 + c.y1) / 2, 'font-size': fs }, g);
+      t.textContent = `${c.w.toFixed(1)} × ${c.d.toFixed(1)}`;
+    }
+    g.addEventListener('pointerdown', e => { e.stopPropagation(); selectTray({ kind: 'cell', path: c.path }); });
+  }
+  for (const d of plan.divs) {
+    const sel = TV.sel && TV.sel.kind === 'div' && samePath(TV.sel.path, d.path) && TV.sel.idx === d.idx;
+    const v = d.dir === 'v', grab = Math.max(plan.t, 3);
+    const g = svgEl('g', { class: 'te-div' + (sel ? ' sel' : '') + (v ? ' v' : ' h') }, teSvg);
+    const rect = v ? { x: d.c - plan.t / 2, y: -d.a1, width: plan.t, height: d.a1 - d.a0 }
+                   : { x: d.a0, y: -(d.c + plan.t / 2), width: d.a1 - d.a0, height: plan.t };
+    svgEl('rect', rect, g);
+    // a wider invisible hit area — a 1.6 mm divider is too thin to grab
+    svgEl('rect', v ? { ...rect, x: d.c - grab / 2, width: grab, class: 'hit' }
+                    : { ...rect, y: -(d.c + grab / 2), height: grab, class: 'hit' }, g);
+    g.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      selectTray({ kind: 'div', path: d.path, idx: d.idx });
+      teDrag = { path: d.path, idx: d.idx, id: e.pointerId };
+      teSvg.setPointerCapture(e.pointerId);
+    });
+  }
+  const s = TV.sel, info = document.getElementById('te-sel');
+  const sd = s && s.kind === 'div' ? plan.divs.find(d => samePath(d.path, s.path) && d.idx === s.idx) : null;
+  const sc = s && s.kind === 'cell' ? plan.cells.find(c => samePath(c.path, s.path)) : null;
+  tePos.disabled = !sd;
+  if (sd && document.activeElement !== tePos) tePos.value = (sd.c - plan.t / 2 - (sd.lo - MIN_CELL - plan.t / 2)).toFixed(1);
+  if (!sd && document.activeElement !== tePos) tePos.value = '';
+  info.textContent = sd ? `divider · ${sd.dir === 'v' ? 'vertical' : 'horizontal'} · ${(sd.a1 - sd.a0).toFixed(1)} mm long`
+                   : sc ? `compartment · ${sc.w.toFixed(1)} × ${sc.d.toFixed(1)} mm clear`
+                   : 'nothing selected — click a compartment or a divider';
+}
+function selectTray(sel) {
+  TV.sel = sel;
+  teMsg.textContent = '';
+  drawTrayEditor(trayEditorPlan());
+  scheduleRebuild();
+}
+function svgPoint(e) {
+  const pt = teSvg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(teSvg.getScreenCTM().inverse());
+  return { x: p.x, y: -p.y };
+}
+// Moves divider (path, idx) so its centre is at `c` mm, kept inside the
+// range that leaves every neighbouring compartment ≥ MIN_CELL.
+function moveDivider(path, idx, c, snap = true) {
+  const plan = trayEditorPlan();
+  const d = plan.divs.find(x => samePath(x.path, path) && x.idx === idx);
+  if (!d) return;
+  if (d.hi < d.lo) { teMsg.textContent = 'This divider cannot move: the compartments beside it are already at the 5 mm minimum.'; return; }
+  if (snap) {                                        // whole mm of clear width before the divider
+    const prevEdge = d.lo - MIN_CELL - plan.t / 2;
+    c = prevEdge + Math.round(c - plan.t / 2 - prevEdge) + plan.t / 2;
+  }
+  c = Math.min(d.hi, Math.max(d.lo, c));
+  TL.layout = setCut(TL.layout, path, idx, (c - d.r0) / (d.r1 - d.r0));
+  drawTrayEditor(planTray(TP, TL.layout));
+  scheduleRebuild();
+}
+teSvg.addEventListener('pointermove', e => {
+  if (!teDrag || e.pointerId !== teDrag.id) return;
+  const plan = trayEditorPlan();
+  const d = plan.divs.find(x => samePath(x.path, teDrag.path) && x.idx === teDrag.idx);
+  if (!d) return;
+  const p = svgPoint(e);
+  moveDivider(teDrag.path, teDrag.idx, d.dir === 'v' ? p.x : p.y, !e.shiftKey);
+});
+const teEnd = e => { if (teDrag && e.pointerId === teDrag.id) teDrag = null; };
+teSvg.addEventListener('pointerup', teEnd);
+teSvg.addEventListener('pointercancel', teEnd);
+teSvg.addEventListener('pointerdown', () => { TV.sel = null; drawTrayEditor(trayEditorPlan()); scheduleRebuild(); });
+
+function trayAction(act) {
+  const plan = trayEditorPlan();
+  const s = TV.sel;
+  teMsg.textContent = '';
+  if (act === 'v' || act === 'h') {
+    // nothing selected on an open tray: split the whole interior
+    const path = s && s.kind === 'cell' ? s.path : plan.cells.length === 1 ? plan.cells[0].path : null;
+    if (!path) { teMsg.textContent = 'Select a compartment first, then split it.'; return; }
+    const c = plan.cells.find(c => samePath(c.path, path));
+    const span = act === 'v' ? c.w : c.d;
+    if (span < 2 * MIN_CELL + plan.t) {
+      teMsg.textContent = `Too narrow to split: ${span.toFixed(1)} mm, needs ≥ ${(2 * MIN_CELL + plan.t).toFixed(1)} mm (two ${MIN_CELL} mm compartments + the divider).`;
+      return;
+    }
+    TL.layout = splitCell(TL.layout, path, act);
+    TV.sel = null;
+  } else if (act === 'del') {
+    if (!s) { teMsg.textContent = 'Select a divider (or a compartment) to remove its split.'; return; }
+    if (s.kind === 'cell' && !s.path.length) { teMsg.textContent = 'The tray is already one open compartment.'; return; }
+    TL.layout = s.kind === 'div' ? removeDivider(TL.layout, s.path, s.idx) : mergeCell(TL.layout, s.path);
+    TV.sel = null;
+  } else if (act === 'grid' || act === 'open') {
+    const cols = act === 'open' ? 1 : Math.round(+document.getElementById('te-cols').value);
+    const rows = act === 'open' ? 1 : Math.round(+document.getElementById('te-rows').value);
+    if (!(cols >= 1 && rows >= 1 && cols <= 30 && rows <= 30)) {
+      teMsg.textContent = 'Grid needs whole numbers from 1 to 30 for columns and rows.'; return;
+    }
+    const cw = (plan.iw - (cols - 1) * plan.t) / cols, cd = (plan.id - (rows - 1) * plan.t) / rows;
+    if (cw < MIN_CELL || cd < MIN_CELL) {
+      teMsg.textContent = `${cols}×${rows} leaves ${cw.toFixed(1)} × ${cd.toFixed(1)} mm compartments — below the 5 mm minimum. Use fewer cells or a bigger tray.`;
+      return;
+    }
+    TL.cols = cols; TL.rows = rows;
+    TL.layout = gridLayout(cols, rows, plan.iw, plan.id, plan.t);
+    TV.sel = null;
+  }
+  drawTrayEditor(planTray(TP, TL.layout));
+  scheduleRebuild();
+}
+teRoot.querySelectorAll('button[data-act]').forEach(b => b.onclick = () => trayAction(b.dataset.act));
+tePos.addEventListener('change', () => {
+  const s = TV.sel, plan = trayEditorPlan();
+  const d = s && s.kind === 'div' && plan.divs.find(x => samePath(x.path, s.path) && x.idx === s.idx);
+  const v = +tePos.value;
+  if (!d) return;
+  if (!Number.isFinite(v)) { teMsg.textContent = 'Type a number of millimetres.'; return; }
+  const prevEdge = d.lo - MIN_CELL - plan.t / 2;
+  const want = prevEdge + v + plan.t / 2;
+  moveDivider(s.path, s.idx, want, false);
+  if (want < d.lo - 1e-6 || want > d.hi + 1e-6)
+    teMsg.textContent = `Clamped: the compartment before this divider can be ${(d.lo - prevEdge - plan.t / 2).toFixed(1)}–${(d.hi - prevEdge - plan.t / 2).toFixed(1)} mm.`;
+});
+document.getElementById('te-cols').value = TL.cols;
+document.getElementById('te-rows').value = TL.rows;
+
 let lastPlan = null;   // tile plan behind the current preview, if any
 
 function rebuild() {
@@ -2072,6 +2436,11 @@ function rebuild() {
       console.error('OneWall container build failed:', err);
       note = '  ⚠ container build failed: ' + err.message;
     }
+  } else if (MODE.mode === 'trays') {
+    const r = rebuildTray();
+    note = '  ' + r.note.trim();
+    tris = r.tris; verts = r.tris * 3;
+    if (r.bed) beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
   } else {
     const g = buildGeometry();
     binMesh = new THREE.Mesh(g.geom, material);
@@ -2104,11 +2473,11 @@ function updateSigBadge() {
   const txt   = document.getElementById('sig-badge-text');
   const gf = MODE.mode === 'gridfinity';
   const by = MODE.mode === 'bayonet';
-  const co = MODE.mode === 'container';
+  const co = MODE.mode === 'container' || MODE.mode === 'trays';
   const on = !gf && !by && !co && !P.sealed && P.sig_enabled && P.sig_text && svaseFont;
   badge.classList.toggle('off', !on);
   txt.textContent = P.sealed ? '(sealed — no text)'
-    : co ? '(none — container)'
+    : co ? `(none — ${MODE.mode === 'trays' ? 'tray' : 'container'})`
     : by ? '(none — bayonet)'
     : gf ? '(none — gridfinity)'
     : P.sig_enabled ? (P.sig_text || '(empty)')
@@ -2196,6 +2565,7 @@ const MODE_TABS = [
   { id: 'gridfinity', label: 'Gridfinity' },
   { id: 'bayonet',   label: 'Bayonet' },
   { id: 'container', label: 'Container' },
+  { id: 'trays',     label: 'Trays' },
 ];
 const modeCtl = gui.add(MODE, 'mode', MODE_TABS.map(t => t.id))
    .name('Mode')
@@ -2597,6 +2967,41 @@ plateForm.addEventListener('submit', ev => {
   window.owTrack && owTrack('build_plate_add', { w, d });
 });
 
+// — Trays folder (hidden until Mode = trays) —
+// Manifold builds a tray in a few ms, so edits rebuild on the next frame.
+const fTray = gui.addFolder('Tray');
+const fTraySize = fTray.addFolder('Size (outside, mm)');
+fTraySize.add(TP, 'width', 20, 400, 1).name('Width').onChange(scheduleRebuild);
+fTraySize.add(TP, 'depth', 20, 400, 1).name('Depth').onChange(scheduleRebuild);
+fTraySize.add(TP, 'height', 6, 200, 1).name('Height').onChange(scheduleRebuild);
+fTraySize.add(TP, 'wall', 0.8, 6, 0.1).name('Wall').onChange(scheduleRebuild);
+fTraySize.add(TP, 'floor', 0.6, 6, 0.1).name('Floor').onChange(scheduleRebuild);
+fTraySize.add(TP, 'corner_r', 0, 30, 0.5).name('Corner radius').onChange(scheduleRebuild);
+const fTrayDiv = fTray.addFolder('Dividers');
+fTrayDiv.add(TP, 'dividers', { 'Built-in — one solid part': 'builtin', 'Removable — plates in floor tracks': 'removable' })
+  .name('Type').onChange(scheduleRebuild);
+fTrayDiv.add(TP, 'div_t', 0.8, 5, 0.1).name('Thickness (mm)').onChange(scheduleRebuild);
+fTrayDiv.add(TP, 'rim_gap', 0, 50, 0.5).name('Space below rim (mm)').onChange(scheduleRebuild);
+fTrayDiv.add(TP, 'fit', 0, 0.8, 0.05).name('Removable: fit per side (mm)').onChange(scheduleRebuild);
+fTrayDiv.add(TP, 'track_depth', 0.4, 3, 0.1).name('Removable: track depth (mm)').onChange(scheduleRebuild);
+const fTrayLid = fTray.addFolder('Lid & stacking');
+fTrayLid.add(TP, 'lid').name('Lift-off lid').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'lid_t', 1, 6, 0.1).name('Lid plate (mm)').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'lid_lip', 1, 15, 0.5).name('Lid lip depth (mm)').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'lid_fit', 0, 1, 0.05).name('Lid fit (mm)').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'stack').name('Stackable foot').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'stack_h', 1, 10, 0.5).name('Foot height (mm)').onChange(scheduleRebuild);
+fTrayLid.add(TP, 'stack_fit', 0, 1, 0.05).name('Foot fit (mm)').onChange(scheduleRebuild);
+fTray.add(TV, 'view', { 'Assembled': 'assembled', 'Print layout': 'print' }).name('View').onChange(scheduleRebuild);
+const fTrayCalc = fTray.addFolder('Calculated');
+trayCalcCtrls = [
+  fTrayCalc.add(TPC, 'size').name('Inside').disable(),
+  fTrayCalc.add(TPC, 'cells').name('Compartments').disable(),
+  fTrayCalc.add(TPC, 'dividers').name('Dividers').disable(),
+  fTrayCalc.add(TPC, 'parts').name('Parts').disable(),
+  fTrayCalc.add(TPC, 'note').name('Note').disable(),
+];
+
 let expStlCtl = null;   // the STL button — its label depends on the mode
 
 // Show only the folders relevant to the active mode.
@@ -2605,11 +3010,15 @@ function applyMode() {
   const gf = MODE.mode === 'gridfinity';
   const by = MODE.mode === 'bayonet';
   const co = MODE.mode === 'container';
-  ONEWALL_FOLDERS.forEach(f => (gf || by || co) ? f.hide() : f.show());
+  const tr = MODE.mode === 'trays';
+  ONEWALL_FOLDERS.forEach(f => (gf || by || co || tr) ? f.hide() : f.show());
   gf ? fGf.show() : fGf.hide();
   by ? fBy.show() : fBy.hide();
   co ? fCo.show() : fCo.hide();
-  if (expStlCtl) expStlCtl.name(by || co ? 'Download STL (print layout)' : 'Download STL (engraved)');
+  tr ? fTray.show() : fTray.hide();
+  teRoot.hidden = !tr;
+  if (tr) drawTrayEditor(planTray(TP, TL.layout));
+  if (expStlCtl) expStlCtl.name(by || co || tr ? 'Download STL (print layout)' : 'Download STL (engraved)');
   tabsEl.querySelectorAll('a').forEach(b =>
     b.setAttribute('aria-selected', String(b.dataset.mode === MODE.mode)));
   modeCtl.updateDisplay();
@@ -2620,6 +3029,7 @@ function applyMode() {
 fGf.hide();
 fBy.hide();
 fCo.hide();
+fTray.hide();
 { MODE.mode = modeFromHash() || MODE.mode;
   const t = window.owTrack; window.owTrack = null; applyMode(); window.owTrack = t; } // initial tab state, not a user switch
 
@@ -2672,6 +3082,7 @@ function snapshotSession() {
     gridfinity: { ...GP },
     bayonet: { ...BP, view: BV.view, engage: BV.engage },
     container: { ...CP },
+    tray: { ...TP, layout: TL.layout, view: TV.view },
     printer: { ...PRINTER },
     // Carried along so a session that selects a custom printer still
     // resolves it on a machine that has never cached that printer.
@@ -2748,7 +3159,15 @@ function restoreSession(data) {
     fCo.controllersRecursive().forEach(c => c.updateDisplay());
     syncContainerGui();
   }
-  if (data.mode === 'onewall' || data.mode === 'gridfinity' || data.mode === 'bayonet' || data.mode === 'container') {
+  if (data.tray) {
+    for (const k of Object.keys(TP))
+      if (k in data.tray) TP[k] = data.tray[k];
+    if (data.tray.layout && typeof data.tray.layout === 'object') TL.layout = data.tray.layout;
+    if (data.tray.view) TV.view = data.tray.view;
+    TV.sel = null;
+    fTray.controllersRecursive().forEach(c => c.updateDisplay());
+  }
+  if (MODE_TABS.some(t => t.id === data.mode)) {
     MODE.mode = data.mode;
     applyMode();
   }
@@ -2873,6 +3292,21 @@ function makeSigCarveGeometry() {
 async function prepareExportRoot(fmt) {
   // Bayonet parts go out exactly as laid out on the bed: no signature,
   // no carve. The geometries are clones — the caller disposes them.
+  if (MODE.mode === 'trays') {
+    const built = getTray();
+    if (!built) throw new Error('the geometry engine (manifold-3d) has not loaded — check the network and reload the page');
+    const root = new THREE.Group();
+    const owned = [];
+    for (const p of trayPrintParts(built).parts) {
+      const g = trayGeom(p);
+      const m = new THREE.Mesh(g, material);
+      m.name = p.name;
+      root.add(m);
+      owned.push(g);
+    }
+    root.updateMatrixWorld(true);
+    return { exportRoot: root, carvedMesh: null, sigGeom: null, carveOK: false, owned };
+  }
   if (MODE.mode === 'bayonet' || MODE.mode === 'container') {
     const root = new THREE.Group();
     const owned = [];
@@ -2954,6 +3388,17 @@ async function prepareExportRoot(fmt) {
   return { exportRoot, carvedMesh, sigGeom, carveOK };
 }
 
+// prepareExportRoot, but a failure lands on the status line (what failed,
+// why, what to do) instead of an unhandled rejection. null = nothing to write.
+async function prepareOrReport(fmt) {
+  try { return await prepareExportRoot(fmt); }
+  catch (err) {
+    console.error(`OneWall ${fmt} export failed:`, err);
+    stats.textContent = `⚠ ${fmt} export failed: ${err.message}`;
+    return null;
+  }
+}
+
 function disposeExportRoot({ carvedMesh, sigGeom, owned }) {
   if (owned) owned.forEach(g => g.dispose());
   if (carvedMesh) carvedMesh.geometry.dispose();
@@ -2984,6 +3429,11 @@ function autoExportBaseName() {
   // Fractional cell counts carry float noise from the slider — trim
   // them so the filename reads 3.5, not 3.5000000000000004.
   const num = v => String(+(+v).toFixed(2));
+  if (MODE.mode === 'trays') {
+    const n = planTray(TP, TL.layout).cells.length;
+    return `tray_${num(TP.width)}x${num(TP.depth)}x${num(TP.height)}_${n}cell${n === 1 ? '' : 's'}`
+      + (n > 1 ? '_' + TP.dividers : '') + (TP.lid ? '_lid' : '') + (TP.stack ? '_stack' : '');
+  }
   if (MODE.mode === 'container') {
     const b = getContainer().plan.box;
     return `container_${num(b.volume)}ml_d${num(2 * b.radius)}x${num(b.height)}`
@@ -3035,7 +3485,8 @@ async function exportSTL() {
   stats.textContent = 'preparing STL…';
   await new Promise(r => requestAnimationFrame(r));
 
-  const prep = await prepareExportRoot('STL');
+  const prep = await prepareOrReport('STL');
+  if (!prep) return;
   const stl  = exp.parse(prep.exportRoot, { binary: true });
   downloadBlob(new Blob([stl], { type: 'application/octet-stream' }),
                exportBaseName() + '.stl');
@@ -3051,7 +3502,8 @@ async function exportStepFile() {
   stats.textContent = 'preparing STEP…';
   await new Promise(r => requestAnimationFrame(r));
 
-  const prep = await prepareExportRoot('STEP');
+  const prep = await prepareOrReport('STEP');
+  if (!prep) return;
   try {
     const t0 = performance.now();
     const name = exportBaseName();
@@ -3098,7 +3550,8 @@ async function export3MF() {
   stats.textContent = 'preparing 3MF…';
   await new Promise(r => requestAnimationFrame(r));
 
-  const prep = await prepareExportRoot('3MF');
+  const prep = await prepareOrReport('3MF');
+  if (!prep) return;
   try {
     const t0   = performance.now();
     const name = exportBaseName();
@@ -3128,7 +3581,7 @@ async function export3MF() {
 // ── Top-bar menus (File / Export) ──
 const menuSTL = document.getElementById('mi-stl');
 expStlCtl = { name(t) { menuSTL.querySelector('b').textContent = t; return this; } };
-expStlCtl.name(MODE.mode === 'bayonet' || MODE.mode === 'container' ? 'Download STL (print layout)' : 'Download STL (engraved)');
+expStlCtl.name(['bayonet', 'container', 'trays'].includes(MODE.mode) ?'Download STL (print layout)' : 'Download STL (engraved)');
 document.getElementById('mi-stl').onclick  = exportSTL;
 document.getElementById('mi-step').onclick = exportStepFile;
 document.getElementById('mi-3mf').onclick  = export3MF;
