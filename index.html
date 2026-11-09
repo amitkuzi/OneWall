@@ -381,7 +381,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="brand">
     <span class="logo"><span class="one">One</span>Wall</span>
     <span class="tagline" data-i18n="tagline">Vase-Mode Containers &amp; Gridfinity Bins / Baseplates</span>
-    <span class="ver" data-date="2026-10-26">v0.3-1026-090826</span>
+    <span class="ver" data-date="2026-11-09" data-status="released" data-planned-date="2026-11-09">v0.3.1</span>
   </div>
   <div id="mode-tabs" role="tablist" aria-label="Mode"></div>
   <nav>
@@ -823,6 +823,7 @@ import { buildBin as gfBuildBin, buildBaseplate as gfBuildPlate,
 import { exportSTEP as meshToSTEP } from './assets/step-exporter.js';
 // 3MF writer — mm-native, one object per tile (also unit-tested in Node)
 import { exportThreeMF as meshTo3MF } from './assets/threemf-exporter.js';
+import { carveVaseMesh } from './assets/vase-export.js';
 
 // ════════════════════════════════════════════════════════════
 //  PARAMETERS — mirror of onewall.scad
@@ -1224,13 +1225,15 @@ const statsRoot = document.getElementById('stats');        // container
 
 // Pull the build stamp out of the header chip and pin it inside the
 // stats panel so the current build is always visible without opening
-// the About modal. Single source of truth: `#brand .ver`.
+// the About modal. Generated from canonical release.json by tools/stamp.ps1.
 const BUILD_STAMP = (document.querySelector('#brand .ver')?.textContent || '').trim();
 document.getElementById('stats-stamp').textContent = BUILD_STAMP;
 // The About colophon read from a hand-typed copy of the stamp and went
 // stale every release — it reads the header now, like everything else.
 const RELEASE_DATE = document.querySelector('#brand .ver')?.dataset.date || '';
-document.getElementById('about-stamp').textContent = BUILD_STAMP + (RELEASE_DATE ? ` · released ${RELEASE_DATE}` : '');
+const RELEASE_STATUS = document.querySelector('#brand .ver')?.dataset.status || 'released';
+const PLANNED_DATE = document.querySelector('#brand .ver')?.dataset.plannedDate || '';
+document.getElementById('about-stamp').textContent = BUILD_STAMP + (RELEASE_DATE ? ` · released ${RELEASE_DATE}` : ` · not released${PLANNED_DATE ? ` · planned ${PLANNED_DATE}` : ''}`);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -1332,7 +1335,7 @@ function buildSigMesh() {
   const geom = new TextGeometry(P.sig_text, {
     font: svaseFont,
     size: P.sig_size,
-    depth: P.sig_depth,
+    height: P.sig_depth, // TextGeometry r160 uses height, not depth.
     curveSegments: 4,
     bevelEnabled: false,
   });
@@ -3238,14 +3241,16 @@ function saveSession() {
 
 // — Export STL with carved signature —
 // We build the text mesh, position it overlapping the bin's bottom
-// 0.2 mm layer, and SUBTRACT it from the bin via three-bvh-csg.
+// 0.2 mm layer, and SUBTRACT it from the bin via the exact manifold engine.
 // The result is a single solid with the @Amitkuzi text carved into
 // the underside — vase-mode compatible (no extra solids, no
 // supports needed).
 const exp = new STLExporter();
 
 function makeSigCarveGeometry() {
-  if (P.sealed || !P.sig_enabled || !P.sig_text || !svaseFont) return null;
+  if (P.sealed || !P.sig_enabled || !P.sig_text) return null;
+  if (!svaseFont) throw new Error('Signature font not loaded; wait and retry export');
+  if (!Number.isFinite(P.sig_depth) || P.sig_depth <= 0) throw new Error('Signature depth must be positive');
   // Total cutter height — overshoots the bin's bottom by `margin` so
   // the subtraction has a clean exit surface.
   const margin = 0.3;
@@ -3253,7 +3258,7 @@ function makeSigCarveGeometry() {
   let geom = new TextGeometry(P.sig_text, {
     font: svaseFont,
     size: P.sig_size,
-    depth: carveH,
+    height: carveH, // TextGeometry r160 uses height; depth silently defaults to 50 mm.
     curveSegments: 6,
     bevelEnabled: false,
   });
@@ -3269,7 +3274,7 @@ function makeSigCarveGeometry() {
   //          bottom of text at z = -margin (sticks out below the bin).
   geom.translate(0, 0, (P.sig_depth - margin) / 2);
 
-  // three-bvh-csg works best on INDEXED manifold geometry. TextGeometry
+  // Recover shared positions before the exact manifold subtraction. TextGeometry
   // ships as a non-indexed soup of triangles → merge identical verts
   // to recover a proper index buffer and shared edges between chars.
   try {
@@ -3281,11 +3286,9 @@ function makeSigCarveGeometry() {
   return geom;
 }
 
-// Build the geometry both exporters ship: the bin with the signature
-// carved out of its underside, or — when CSG is unavailable or the
-// signature is off — the raw preview group. STL and STEP must never
-// diverge here, so the carve lives in one place and each writer just
-// serializes whatever `exportRoot` comes back as.
+// Build the geometry shared by STL, STEP and 3MF. Requested engraving uses
+// exact booleans and fails closed. Plain geometry is returned only when the
+// signature is deliberately disabled or the selected mode has none.
 //
 // Caller owns the returned geometry: call disposeExportRoot() when the
 // file has been written.
@@ -3325,64 +3328,29 @@ async function prepareExportRoot(fmt) {
   let sigGeom    = null;
   let carveOK    = false;
 
-  if (typeof Brush !== 'function' || typeof Evaluator !== 'function') {
-    stats.textContent = '⚠ CSG library failed to load — exporting bin only';
-    console.warn('OneWall: three-bvh-csg not available');
-  } else {
-    // Gridfinity parts export without the signature — the CSG carve
-    // can break the spiral-body mesh, and baseplates are open-bottom
-    // frames with nothing to engrave into.
-    sigGeom = (MODE.mode === 'gridfinity')
-      ? null : makeSigCarveGeometry();
-    if (!sigGeom) {
-      stats.textContent = P.sealed ? 'sealed — no signature, exporting plain bin' : 'signature disabled — exporting bin only';
-    } else {
-      try {
-        const t0 = performance.now();
-        stats.textContent = 'carving signature…';
-        await new Promise(r => requestAnimationFrame(r));
-
-        // Clone + reindex the bin geom so we don't mutate the preview mesh.
-        let binGeom = binMesh.geometry.clone();
-        binGeom = mergeVertices(binGeom, 1e-4);
-        binGeom.computeVertexNormals();
-
-        const binBrush = new Brush(binGeom);
-        binBrush.updateMatrixWorld();
-        const sigBrush = new Brush(sigGeom);
-        sigBrush.updateMatrixWorld();
-
-        const evaluator = new Evaluator();
-        evaluator.useGroups   = false;
-        evaluator.attributes  = ['position', 'normal'];
-
-        const result = evaluator.evaluate(binBrush, sigBrush, SUBTRACTION);
-        result.geometry.computeVertexNormals();
-
-        // Sanity check: result should have fewer faces than the bin
-        // if the carve actually subtracted volume. If it has more,
-        // the carve worked (CSG splits faces around the cut).
-        const binFaces    = (binGeom.index ? binGeom.index.count : binGeom.attributes.position.count) / 3;
-        const resultFaces = (result.geometry.index ? result.geometry.index.count : result.geometry.attributes.position.count) / 3;
-        console.log(`OneWall CSG: bin=${binFaces} → result=${resultFaces} faces`);
-
-        if (Math.abs(resultFaces - binFaces) < 4) {
-          throw new Error('CSG produced no change — sig may not overlap bin');
-        }
-
-        carvedMesh = result;
-        exportRoot = new THREE.Group();
-        exportRoot.add(carvedMesh);
-        carveOK    = true;
-
-        const dt = (performance.now() - t0).toFixed(0);
-        stats.textContent = `✓ carved in ${dt} ms — writing ${fmt}…`;
-        await new Promise(r => requestAnimationFrame(r));
-      } catch (err) {
-        console.error('OneWall CSG carve failed:', err);
-        stats.textContent = '⚠ carve failed: ' + err.message + ' — exporting bin only';
-        exportRoot = printGroup;
-      }
+  // Gridfinity never requests a signature; deliberately plain exports remain allowed.
+  sigGeom = (MODE.mode === 'gridfinity')
+    ? null : makeSigCarveGeometry();
+  if (sigGeom) {
+    let g = null;
+    try {
+      stats.textContent = 'carving signature.';
+      await new Promise(r => requestAnimationFrame(r));
+      const carved = carveVaseMesh(MF, geomToMesh(binMesh.geometry), geomToMesh(sigGeom));
+      g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(carved.p), 3));
+      g.setIndex(new THREE.BufferAttribute(Uint32Array.from(carved.i), 1));
+      g.computeVertexNormals();
+      carvedMesh = new THREE.Mesh(g, material);
+      exportRoot = new THREE.Group();
+      exportRoot.add(carvedMesh);
+      exportRoot.updateMatrixWorld(true);
+      carveOK = true;
+    } catch (err) {
+      g?.dispose();
+      sigGeom.dispose();
+      // Do not silently replace a requested engraved part with an unengraved preview.
+      throw err;
     }
   }
   return { exportRoot, carvedMesh, sigGeom, carveOK };
