@@ -1,0 +1,14 @@
+{
+  "name": "earbuds-capsule",
+  "note": "Measured from one top-down photo on a 1 cm cutting mat (8.34 px/mm over a 50 mm span, +-2 mm). Capsule height = its diameter; earbuds sized as a coiled bundle ~22 mm high.",
+  "items": [
+    {"name": "capsule with keyring", "l": 95, "w": 31, "h": 25, "qty": 1, "shape": "cylinder"},
+    {"name": "Sony neckband earbuds (coiled)", "l": 95, "w": 75, "h": 22, "qty": 1, "shape": "irregular"}
+  ],
+  "clearance": 1.5,
+  "gap": 3,
+  "insert": true,
+  "latch_count": 2,
+  "scad": {"screw": "M3"}
+}
+

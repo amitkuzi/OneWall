@@ -1,0 +1,15 @@
+{
+  "name": "moto-tubes-kit",
+  "_note": "PRELIMINARY - L/W from low-res top-down photo (upper bound, +-15-25%), heights guessed. Replace with ruler measurements.",
+  "layers": [
+    {"name": "bottom", "items": [
+      {"name": "Kenda cartons stacked (4.50-17 under 3.50-19)", "l": 210, "w": 190, "h": 195, "shape": "box"}
+    ]},
+    {"name": "tray", "items": [
+      {"name": "tool pouch", "l": 200, "w": 80, "h": 55, "shape": "irregular"},
+      {"name": "Xiaomi pump incl. handle", "l": 205, "w": 75, "h": 45, "shape": "irregular"}
+    ]}
+  ],
+  "scad": {"latch_count": 2, "wall": 3.2, "rib_spacing": 25, "screw": "M5"}
+}
+

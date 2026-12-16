@@ -1,0 +1,20 @@
+{
+  "inner_l": 235.0,
+  "inner_w": 215.0,
+  "inner_h_base": 201.5,
+  "inner_h_lid": 55.5,
+  "insert_h": 0,
+  "pockets": [],
+  "post_size": 8.0,
+  "post_h": 196.5,
+  "trays": [
+    [
+      196.5,
+      58.5
+    ]
+  ],
+  "latch_count": 2,
+  "wall": 3.2,
+  "rib_spacing": 25,
+  "screw": "M5"
+}
