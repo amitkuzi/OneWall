@@ -1,0 +1,31 @@
+{
+  "available_backends": {
+    "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe",
+    "freecad": null,
+    "freecadcmd": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecadcmd.exe"
+  },
+  "detection": {
+    "confidence": "high",
+    "details": {
+      "facet_count": 1568,
+      "validated_bytes": 284559
+    },
+    "fidelity_tier": "polygon-mesh",
+    "format": "stl-ascii",
+    "recommended_backend": "Blender",
+    "units": "unitless",
+    "warnings": []
+  },
+  "fingerprint": {
+    "path": "D:\\Development\\OneWall\\boxes\\earbuds-capsule\\earbuds-capsule_insert.stl",
+    "sha256": "bcf40e860a19e8ecd9bcdaeca87d93e8aad12c72dd61e8d96c65798996b9bf3f",
+    "size_bytes": 284559,
+    "suffix": ".stl"
+  },
+  "limitations": [
+    "This preflight identifies containers and basic structure; it does not prove geometric validity or printability.",
+    "Exact CAD topology requires a successful FreeCAD/Open CASCADE parse.",
+    "Mesh manifoldness and self-intersection checks require an approved mesh backend."
+  ],
+  "schema_version": "1.0"
+}

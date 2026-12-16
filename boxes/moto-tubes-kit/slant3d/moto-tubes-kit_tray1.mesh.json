@@ -1,0 +1,104 @@
+{
+  "blender": {
+    "import_settings": {
+      "axis_policy": "Preserve source coordinate values; OBJ does not define a universal physical up axis.",
+      "forward_axis": "Y",
+      "up_axis": "Z"
+    },
+    "mesh_object_count": 1,
+    "object_count": 1,
+    "scene_units": {
+      "length_unit": "METERS",
+      "scale_length": 1.0,
+      "system": "METRIC"
+    },
+    "version": "5.2.1 LTS"
+  },
+  "launcher": {
+    "background": true,
+    "executable": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe",
+    "factory_startup": true,
+    "timeout_seconds": 180
+  },
+  "limitations": [
+    "STL and OBJ are unitless; scene-space dimensions do not establish physical units without user confirmation.",
+    "OBJ defines no universal physical up/forward convention; source coordinates are preserved and orientation intent requires confirmation.",
+    "This report does not prove printability, strength, tolerance, or production success.",
+    "Boundary and face-use checks do not detect every self-intersection or geometric defect.",
+    "The source was imported into a factory-startup temporary Blender process and was not saved or modified."
+  ],
+  "objects": [
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "degenerate_polygons": 0,
+      "dimensions": [
+        230.60000610351562,
+        210.60000610351562,
+        58.5
+      ],
+      "edges": 822,
+      "edges_with_more_than_two_faces": 0,
+      "loose_edges": 0,
+      "material_slots": 0,
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "mirrored_transform": false,
+      "name": "moto-tubes-kit_tray1",
+      "non_manifold_edges": 0,
+      "polygons": 548,
+      "source_coordinate_bounds": {
+        "maximum": [
+          115.30000305175781,
+          105.30000305175781,
+          58.5
+        ],
+        "minimum": [
+          -115.30000305175781,
+          -105.30000305175781,
+          0.0
+        ]
+      },
+      "triangles_after_import": 548,
+      "vertices": 276,
+      "world_bounds": {
+        "maximum": [
+          115.30000305175781,
+          105.30000305175781,
+          58.5
+        ],
+        "minimum": [
+          -115.30000305175781,
+          -105.30000305175781,
+          0.0
+        ]
+      }
+    }
+  ],
+  "schema_version": "1.0",
+  "source": "D:\\Development\\OneWall\\boxes\\moto-tubes-kit\\moto-tubes-kit_tray1.stl"
+}

@@ -1,0 +1,31 @@
+{
+  "available_backends": {
+    "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe",
+    "freecad": null,
+    "freecadcmd": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecadcmd.exe"
+  },
+  "detection": {
+    "confidence": "high",
+    "details": {
+      "facet_count": 3480,
+      "validated_bytes": 630562
+    },
+    "fidelity_tier": "polygon-mesh",
+    "format": "stl-ascii",
+    "recommended_backend": "Blender",
+    "units": "unitless",
+    "warnings": []
+  },
+  "fingerprint": {
+    "path": "D:\\Development\\OneWall\\boxes\\moto-tubes-kit\\moto-tubes-kit_base.stl",
+    "sha256": "c293aa4e71087ae15e853f5f5f9c5c2085aad5053c8d86a47014cc47c3a71d98",
+    "size_bytes": 630562,
+    "suffix": ".stl"
+  },
+  "limitations": [
+    "This preflight identifies containers and basic structure; it does not prove geometric validity or printability.",
+    "Exact CAD topology requires a successful FreeCAD/Open CASCADE parse.",
+    "Mesh manifoldness and self-intersection checks require an approved mesh backend."
+  ],
+  "schema_version": "1.0"
+}
