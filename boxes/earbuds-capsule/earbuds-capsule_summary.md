@@ -16,7 +16,9 @@
 ## Hardware
 - hinge: 2 x M3x30 socket-head screw + nut
 - latch pivot: 2 x M3x25 socket-head screw + nut
-- lid latch bar: 2 x M3x25 socket-head screw + nut (the latch snaps over its shank)
+- lid latch bar: 2 x M3x25 socket-head screw + nut (the latch snaps over the sleeve)
+- lid bar sleeve: 2 x brass/aluminium tube 4x3 mm (OD x ID), cut to 15.8 mm, deburred; or a 4 mm shoulder screw
+- test coupon (coupon_base + coupon_lid + one latch): 1 x M3x30, 1 x M3x25, 1 x M3x25 + 1 sleeve 15.8 mm, 3 nuts
 - nuts: 6 x M3 (nylock if they fit the recess; tighten only until snug so the joint still turns)
 
 ## Render
@@ -24,4 +26,6 @@
 - lid: ok
 - latch: ok
 - insert: ok
+- coupon_base: ok
+- coupon_lid: ok
 - preview: ok

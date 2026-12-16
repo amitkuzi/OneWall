@@ -57,6 +57,10 @@ latch_snap = 0.35;   // mouth interference per side (+ = harder snap)
 latch_preload = 0.2; // hook seat sits this much low: pulls the lid down (+ = tighter)
 guard_t = 4;         // draw: guard flange thickness
 lock_d = 5;          // draw: cable-lock hole through both guard flanges (0 = none; fits a cable up to ~4 mm)
+// screws: a smooth metal tube slid over the lid-bar screw, so the latch snaps onto a polished
+// surface instead of the thread (or use a shoulder screw of the same diameter)
+lid_sleeve = true;
+lid_sleeve_od = 0;   // 0 = auto: M3 4, M4 5, M5 6, M6 8 (common brass/aluminium tube OD, ID = screw size)
 
 /* [Insert with pockets] */
 insert_h = 0;        // 0 = no insert
@@ -88,8 +92,12 @@ SS = use_screw ? screw_spec(screw) : [pin_d, 0, 0, 0, 0];
 nut_d  = use_screw ? (SS[1] + 0.3) / cos(30) : 0;     // nut recess, across corners
 nut_dp = use_screw ? SS[2] + 0.4 : 0;                   // nut recess depth
 pin_h  = SS[0];                                         // pin / screw hole
-// lid latch bar: with screws the latch snaps over the screw shank (nominal dia), not a printed bar
-lpd = use_screw ? (screw == "M3" ? 3 : screw == "M4" ? 4 : screw == "M5" ? 5 : 6) : lid_pin_d;
+// lid latch bar: with screws the latch snaps over the sleeve (or the bare shank), not a printed bar
+screw_nom = use_screw ? (screw == "M3" ? 3 : screw == "M4" ? 4 : screw == "M5" ? 5 : 6) : 0;
+sleeve = use_screw && lid_sleeve;
+sleeve_od = !sleeve ? 0 : lid_sleeve_od > 0 ? lid_sleeve_od
+          : (screw == "M3" ? 4 : screw == "M4" ? 5 : screw == "M5" ? 6 : 8);
+lpd = sleeve ? sleeve_od : use_screw ? screw_nom : lid_pin_d;
 lid_ear_rmin = use_screw ? nut_d/2 + 1.2 : 0;           // lid ear boss must surround the nut
 hd = use_screw ? max(hinge_d, nut_d + 3.2) : hinge_d;   // knuckle / pivot boss diameter
 et = use_screw ? max(ear_t, nut_dp + 1.6) : ear_t;      // ear plate thickness
@@ -221,6 +229,12 @@ module lid_bar_holes() if (use_screw) for (lx = latch_xs()) {
         nut_trap(lx + latch_span/2, latch_y, latch_zl);
     }
 }
+
+// sleeve tube length: fits between the inner faces of the lid ears (trapped by the screw-clearance holes)
+sleeve_len = sleeve ? (latch_style == "draw" ? hw : lw) + 2*ear_gap - 0.4 : 0;
+module lid_sleeves() if (sleeve) for (lx = latch_xs())
+    translate(latch_style == "draw" ? [lx, d_yk, d_zk] : [lx, latch_y, latch_zl])
+        difference() { xcyl(sleeve_od, sleeve_len); xcyl(screw_nom, sleeve_len + 2); }
 
 // base: ears that carry the lever pivot (1.75 mm filament pin); 45° underside, no support
 module latch_base_ears() for (lx = latch_xs())
@@ -455,12 +469,47 @@ module latch_assembled(lx) {
 module insert_print() translate([0,0,-floor_t])
     bed_chamfered(inner_l - 2*clearance, inner_w - 2*clearance, in_r, floor_t) insert();
 
+// ---------- test coupon: one latch zone + one hinge group, to check fit before the full print ----------
+cp_lx = latch_xs()[0];
+cp_lx0 = cp_lx - latch_span/2 - 6;  cp_lx1 = cp_lx + latch_span/2 + 6;
+cp_gx = hinge_gx[0];
+cp_hx0 = cp_gx - hinge_span/2 - 3;  cp_hx1 = cp_gx + hinge_span/2 + 3;
+cp_in = 15;                                    // how far the strip reaches inside the wall
+cp_front_out = 45;  cp_back_out = rim_d + hd + 5;
+cp_zf = max(0, (latch_style == "draw" ? d_zp - lt/2 - 1.5 - (-out_w/2 - d_yc) : latch_zp - boss_r - ear_reach) - 2);
+cp_zb = max(0, base_h - min(2*hd, base_h) - 2);
+module cp_box(x0, x1, y0, y1, z0, z1) translate([x0, y0, z0]) cube([x1 - x0, y1 - y0, z1 - z0]);
+// base pieces: wall strip + a 2 mm foot inside the wall so each stands flat on the bed
+module coupon_base() {
+    translate([-cp_lx, out_w/2 + cp_front_out, -cp_zf]) union() {
+        intersection() { base(); cp_box(cp_lx0, cp_lx1, -out_w/2 - cp_front_out, -out_w/2 + cp_in, cp_zf, base_h + 1); }
+        cp_box(cp_lx0, cp_lx1, -out_w/2 + 0.5, -out_w/2 + cp_in, cp_zf, cp_zf + 2);
+    }
+    translate([-cp_gx, -out_w/2 - cp_back_out - 5, -cp_zb]) union() {
+        intersection() { base(); cp_box(cp_hx0, cp_hx1, out_w/2 - cp_in, out_w/2 + cp_back_out, cp_zb, base_h + 1); }
+        cp_box(cp_hx0, cp_hx1, out_w/2 - cp_in, out_w/2 - 0.5, cp_zb, cp_zb + 2);
+    }
+}
+// lid pieces: full lid height (the lid top is the foot), printed upside down like the lid
+module coupon_lid() translate([0, 0, base_h + lid_h]) rotate([180,0,0]) {
+    translate([-cp_lx, out_w/2 + cp_front_out, 0])
+        intersection() { lid(); cp_box(cp_lx0, cp_lx1, -out_w/2 - cp_front_out, -out_w/2 + cp_in, 0, base_h + lid_h + 1); }
+    translate([-cp_gx, -out_w/2 - cp_back_out - 5, 0])
+        intersection() { lid(); cp_box(cp_hx0, cp_hx1, out_w/2 - cp_in, out_w/2 + cp_back_out, 0, base_h + lid_h + 1); }
+}
+
 if (use_screw) {
     echo("HARDWARE", str("hinge: ", hinge_groups, " x ", screw, "x", hinge_span, " socket-head screw + nut"));
     echo("HARDWARE", str("latch pivot: ", latch_count, " x ", screw, "x", std_ceil(latch_span), " socket-head screw + nut",
          latch_style == "draw" ? str("; hook pin: ", latch_count, " x ", screw, "x", std_ceil(dl_W + SS[2] + 1), " + nut on the outside") : ""));
     echo("HARDWARE", str("lid latch bar: ", latch_count, " x ", screw, "x",
-         std_ceil(latch_style == "draw" ? dl_W : latch_span), " socket-head screw + nut (the latch snaps over its shank)"));
+         std_ceil(latch_style == "draw" ? dl_W : latch_span), " socket-head screw + nut",
+         sleeve ? " (the latch snaps over the sleeve)" : " (the latch snaps over its shank)"));
+    if (sleeve) echo("HARDWARE", str("lid bar sleeve: ", latch_count, " x brass/aluminium tube ", sleeve_od, "x", screw_nom,
+         " mm (OD x ID), cut to ", sleeve_len, " mm, deburred; or a ", sleeve_od, " mm shoulder screw"));
+    echo("HARDWARE", str("test coupon (coupon_base + coupon_lid + one latch): 1 x ", screw, "x", hinge_span,
+         ", 1 x ", screw, "x", std_ceil(latch_span), ", 1 x ", screw, "x", std_ceil(latch_style == "draw" ? dl_W : latch_span),
+         sleeve ? str(" + 1 sleeve ", sleeve_len, " mm") : "", ", 3 nuts"));
     echo("HARDWARE", str("nuts: ", hinge_groups + latch_count*(latch_style == "draw" ? 3 : 2), " x ", screw,
          " (nylock if they fit the recess; tighten only until snug so the joint still turns)"));
 } else echo("HARDWARE", "pins: 1.75 mm filament (hinge + latch pivots)");
@@ -469,6 +518,7 @@ if (part == "assembly") {
     color("DimGray") base();
     color("SlateGray") lid();
     for (lx = latch_xs()) latch_assembled(lx);
+    color("Goldenrod") lid_sleeves();
     if (insert_h > 0) color("Gold") insert();
     for (i = [0:1:len(trays)-1]) color("SteelBlue") tray(i);
 }
@@ -479,6 +529,9 @@ else if (part == "base")   base_print();
 else if (part == "lid")    lid_print();
 else if (part == "latch")  latch_print();
 else if (part == "insert") insert_print();
+else if (part == "coupon_base") coupon_base();
+else if (part == "coupon_lid")  coupon_lid();
+else if (part == "sleeve") lid_sleeves();   // check/visualise only — buy the tube, don't print it
 else if (part == "plate") {
     base_print();
     translate([0, out_w + 25, 0]) lid_print();
