@@ -51,7 +51,8 @@ latch_t = 8;         // lever thickness (Y)
 latch_drop = 0;      // pivot distance below the parting line; 0 = auto (18..40)
 latch_pin_up = 0;    // lid pin height above the parting line; 0 = auto (mid lid)
 lid_pin_d = 4;       // printed pin between the lid ears
-ear_t = 4;           // ear plate thickness
+ear_t = 6;           // ear plate thickness
+ear_boss_add = 1.5;  // base latch ears: extra boss radius around the pivot (stronger ears)
 ear_gap = 0.5;       // side gap between lever and ears
 latch_snap = 0.35;   // mouth interference per side (+ = harder snap)
 latch_preload = 0.2; // hook seat sits this much low: pulls the lid down (+ = tighter)
@@ -77,6 +78,7 @@ tray_index = 0;      // which tray part="tray" renders
 
 /* [Printing] */
 bed_chamfer = 0.6;   // 45° chamfer on the bed-side outer edge of base, lid, insert, trays (0 = off)
+edge_r = 0.8;        // rounding of the edges of knuckles, latch ears, ribs and rim (0 = sharp)
 
 $fn = 48;
 eps = 0.01;
@@ -100,7 +102,7 @@ sleeve_od = !sleeve ? 0 : lid_sleeve_od > 0 ? lid_sleeve_od
 lpd = sleeve ? sleeve_od : use_screw ? screw_nom : lid_pin_d;
 lid_ear_rmin = use_screw ? nut_d/2 + 1.2 : 0;           // lid ear boss must surround the nut
 hd = use_screw ? max(hinge_d, nut_d + 3.2) : hinge_d;   // knuckle / pivot boss diameter
-et = use_screw ? max(ear_t, nut_dp + 1.6) : ear_t;      // ear plate thickness
+et = use_screw ? max(ear_t, nut_dp + 2.5) : ear_t;      // ear plate thickness
 gt = use_screw ? max(guard_t, nut_dp + 1.6) : guard_t;  // draw guard flange thickness
 STD = [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
 function std_floor(x) = max([for (l = STD) if (l <= x) l, 6]);
@@ -141,7 +143,8 @@ d_yg = lock_d > 0 ? min(d_lock_y - lock_d/2 - 2.5, d_yc - lt/2 - 5)
                   : d_yc - lt/2 - 5;                       // guard flange front edge
 latch_span = latch_style == "draw" ? dl_W + 2*ear_gap + 2*gt
                                    : lw + 2*ear_gap + 2*et;  // latch + its flanking ears/guards
-boss_r = hd/2;                                             // pivot boss / base ear radius
+boss_r = hd/2;                                             // lever pivot boss radius
+ear_r  = boss_r + ear_boss_add;                            // base latch ear boss radius
 hook_r = max(lpd/2 + 2.5, lid_ear_rmin);                                    // lid ear radius / lever head half-height
 latch_y = -(out_w/2 + rim_d + 0.5 + max(lt/2, boss_r));                 // lever centre line (clears the rim)
 latch_zl = base_h + (latch_pin_up > 0 ? latch_pin_up
@@ -160,73 +163,130 @@ module rbox(l, w, h, r) {
         translate([sx*(l/2-rr), sy*(w/2-rr), 0]) cylinder(r=rr, h=h);
 }
 module xcyl(d, len) rotate([0,90,0]) cylinder(d=d, h=len, center=true);
+// x-axis cylinder with its two end edges rounded by c
+module rxcyl(d, len, c=edge_r) {
+    cc = min(c, d/2 - 0.3, len/2 - eps);
+    if (cc <= 0.05) xcyl(d, len);
+    else hull() for (s=[-1,1]) translate([s*(len/2 - cc), 0, 0]) rotate([0,90,0])
+        rotate_extrude() translate([d/2 - cc, 0]) circle(r=cc, $fn=12);
+}
+// x-axis rod of length len with fully rounded ends (radius c): a rounded hull anchor
+module xrod(len, c=edge_r) {
+    cc = min(c, len/2 - eps);
+    if (cc <= 0.05) cube([len, 2*eps, 2*eps], center=true);
+    else hull() for (s=[-1,1]) translate([s*(len/2 - cc), 0, 0]) sphere(r=cc, $fn=12);
+}
 
-// vertical ribs on short sides and front, skipping latch zones
+// Support-free lug along x (knuckle or ear): a round boss of radius r at (yc, zc), fused to the
+// wall face at y = yw. Toward the bed (zbed, below for the base, above for the upside-down lid)
+// the underside runs at 45° from the boss to the wall, or to the bed if the wall is too short.
+// Away from the bed it is fused to the wall up to zfar. All exposed edges rounded by edge_r.
+module lug(x, yc, zc, r, len, yw, zbed, zfar) {
+    sy = sign(yc - yw);                 // +1: lug stands off a +y wall (hinge), -1: front wall
+    dz = sign(zbed - zc);               // direction toward the bed
+    a = abs(yc - yw);
+    need = a + r*sqrt(2);               // wall depth for a 45° tangent line
+    D = abs(zbed - zc);
+    c = min(edge_r, len/2 - eps);
+    zw = zc + dz*min(D, need);          // where the 45° line meets the wall
+    translate([x, 0, 0]) difference() { hull() {
+        translate([0, yc, zc]) rxcyl(2*r, len);
+        translate([-len/2, sy > 0 ? yw - 1 : yw, min(zw, zfar)])
+            cube([len, 1, abs(zfar - zw)]);                                       // inside the wall
+        translate([0, yw + sy*c, zw - dz*c]) xrod(len);
+        translate([0, yw + sy*c, zfar + dz*c]) xrod(len);
+        if (D < need) {                                                            // foot on the bed
+            f = need - D;
+            translate([0, yw + sy*max(c, f - c), zbed - dz*c]) xrod(len);           // rounded outer edge
+            translate([-len/2 + c, sy > 0 ? yw : yw - max(c, f - c), zbed - (dz > 0 ? eps : 0)])
+                cube([len - 2*c, max(c, f - c), eps]);                              // bed face, 45° chamfer c
+        }
+        }
+        // nothing inside the wall beyond zfar (keeps knuckles out of the other half's wall)
+        translate([-len/2 - 1, sy > 0 ? yw - 30 : yw, dz < 0 ? zfar : zfar - 100]) cube([len + 2, 30, 100]);
+    }
+}
+
+// one rib on a wall: rounded outer edges, 45° ends so it never overhangs whichever way it prints
+module rib(p, n, z0, h) {   // p = [x, y] on the wall face, n = outward normal [nx, ny]
+    c = min(edge_r, rib_w/2 - eps, rib_d/2);
+    t = [-n[1], n[0]];       // along the wall
+    // hull of 8 spheres: 4 centred on the wall face (half buried), 4 at the outer edge, 45° apart in z
+    hull() for (s=[-1,1], top=[0,1]) {
+        translate([p[0] + t[0]*s*(rib_w/2 - c), p[1] + t[1]*s*(rib_w/2 - c), top ? z0 + h - c : z0 + c])
+            sphere(r=c, $fn=12);                                                    // root, on the wall
+        translate([p[0] + n[0]*(rib_d - c) + t[0]*s*(rib_w/2 - c),
+                   p[1] + n[1]*(rib_d - c) + t[1]*s*(rib_w/2 - c), top ? z0 + h - rib_d : z0 + rib_d])
+            sphere(r=c, $fn=12);                                                    // outer edge
+    }
+}
+// vertical ribs on short sides and front, skipping latch zones (and the screw heads beside them)
+rib_skip = latch_span/2 + rib_w/2 + (use_screw ? SS[4] + 3 : 2);
 module ribs(z0, h) {
     nx = max(1, floor(inner_w / rib_spacing));
-    for (sx=[-1,1], i=[1:nx]) {
-        y = -out_w/2 + i*out_w/(nx+1);
-        translate([sx*(out_l/2 + rib_d/2 - eps), y, z0 + h/2]) cube([rib_d+2*eps, rib_w, h], center=true);
-    }
+    for (sx=[-1,1], i=[1:nx])
+        rib([sx*out_l/2, -out_w/2 + i*out_w/(nx+1)], [sx, 0], z0, h);
     nf = max(1, floor(inner_l / rib_spacing));
     for (i=[1:nf]) {
         x = -out_l/2 + i*out_l/(nf+1);
-        if (min([for (lx=latch_xs()) abs(x-lx)]) > latch_span/2 + rib_w + 2)
-            translate([x, -(out_w/2 + rib_d/2 - eps), z0 + h/2]) cube([rib_w, rib_d+2*eps, h], center=true);
+        if (min([for (lx=latch_xs()) abs(x-lx)]) > rib_skip) rib([x, -out_w/2], [0, -1], z0, h);
     }
 }
 
-// rim band on front and short sides (back is reserved for the hinge)
-module rim(z0) {
+// rim band on front and short sides (back is reserved for the hinge).
+// mate = the face at the parting line (flat, edge rounded); the far face tapers 45° into the wall.
+module rim(z0, up=true) {
+    c = min(edge_r, rim_d/2, rim_h/2);
+    zm = up ? z0 : z0 + rim_h;          // mating face
+    dz = up ? 1 : -1;                   // from the mating face into the band
     difference() {
         intersection() {
-            translate([0,0,z0]) rbox(out_l + 2*rim_d, out_w + 2*rim_d, rim_h, corner_r + rim_d);
-            translate([-out_l, -out_w, z0 - 1]) cube([2*out_l, out_w + (out_w/2 - corner_r), rim_h + 2]);
+            hull() {
+                for (k=[0:3]) {          // quarter-round on the mating edge
+                    q = 90*k/3;
+                    translate([0,0,zm + dz*c*(1 - cos(q)) - (dz < 0 ? eps : 0)])
+                        rbox(out_l + 2*rim_d - 2*c*(1 - sin(q)), out_w + 2*rim_d - 2*c*(1 - sin(q)), eps, corner_r + rim_d);
+                }
+                translate([0,0,zm + dz*rim_h - (dz < 0 ? eps : 0)]) rbox(out_l + 2*rim_d, out_w + 2*rim_d, eps, corner_r + rim_d);
+                translate([0,0,zm + dz*(rim_h + rim_d) - (dz < 0 ? eps : 0)]) rbox(out_l, out_w, eps, corner_r);
+            }
+            translate([-out_l, -out_w, min(zm, zm + dz*(rim_h + rim_d)) - 1])
+                cube([2*out_l, out_w + (out_w/2 - corner_r), rim_h + rim_d + 2]);
         }
         // draw latches lie close to the wall: notch the rim between the guard flanges
         if (latch_style == "draw") for (lx = latch_xs())
-            translate([lx - dl_W/2 - ear_gap, -out_w/2 - rim_d - 1, z0 - 1]) cube([dl_W + 2*ear_gap, rim_d + 1.5, rim_h + 2]);
+            translate([lx - dl_W/2 - ear_gap, -out_w/2 - rim_d - 1, min(zm, zm + dz*(rim_h + rim_d)) - 1])
+                cube([dl_W + 2*ear_gap, rim_d + 1.5, rim_h + rim_d + 2]);
     }
 }
 
+// knuckles: base ones print upright (bed below), lid ones upside down (bed above)
 module hinge_knuckles(is_base) {
     for (gx = hinge_gx, i=[0:hinge_segs-1]) if ((i % 2 == 0) == is_base) {
         x = gx - hinge_span/2 + seg_len/2 + i*(seg_len + hinge_gap);
-        hull() {
-            translate([x, hinge_y, hinge_z]) xcyl(hd, seg_len);
-            // web onto the wall: down for base, up for lid
-            web = is_base ? min(2*hd, base_h) : min(2*hd, lid_h);
-            translate([x - seg_len/2, out_w/2 - eps, is_base ? hinge_z - web : hinge_z])
-                cube([seg_len, eps, web]);
-        }
+        lug(x, hinge_y, hinge_z, hd/2, seg_len, out_w/2,
+            is_base ? 0 : base_h + lid_h, base_h);
     }
 }
 
-// a pair of ear plates either side of a lever at lx: round boss at z, fused to the wall from zlo to zhi
-module ear_pair(lx, z, r, zlo, zhi) {
-    for (s=[-1,1]) {
-        x = lx + s*(lw/2 + ear_gap + et/2);
-        hull() {
-            translate([x, latch_y, z]) xcyl(2*r, et);
-            translate([x - et/2, -out_w/2, zlo]) cube([et, 1, zhi - zlo]);
-        }
-    }
-}
+// screws go in from outside: head on the end farther from the box centre, nut toward the centre
+function nut_side(x) = x > eps ? -1 : 1;
 
-// lid: ears plus the solid pin the lever hook snaps over
+// lid: ears plus (pins only) the solid bar the lever head snaps over
 module latch_lid_ears() for (lx = latch_xs()) {
-    // 45° top so the ear needs no support when the lid prints upside down
-    ear_pair(lx, latch_zl, hook_r, base_h, min(base_h + lid_h, latch_zl + hook_r + ear_reach));
+    for (s=[-1,1]) lug(lx + s*(lw/2 + ear_gap + et/2), latch_y, latch_zl, hook_r, et, -out_w/2,
+                       base_h + lid_h, base_h);
     if (!use_screw) translate([lx, latch_y, latch_zl]) xcyl(lid_pin_d, lw + 2*ear_gap + et);
 }
-// with screws: through-hole in both lid ears + nut recess on the +x ear (the screw is the bar)
+// with screws: through-hole in both lid ears + nut recess on the inner ear (the screw is the bar)
 module lid_bar_holes() if (use_screw) for (lx = latch_xs()) {
+    ns = nut_side(lx);
     if (latch_style == "draw") {
         translate([lx, d_yk, d_zk]) xcyl(pin_h, dl_W + 2);
-        nut_trap(lx + dl_W/2, d_yk, d_zk);
+        nut_trap(lx + ns*dl_W/2, d_yk, d_zk, ns);
     } else {
         translate([lx, latch_y, latch_zl]) xcyl(pin_h, latch_span + 2);
-        nut_trap(lx + latch_span/2, latch_y, latch_zl);
+        nut_trap(lx + ns*latch_span/2, latch_y, latch_zl, ns);
     }
 }
 
@@ -237,25 +297,27 @@ module lid_sleeves() if (sleeve) for (lx = latch_xs())
         difference() { xcyl(sleeve_od, sleeve_len); xcyl(screw_nom, sleeve_len + 2); }
 
 // base: ears that carry the lever pivot (1.75 mm filament pin); 45° underside, no support
-module latch_base_ears() for (lx = latch_xs())
-    ear_pair(lx, latch_zp, boss_r, max(0, latch_zp - boss_r - ear_reach), latch_zp + boss_r);
+module latch_base_ears() for (lx = latch_xs(), s = [-1,1])
+    lug(lx + s*(lw/2 + ear_gap + et/2), latch_y, latch_zp, ear_r, et, -out_w/2, 0, latch_zp + ear_r);
 
-// hex nut recess on the +x face of a pin at (x_end, y, z); vertex up so it prints without support
-module nut_trap(x_end, y, z) if (use_screw)
-    translate([x_end - nut_dp + eps, y, z]) rotate([0,90,0]) cylinder(d=nut_d, h=nut_dp + 1, $fn=6);
+// hex nut recess in the end face at x_end (side +1: the +x face, -1: the -x face); vertex up, no support
+module nut_trap(x_end, y, z, side=1) if (use_screw)
+    translate([x_end, y, z]) rotate([0, side > 0 ? 90 : -90, 0]) translate([0, 0, -nut_dp + eps])
+        cylinder(d=nut_d, h=nut_dp + 1, $fn=6);
 
 module pin_holes_hinge() for (gx = hinge_gx) {
     translate([gx, hinge_y, hinge_z]) xcyl(pin_h, use_screw ? hinge_span + 2 : out_l + 20);
-    nut_trap(gx + hinge_span/2, hinge_y, hinge_z);
+    nut_trap(gx + nut_side(gx)*hinge_span/2, hinge_y, hinge_z, nut_side(gx));
 }
 module pin_holes_latch() for (lx = latch_xs()) {
+    ns = nut_side(lx);
     if (latch_style == "draw") {
         translate([lx, d_yc, d_zp]) xcyl(pin_h, latch_span + 2);                      // lever pivot
-        nut_trap(lx + latch_span/2, d_yc, d_zp);
+        nut_trap(lx + ns*latch_span/2, d_yc, d_zp, ns);
         if (lock_d > 0) translate([lx, d_lock_y, d_lock_z]) xcyl(lock_d, latch_span + 2); // cable lock
     } else {
         translate([lx, latch_y, latch_zp]) xcyl(pin_h, latch_span + 2);
-        nut_trap(lx + latch_span/2, latch_y, latch_zp);
+        nut_trap(lx + ns*latch_span/2, latch_y, latch_zp, ns);
     }
 }
 
@@ -331,7 +393,7 @@ module base() {
         union() {
             rbox(out_l, out_w, base_h, corner_r);
             ribs(0, base_h - rim_h);
-            rim(base_h - rim_h);
+            rim(base_h - rim_h, false);
             hinge_knuckles(true);
             if (latch_style == "draw") d_guards(); else latch_base_ears();
         }
@@ -432,7 +494,7 @@ module insert() {
 // bed-contact chamfer: trims the outer edge of the face that sits on the bed by bed_chamfer
 // (45°) so the first layers' squish ("elephant foot") does not stick out.
 // keep-region = frustum from the shrunk outline at z0 up to the full outline at z0+c, plus everything above.
-module bed_keep(L, W, r, z0, c, up=true) {
+module bed_keep(L, W, r, z0, c, up=true, lugs=false) {
     big = 10000;
     zc = up ? z0 + c : z0 - c;
     hull() {
@@ -440,14 +502,23 @@ module bed_keep(L, W, r, z0, c, up=true) {
         translate([0,0,zc - (up ? 0 : eps)]) rbox(L, W, eps, r);
     }
     translate([-big, -big, up ? zc : zc - big]) cube([2*big, 2*big, big]);
+    // lugs outside the front/back walls (knuckles, latch ears) keep their feet down to the bed
+    // (no chamfer under them: the zone starts a little inside the wall so no edges coincide)
+    if (lugs) {
+        m = 0.5;
+        for (lx = latch_xs()) translate([lx - latch_span/2 - m, -W/2 - big, -big/2])
+            cube([latch_span + 2*m, big + c + 0.3, big]);
+        for (gx = hinge_gx) translate([gx - hinge_span/2 - m, W/2 - c - 0.3, -big/2])
+            cube([hinge_span + 2*m, big, big]);
+    }
 }
-module bed_chamfered(L, W, r, z0, up=true)
-    if (bed_chamfer > 0) intersection() { children(); bed_keep(L, W, r, z0, bed_chamfer, up); }
+module bed_chamfered(L, W, r, z0, up=true, lugs=false)
+    if (bed_chamfer > 0) intersection() { children(); bed_keep(L, W, r, z0, bed_chamfer, up, lugs); }
     else children();
 
-module base_print() bed_chamfered(out_l, out_w, corner_r, 0) base();
+module base_print() bed_chamfered(out_l, out_w, corner_r, 0, true, true) base();
 module lid_print() translate([0,0,base_h + lid_h]) rotate([180,0,0])
-    bed_chamfered(out_l, out_w, corner_r, base_h + lid_h, false) lid();
+    bed_chamfered(out_l, out_w, corner_r, base_h + lid_h, false, true) lid();
 module latch_print() {
     if (latch_style == "draw") {
         // lever: flat inner face on the bed; hook: on its side (profile on the bed)
@@ -476,8 +547,8 @@ cp_gx = hinge_gx[0];
 cp_hx0 = cp_gx - hinge_span/2 - 3;  cp_hx1 = cp_gx + hinge_span/2 + 3;
 cp_in = 15;                                    // how far the strip reaches inside the wall
 cp_front_out = 45;  cp_back_out = rim_d + hd + 5;
-cp_zf = max(0, (latch_style == "draw" ? d_zp - lt/2 - 1.5 - (-out_w/2 - d_yc) : latch_zp - boss_r - ear_reach) - 2);
-cp_zb = max(0, base_h - min(2*hd, base_h) - 2);
+cp_zf = max(0, (latch_style == "draw" ? d_zp - lt/2 - 1.5 - (-out_w/2 - d_yc) : latch_zp - ear_r*sqrt(2) - ear_reach) - 2);
+cp_zb = max(0, min(base_h - min(2*hd, base_h), hinge_z - (hinge_y - out_w/2) - hd/2*sqrt(2)) - 2);
 module cp_box(x0, x1, y0, y1, z0, z1) translate([x0, y0, z0]) cube([x1 - x0, y1 - y0, z1 - z0]);
 // base pieces: wall strip + a 2 mm foot inside the wall so each stands flat on the bed
 module coupon_base() {
