@@ -76,8 +76,26 @@ ok(/from '\.\/assets\/tray\.js'/.test(js), 'imports ./assets/tray.js');
 ok(/MODE\.mode === 'trays'\) \{\s*const r = rebuildTray\(\)/.test(js), 'rebuild() builds the tray in the Trays tab');
 ok(/tray: \{ \.\.\.TP, layout: TL\.layout/.test(js) && /data\.tray\.layout/.test(js), 'session round-trips the tray and its layout');
 ok(/id="tray-editor"/.test(html) && /data-act="v"/.test(html) && /data-act="grid"/.test(html), '2D compartment editor present');
-ok((js.match(/(?<!function )makeSigCarveGeometry\(\)/g) || []).length === 1,
-   'signature carve has exactly one call site');
+// flat export and the 45° bin: both must go through the exact carve
+ok((js.match(/(?<!function )makeSigCarveGeometry\(\)/g) || []).length === 2 &&
+   (js.match(/carveVaseMesh\(MF, /g) || []).length === 2,
+   'signature carve: two call sites (flat, 45°), each using the exact manifold carve');
+
+// 5d. Boxes tab and 45° fins
+ok(/\{ id: 'boxes',\s+label: 'Boxes' \}/.test(js) && /from '\.\/assets\/box\.js'/.test(js), 'Boxes tab registered, box module imported');
+ok(/box: \{ \.\.\.XP/.test(js) && /data\.box/.test(js), 'session round-trips the box');
+ok(/Object\.keys\(BOX_SIDES\)\.map\(side =>/.test(js) && /add\(XP, side \+ '_n'/.test(js), 'lift-off lid: closure and count per side');
+ok(/add\(XV, 'what'/.test(js) && /boxes: \[XP, XV\.what\]/.test(js) && /function boxParts\(/.test(js), 'box and tub can be exported apart, with or without fins');
+ok(/from '\.\/assets\/fins\.js'/.test(js) && /const fFins = gui\.addFolder\('45° side fins'\)/.test(js), 'fins are a top-level folder, not tied to one tab');
+{
+  const flat = js.slice(js.indexOf('function flatParts('), js.indexOf('let finCache'));
+  const ids = [...js.slice(js.indexOf('const MODE_TABS'), js.indexOf('const modeCtl')).matchAll(/id: '(\w+)'/g)].map(m => m[1]);
+  ok(ids.length === 6 && ids.every(id => id === 'onewall' ? /buildGeometry\(\)/.test(flat) : flat.includes(`'${id}'`)), 'fins know the parts of every tab: ' + ids.join(', '));
+  const state = js.slice(js.indexOf('function finnedLayout('), js.indexOf('function showFins'));
+  ok(ids.every(id => new RegExp(`\\b${id}:`).test(state)), 'fin cache key covers the settings of every tab');
+}
+ok(/fins: \{ \.\.\.FP \}/.test(js) && /FP\.enabled = false;\s*if \(data\.fins\)/.test(js), 'session round-trips the fins; older sessions load with fins off');
+ok(/if \(FP\.enabled \|\| MODE\.mode === 'boxes'\)/.test(js) && /'_45fins'/.test(js), 'STL, STEP and 3MF export the finned parts, named as such');
 ok(/exportBaseName\(\) \+ '\.stl'/.test(js) && /name \+ '\.step'/.test(js),
    'both exports derive their filename from the shared stem');
 ok(/id="mi-fname"/.test(html) && /function customExportName\(\)/.test(js),

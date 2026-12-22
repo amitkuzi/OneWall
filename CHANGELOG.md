@@ -1,5 +1,20 @@
 # Release notes
 
+## 0.4.0 — 2026-12-22
+
+- **Boxes tab**: a parametric hinged box. Screw, pin, print-in-place or lift-off lid; sloped or flat parting line; dividers; five outside patterns; optional gridfinity feet.
+- Reinforced hinge: thick knuckles on 45° roots, short M2.5–M5 screws with a nut pocket or self-tapping hole.
+- Self-tapping holes have ribs for the screw to cut its thread into.
+- Magnets go in from inside after printing: free channel, then a snap past two ridges (adjustable). Or sealed in with a print pause.
+- Lift-off lid: always flat, with its own closure type and count on each of the four sides.
+- Edge fillet, 0.2–1 mm (0.4 by default): rounds the outer edges of the body, lid, latches and tub. Holes, magnet seats, snap beads, the latch hook and gridfinity feet keep their exact shape.
+- Inner tub, plain or with dividers, in the box material, TPU or PEBA; box and tub can be exported separately.
+- Latch held shut by a magnet: the hook carries the load, the magnet only stops the latch swinging open.
+- **45° side fins in every tab**: tilts the parts onto one edge and adds breakaway fins that touch only through one-layer tines. OneWall bins get a real wall, because spiral vase cannot print them tilted.
+- Sessions save the box and the fins. Older sessions load with fins off.
+
+Validation: geometry and moving-part clearances are tested with Manifold3D 3.5.4; the default box at 45° was sliced in Bambu Studio with supports off and no warnings. No physical test print has been made.
+
 ## 0.3.1 — 2026-11-09
 
 - Correct vase signature extrusion for the pinned Three.js r160 API: the intended recess is 0.2 mm rather than the old unintended 24.95 mm cavity.

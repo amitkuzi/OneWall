@@ -124,7 +124,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   #mode-tabs a:hover { color: var(--fg); }
   #mode-tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  @media (max-width: 900px) { #brand .tagline, #brand .ver { display: none; } }
+  @media (max-width: 1320px) { #brand .tagline { display: none; } }
+  @media (max-width: 900px) { #brand .ver { display: none; } }
   #header nav { display: flex; gap: 6px; align-items: center; }
   #header button.nav, #header a.nav {
     background: transparent; color: var(--fg);
@@ -381,7 +382,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="brand">
     <span class="logo"><span class="one">One</span>Wall</span>
     <span class="tagline" data-i18n="tagline">Vase-Mode Containers &amp; Gridfinity Bins / Baseplates</span>
-    <span class="ver" data-date="2026-11-09" data-status="released" data-planned-date="2026-11-09">v0.3.1</span>
+    <span class="ver" data-date="2026-12-22" data-status="released" data-planned-date="2026-12-22">v0.4.0</span>
   </div>
   <div id="mode-tabs" role="tablist" aria-label="Mode"></div>
   <nav>
@@ -554,6 +555,42 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tr><td>Preview</td><td>Assembled with a lid slider (lifted → locked), or the print layout: lid plate-down, jar upright, exactly what the STL / STEP / 3MF contains. Edits rebuild a moment after you stop moving a slider.</td></tr>
     </table>
 
+    <h3 data-i18n="help.bx_title">Boxes — a hinged box with a lid, latches and magnets</h3>
+    <p data-i18n="help.bx_intro">
+      A parametric box in two halves. Both print open side up with no
+      support. <code>Calculated → To buy</code> lists the exact screws,
+      nuts and magnets for the current settings.
+    </p>
+    <table>
+      <tr><th>Setting</th><th>What it does</th></tr>
+      <tr><td>Hinge</td><td><em>Screws</em> (strongest): one or two short screws through thick knuckles, held by a nut in a pocket or by threading into the plastic. Tighten until the lid just moves freely. <em>Pin</em>: one long pin or a piece of filament. <em>Print-in-place</em>: the box prints open, as one piece. <em>None</em>: a flat lift-off lid; each of the four sides gets its own closure and count.</td></tr>
+      <tr><td>Screw holds in</td><td><em>Nut in a pocket</em>, or <em>self-tapping into ribs</em>: the hole lets the screw through and only the ribs along it reach in, so the screw cuts its thread into them without splitting the barrel.</td></tr>
+      <tr><td>Latch held by a magnet</td><td>The hook under the catch carries the load. The magnets only stop the latch swinging open. One magnet is pushed into the front wall from inside the box, the other slides up into the lower end of the latch. Check that they attract before pushing them in.</td></tr>
+      <tr><td>Magnets in the rim</td><td>Pairs of discs either side of the parting line. <em>Snap in from inside</em>: the magnet slides freely into its channel, then snaps past two small ridges. Too tight or too loose? Change <code>Magnet snap</code> by 0.05 mm. <em>Sealed in</em>: no opening; pause the print at the height shown under Calculated.</td></tr>
+      <tr><td>Other closures</td><td><em>Snap latch</em> clicks over a small bump. <em>Snap rim</em> is a ridge along the front rim.</td></tr>
+      <tr><td>Edge fillet</td><td>Rounds the outer edges of the body, lid, latches and tub by 0.2–1 mm; 0 turns it off. Where a face is too narrow the radius gets smaller by itself. Edges that have to fit stay sharp: screw and pin holes, magnet seats, snap beads, the latch hook and its catch, gridfinity feet. A very fine pattern keeps sharp grooves, and the panel says so.</td></tr>
+      <tr><td>Inner tub</td><td>A liner that drops into the box, plain or with the dividers in it. Same material as the box, or TPU / PEBA for a soft, rattle-free lining. Set <code>Export</code> to <em>Box only</em> or <em>Tub only</em> to print the two materials separately; a 3MF keeps them as separate objects. Push the magnets in before the tub.</td></tr>
+      <tr><td>Pattern</td><td>Cut into extra wall, so the set wall thickness always remains behind it.</td></tr>
+      <tr><td>Open the lid</td><td>Moves the latch and the lid in the preview only.</td></tr>
+    </table>
+
+    <h3 data-i18n="help.fins_title">45° side fins — in every tab</h3>
+    <p data-i18n="help.fins_intro">
+      Turn on <code>45° side fins → Print at 45° with fins</code> and the
+      parts are tilted onto one edge, with thin walls standing beside them.
+      Layer lines then cross walls, hinges and clips diagonally instead of
+      lying along them. The fins touch the part only through one-layer
+      <em>tines</em>: bend a fin sideways and it snaps off.
+    </p>
+    <table>
+      <tr><th>Setting</th><th>What it does</th></tr>
+      <tr><td>In the slicer</td><td>Supports <strong>off</strong>, brim on for tall parts, and the same layer height as <code>Fine tuning → Layer height</code>. Do not rotate the part.</td></tr>
+      <tr><td>Side that goes down</td><td>Auto picks the side that leaves the least overhang. The status line warns when some overhang is out of reach of any fin.</td></tr>
+      <tr><td>Flat strip</td><td>A part standing on a sharp edge has nothing to hold it to the bed, so that edge is shaved to a narrow strip. Parts with a bottom chamfer are left as they are.</td></tr>
+      <tr><td>OneWall bins</td><td>Spiral vase mode cannot print a tilted bin, so the bin gets a real wall. Turn spiral vase <strong>off</strong>.</td></tr>
+    </table>
+    <p>The fin technique is <a href="https://www.slant3d.com/" target="_blank" rel="noopener">Slant 3D</a>'s; the proportions follow <a href="https://printfins.com/" target="_blank" rel="noopener">Support Fins</a>.</p>
+
     <h3 data-i18n="help.printer_title">Printer — check the fit before you press print, not after</h3>
     <p data-i18n="help.printer">
       Pick your machine under <code>Printer → Build plate</code> and the
@@ -615,7 +652,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       OneWall started as one vase-mode bin and grew a second half: a
       Gridfinity creator for 42&nbsp;mm-grid bins and baseplates, with
       the build plate drawn under the model and oversized plates split
-      into tiles that fit it. Both modes live in this one page. See
+      into tiles that fit it. Since then it has gained bayonet connectors,
+      sealed containers, divided trays and hinged boxes, and side fins for
+      printing any of them at 45°. Everything lives in this one page. See
       <strong>Help</strong> for the full manual.
     </p>
 
@@ -664,7 +703,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       The OneWall <strong>code</strong> is released under <strong>Apache-2.0</strong>;
       the <strong>models you generate and publish</strong> are under
       <strong>CC BY 4.0</strong> — remix freely, keep the attribution. Built with
-      OpenSCAD, Three.js, lil-gui and three-bvh-csg. Every OneWall print
+      OpenSCAD, Three.js, lil-gui, three-bvh-csg and Manifold. Every OneWall print
       carries the <code>@Amitkuzi</code> bottom signature
       (Gridfinity parts export clean, without it).
     </p>
@@ -814,6 +853,12 @@ import { CONTAINER_DEFAULTS, CONTAINER_KEYS, PATTERNS as CON_PATTERNS,
 import { TRAY_DEFAULTS, TRAY_KEYS, MIN_CELL, gridLayout, splitCell, mergeCell, removeDivider,
          setCut, planTray, buildTray, printLayout as trayPrintLayout }
   from './assets/tray.js';
+// Box Studio — hinged box with a lid, latches and magnets (also unit-tested in Node)
+import { BOX_DEFAULTS, BOX_KEYS, BOX_PATTERNS, BOX_SIDES, HINGES, CLOSURES, SCREWS, TUB_MATERIALS, buildBox, boxPrintParts }
+  from './assets/box.js';
+// 45° support fins — for the parts of every tab (also unit-tested in Node)
+import { FIN_DEFAULTS, FIN_KEYS, finLayout, packParts, shellFromRings }
+  from './assets/fins.js';
 // Gridfinity Creator — shared math module (also unit-tested in Node)
 import { buildBin as gfBuildBin, buildBaseplate as gfBuildPlate,
          planPlateTiles as gfPlanTiles, packBuildPlates as gfPackPlates,
@@ -913,6 +958,15 @@ const TP = { ...TRAY_DEFAULTS };
 const TL = { layout: gridLayout(3, 2, TP.width - 2 * TP.wall, TP.depth - 2 * TP.wall, TP.div_t), cols: 3, rows: 2 };
 const TV = { view: 'assembled', sel: null };   // sel: { kind: 'cell' | 'div', path, idx }
 const TPC = { size: '', cells: '', parts: '', dividers: '', note: '' };
+// ── Box Studio state ────────────────────────────────────────
+// XP mirrors BOX_DEFAULTS (assets/box.js). XV only moves the preview.
+const XP = { ...BOX_DEFAULTS };
+const XV = { view: 'assembled', open: 0, lift: 0, hardware: true, what: 'all' };   // what: all | box | tub — goes into the print layout and the files
+const XPC = { size: '', hinge: '', closure: '', tub: '', buy: '', strength: '', note: '' };
+// ── 45° fins — one setting for every tab ────────────────────
+// vase_wall: a OneWall bin is modelled solid for spiral mode, which cannot
+// print a tilted part, so with fins on it gets a real wall of this thickness.
+const FP = { ...FIN_DEFAULTS, vase_wall: 1.2 };
 
 // ── Printer / build plate ───────────────────────────────────
 // Not gridfinity-specific: "will this come off my printer?" is a
@@ -2363,10 +2417,219 @@ tePos.addEventListener('change', () => {
 document.getElementById('te-cols').value = TL.cols;
 document.getElementById('te-rows').value = TL.rows;
 
+// ════════════════════════════════════════════════════════════
+//  BOX STUDIO — hinged box, lid, latches, magnets
+// ════════════════════════════════════════════════════════════
+const magMats = { a: 0xe04646, b: 0x3f7be0 };
+let boxCache = null;
+function getBox() {
+  if (!MF) return null;
+  const key = JSON.stringify(BOX_KEYS.map(k => XP[k]));
+  if (boxCache && boxCache.key === key) return boxCache.built;
+  const built = buildBox(XP, MF);
+  boxCache = { key, built };
+  return built;
+}
+const bedWidth = () => Math.max(60, currentPlate().w - 2 * PRINTER.margin);
+// The box and its tub can be different materials, so either can be printed alone.
+function boxParts(built) {
+  const what = built.plan.tub ? XV.what : 'all';
+  return boxPrintParts(built).filter(pt => what === 'all' || (pt.kind === 'tub') === (what === 'tub'));
+}
+const mixedFile = built => !!(built && built.plan.tub && built.plan.tub.soft && XV.what === 'all');
+const tubMat = new THREE.MeshPhysicalMaterial({ color: 0x3fa89a, roughness: 0.75 });
+// Lid upside down, latches on their side, packed to the bed.
+function boxPrint(built) {
+  const parts = boxParts(built).map(pt => ({ ...pt, p: pt.p.slice() }));
+  return { parts, ...packParts(parts, bedWidth()) };
+}
+
+// Bought parts, drawn as plain cylinders so it is clear what goes where.
+function boxHardwareMesh(h) {
+  const g = new THREE.CylinderGeometry(h.d / 2, h.d / 2, h.h, 32);     // three's cylinder runs along y
+  if (h.axis === 'x') g.rotateZ(Math.PI / 2); else if (h.axis === 'z') g.rotateX(Math.PI / 2);
+  const mat = new THREE.MeshPhysicalMaterial(h.type === 'magnet'
+    ? { color: h.owner === 'body' ? magMats.a : magMats.b, roughness: 0.4 }
+    : { color: 0xc9ced6, metalness: 0.15, roughness: 0.4 });
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(...h.c);
+  return m;
+}
+
+let boxFramed = false;
+function frameBox(plan) {
+  const r = Math.max(plan.W, plan.D, plan.H) / 2;
+  controls.target.set(0, 0, plan.H * 0.4);
+  camera.position.set(r * 1.9, -r * 3.4, r * 1.7 + plan.H);
+  controls.update();
+}
+
+// A group that turns by `deg` about the x-parallel axis through (y, z).
+function turning(y, z, deg) {
+  const pivot = new THREE.Group(), inner = new THREE.Group();
+  pivot.position.set(0, y, z); pivot.rotation.x = -deg * D2R;
+  inner.position.set(0, -y, -z); pivot.add(inner);
+  return { pivot, inner };
+}
+
+function rebuildBox() {
+  const built = getBox();
+  if (!built) return { note: 'loading the geometry engine (manifold-3d)… if this stays, check the network and reload', tris: 0, bed: null };
+  const { plan, parts, hardware } = built;
+  const bp = currentPlate();
+  bayRoot = new THREE.Group();
+  let tris = 0, layW = plan.W, layD = plan.D;
+  const mesh = pt => {
+    const m = new THREE.Mesh(trayGeom(pt), pt.kind === 'latch' ? trayPlateMat : pt.kind === 'tub' ? tubMat : material);
+    m.name = pt.name; tris += pt.i.length / 3;
+    return m;
+  };
+  if (XV.view === 'print') {
+    const lay = boxPrint(built);
+    layW = lay.width; layD = lay.depth;
+    for (const pt of lay.parts) bayRoot.add(mesh(pt));
+  } else {
+    // the latch swings clear first, then the lid turns on the hinge
+    const hinged = plan.hinge.type !== 'none', a = XV.open;
+    const lid = hinged ? turning(plan.hinge.y, plan.hinge.z, a) : turning(0, 0, 0);
+    if (!hinged) lid.pivot.position.z += a / 180 * 1.5 * plan.H;
+    const home = { body: bayRoot, lid: lid.inner };
+    for (const pt of parts) {
+      if (pt.kind === 'latch') {
+        // turn to the front, swing about the latch axis, turn back to its own side
+        const side = new THREE.Group(), back = new THREE.Group(), flap = turning(pt.axis.y, pt.axis.z, Math.min(100, a * 10));
+        side.rotation.z = pt.rot * D2R; back.rotation.z = -pt.rot * D2R;
+        side.add(flap.pivot); flap.inner.add(back); lid.inner.add(side);
+        home[pt.name] = back;
+      } else if (pt.kind === 'tub') {
+        home[pt.name] = new THREE.Group();
+        home[pt.name].position.z = XV.lift;
+        bayRoot.add(home[pt.name]);
+      }
+      home[pt.name].add(mesh(pt));
+    }
+    if (XV.hardware) for (const h of hardware) home[h.owner].add(boxHardwareMesh(h));
+    bayRoot.add(lid.pivot);
+  }
+  printGroup.add(bayRoot);
+  if (!boxFramed) { frameBox(plan); boxFramed = true; }
+
+  let note = `${plan.W.toFixed(1)}×${plan.D.toFixed(1)}×${plan.H.toFixed(1)} mm outside · ${plan.iw.toFixed(1)}×${plan.id.toFixed(1)}×${(plan.zCeil - plan.zFloor).toFixed(1)} inside`
+           + (XV.view === 'print' ? ` · print layout ${layW.toFixed(0)}×${layD.toFixed(0)} mm` : '');
+  if (layW > bp.w - 2 * PRINTER.margin || layD > bp.d - 2 * PRINTER.margin)
+    note += `  ⚠ ${XV.view === 'print' ? 'print layout' : 'box'} is larger than the usable bed of ${bp.name}`
+          + (XV.view === 'print' ? ' — print the parts in several jobs' : '');
+  if (XV.view === 'print' && mixedFile(built)) note += `  ⚠ ${plan.tub.label} tub and box are in one layout — set Inner tub → Export to print them separately`;
+  for (const w of plan.warnings) note += `  ⚠ ${w}`;
+  refreshBoxCalc(plan);
+  return { plan, note, tris, bed: bp };
+}
+
+let boxCalcCtrls = [];
+function refreshBoxCalc(plan) {
+  const f1 = v => (+v).toFixed(1), { hinge } = plan;
+  XPC.size = `${f1(plan.iw)} × ${f1(plan.id)} × ${f1(plan.zCeil - plan.zFloor)} inside`
+           + (plan.cells ? ` · ${plan.cells[0]}×${plan.cells[1]} gridfinity` : '');
+  XPC.hinge = hinge.type === 'none' ? 'none' : `⌀${f1(2 * hinge.r)} barrel, ${hinge.segs.length} knuckles`
+            + (hinge.stack ? `, ${hinge.groups.length} screw(s)` : '');
+  XPC.closure = plan.closures.map(c => (hinge.type === 'none' ? c.side + ': ' : '')
+    + (c.latch ? `${c.latch.n} ${c.latch.mag ? 'magnet' : 'snap'} latch(es), ${f1(c.latch.w)} mm`
+      : c.magnets ? `${c.magnets.xs.length} magnet pair(s)` + (c.magnets.embedded
+          ? ` — pause at z ${f1(c.magnets.pauseBody)} (body), ${f1(c.magnets.pauseLid)} (lid)` : ', snap in from inside')
+      : 'snap rim')).join(' · ') || 'none';
+  const tub = plan.tub;
+  XPC.tub = tub ? `${tub.label}, ${f1(tub.w)} × ${f1(tub.d)} × ${f1(tub.top - tub.zb)} mm, ${f1(tub.wall)} wall` + (tub.magnetsFirst ? ' — put the magnets in first' : '') : 'none';
+  XPC.buy = plan.bom.join(', ') || 'nothing';
+  const weak = plan.strength.filter(s => !s.ok);
+  XPC.strength = `${plan.strength.length - weak.length} of ${plan.strength.length} checks ok` + (weak.length ? ` — ${weak[0].label} ${f1(weak[0].value)} mm` : '');
+  XPC.note = plan.warnings[0] || 'ok';
+  boxCalcCtrls.forEach(c => c.updateDisplay());
+}
+
+// ════════════════════════════════════════════════════════════
+//  45° FINS — any tab
+// ════════════════════════════════════════════════════════════
+// The parts of the active tab as they would print flat, as plain meshes.
+// `same` marks identical parts, so a pair is finned once.
+function flatParts(forExport) {
+  const from = (name, geom, extra) => ({ name, ...geomToMesh(geom), ...extra });
+  if (MODE.mode === 'trays') return trayPrintParts(getTray()).parts;
+  if (MODE.mode === 'boxes') return boxParts(getBox());
+  if (MODE.mode === 'gridfinity')
+    return buildGridfinityParts().parts.map(p => {
+      const m = from(p.name, p.geom, { same: p.res });
+      p.geom.dispose();
+      return m;
+    });
+  if (MODE.mode === 'bayonet' || MODE.mode === 'container') {
+    const built = MODE.mode === 'container' ? getContainer() : getBayonet();
+    // the bayonet preview is cut with three-bvh-csg, which leaves cracks: cut it again as closed solids
+    const own = [];
+    const exact = MODE.mode === 'bayonet'
+      ? { ...built, parts: built.parts.map(p => { const geom = solidifyContainerPart(p); own.push(geom); return { ...p, geom }; }) }
+      : built;
+    const twin = MODE.mode === 'bayonet' && exact.parts.length === 1;
+    const out = bayPrintParts(exact).parts.map(p => { const m = from(p.name, p.geom, twin ? { same: 'half' } : {}); p.geom.dispose(); return m; });
+    own.forEach(g => g.dispose());
+    return out;
+  }
+  // OneWall: engrave the solid bin, then hollow it
+  const g = buildGeometry().geom;
+  const M = baseRing(P.outer_w, P.outer_d, P.corner_r, P.point_spacing).length;
+  let bin = geomToMesh(g);
+  g.dispose();
+  const wall = Math.max(FP.vase_wall, 0.4);
+  const cavity = shellFromRings(bin.p, M, wall, Math.max(wall, P.sig_depth + 0.8));
+  const sig = forExport || svaseFont ? makeSigCarveGeometry() : null;
+  if (sig) { bin = carveVaseMesh(MF, bin, geomToMesh(sig)); sig.dispose(); }
+  const keep = [];
+  try {
+    const s = mfFrom(bin, keep).subtract(mfFrom(cavity, keep)); keep.push(s);
+    const m = s.getMesh();
+    return [{ name: 'bin', p: Array.from(m.vertProperties), i: Array.from(m.triVerts) }];
+  } finally { keep.forEach(x => x.delete()); }
+}
+
+let finCache = null;
+function finnedLayout(forExport = false) {
+  if (!MF) throw new Error('the geometry engine (manifold-3d) has not loaded — check the network and reload the page');
+  const state = { onewall: P, gridfinity: GP, bayonet: BP, container: CP, trays: [TP, TL.layout], boxes: [XP, XV.what] }[MODE.mode];
+  const key = JSON.stringify([MODE.mode, state, FP, P.sealed, currentPlate(), PRINTER.margin, !!svaseFont]);
+  if (finCache && finCache.key === key) return finCache.lay;
+  const lay = finLayout(flatParts(forExport), FP, MF, bedWidth());
+  finCache = { key, lay };
+  return lay;
+}
+
+// Swaps the tab's preview for the tilted parts with their fins: what is on screen is what gets exported.
+function showFins() {
+  const lay = finnedLayout();
+  clearPreview();
+  bayRoot = new THREE.Group();
+  let tris = 0;
+  for (const pt of lay.parts) {
+    const m = new THREE.Mesh(trayGeom(pt), material);
+    m.name = pt.name; tris += pt.i.length / 3;
+    bayRoot.add(m);
+  }
+  printGroup.add(bayRoot);
+  const bp = currentPlate();
+  const sides = [...new Set(lay.parts.filter(p => p.info).map(p => p.info.side))];
+  let note = `45° with ${lay.fins} fins, ${lay.tines} tines${sides.length ? ` (${sides.join(' / ')} side down)` : ''} · ${lay.width.toFixed(0)}×${lay.depth.toFixed(0)}×${lay.height.toFixed(0)} mm on the bed`;
+  if (MODE.mode === 'onewall') note += ` · spiral vase OFF, ${FP.vase_wall} mm wall`;
+  if (!sides.length) note += ' · these parts print flat (Tilt → Every part tilts them too)';
+  if (MODE.mode === 'boxes' && mixedFile(getBox())) note += '  ⚠ the tub is another material — set Inner tub → Export to print it separately';
+  if (MODE.mode === 'boxes' && XP.hinge === 'pip') note += '  ⚠ a print-in-place hinge can fuse when tilted — print it flat, or choose another hinge';
+  if (lay.width > bp.w - 2 * PRINTER.margin || lay.depth > bp.d - 2 * PRINTER.margin)
+    note += `  ⚠ larger than the usable bed of ${bp.name} — print the parts in several jobs`;
+  if (bp.h && lay.height > bp.h) note += `  ⚠ taller than the build height of ${bp.name}`;
+  for (const w of lay.warnings) note += `  ⚠ ${w}`;
+  return { note, tris };
+}
+
 let lastPlan = null;   // tile plan behind the current preview, if any
 
-function rebuild() {
-  const t0 = performance.now();
+function clearPreview() {
   for (const m of partMeshes) { printGroup.remove(m); m.geometry.dispose(); }
   partMeshes.length = 0;
   if (sigMesh) { printGroup.remove(sigMesh); sigMesh.geometry.dispose(); sigMesh = null; }
@@ -2378,6 +2641,11 @@ function rebuild() {
     });
     bayRoot = null;
   }
+}
+
+function rebuild() {
+  const t0 = performance.now();
+  clearPreview();
 
   let verts = 0, tris = 0, size = '', note = '';
   lastPlan = null;
@@ -2444,6 +2712,16 @@ function rebuild() {
     note = '  ' + r.note.trim();
     tris = r.tris; verts = r.tris * 3;
     if (r.bed) beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
+  } else if (MODE.mode === 'boxes') {
+    try {
+      const r = rebuildBox();
+      note = '  ' + r.note;
+      tris = r.tris; verts = r.tris * 3;
+      if (r.bed) beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
+    } catch (err) {
+      console.error('OneWall box build failed:', err);
+      note = `  ⚠ box build failed: ${err.message} — undo the last change`;
+    }
   } else {
     const g = buildGeometry();
     binMesh = new THREE.Mesh(g.geom, material);
@@ -2458,6 +2736,17 @@ function rebuild() {
       note = `  ⚠ wider than the usable bed of ${bp.name}`;
     else if (bp.h && P.height > bp.h)
       note = `  ⚠ taller than the build height of ${bp.name}`;
+  }
+  if (FP.enabled) {
+    try {
+      const r = showFins(), bp = currentPlate();
+      note = '  ' + r.note; size = '';
+      tris = r.tris; verts = r.tris * 3;
+      beds = [{ x: 0, y: 0, w: bp.w, d: bp.d }];
+    } catch (err) {
+      console.error('OneWall fins failed:', err);
+      note = `  ⚠ no 45° fins: ${err.message}. The part is shown flat; change the last setting or turn fins off`;
+    }
   }
   binMesh = partMeshes[0] || null;
   updateBedIndicator(beds);
@@ -2476,11 +2765,11 @@ function updateSigBadge() {
   const txt   = document.getElementById('sig-badge-text');
   const gf = MODE.mode === 'gridfinity';
   const by = MODE.mode === 'bayonet';
-  const co = MODE.mode === 'container' || MODE.mode === 'trays';
+  const co = MODE.mode === 'container' || MODE.mode === 'trays' || MODE.mode === 'boxes';
   const on = !gf && !by && !co && !P.sealed && P.sig_enabled && P.sig_text && svaseFont;
   badge.classList.toggle('off', !on);
   txt.textContent = P.sealed ? '(sealed — no text)'
-    : co ? `(none — ${MODE.mode === 'trays' ? 'tray' : 'container'})`
+    : co ? `(none — ${{ trays: 'tray', boxes: 'box' }[MODE.mode] || 'container'})`
     : by ? '(none — bayonet)'
     : gf ? '(none — gridfinity)'
     : P.sig_enabled ? (P.sig_text || '(empty)')
@@ -2554,7 +2843,14 @@ rebuild();
 // ════════════════════════════════════════════════════════════
 const gui = new GUI({ title: 'OneWall' });
 let pendingRebuild = false;
+let finnedRebuild = null;
 const scheduleRebuild = () => {
+  // fins take up to a second on a fine mesh: wait until the slider stops
+  if (FP.enabled) {
+    clearTimeout(finnedRebuild);
+    finnedRebuild = setTimeout(rebuild, 200);
+    return;
+  }
   if (pendingRebuild) return;
   pendingRebuild = true;
   requestAnimationFrame(() => { pendingRebuild = false; rebuild(); });
@@ -2569,6 +2865,7 @@ const MODE_TABS = [
   { id: 'bayonet',   label: 'Bayonet' },
   { id: 'container', label: 'Container' },
   { id: 'trays',     label: 'Trays' },
+  { id: 'boxes',     label: 'Boxes' },
 ];
 const modeCtl = gui.add(MODE, 'mode', MODE_TABS.map(t => t.id))
    .name('Mode')
@@ -2626,6 +2923,27 @@ fPrinter.add({ del: () => {
   refreshPrinterList();
   stats.textContent = `removed printer "${gone.name}"`;
 } }, 'del').name('Remove printer');
+
+// — 45° side fins — top level, applies to every tab —
+const fFins = gui.addFolder('45° side fins');
+let finTimer = null;
+const finGo = () => { clearTimeout(finTimer); finTimer = setTimeout(scheduleRebuild, 250); };
+fFins.add(FP, 'enabled').name('Print at 45° with fins').onChange(() => { syncExportLabel(); scheduleRebuild(); });
+fFins.add(FP, 'tilt', { 'Auto — least overhang': 'auto', Front: 'front', Back: 'back', Left: 'left', Right: 'right' })
+  .name('Side that goes down').onChange(finGo);
+fFins.add(FP, 'scope', { 'Main parts (small ones flat)': 'main', 'Every part': 'all' }).name('Tilt').onChange(finGo);
+fFins.add(FP, 'spacing', 5, 60, 1).name('Fin spacing (mm)').onChange(finGo);
+fFins.add(FP, 'reach', 20, 100, 5).name('Fin height (% of part)').onChange(finGo);
+const fFinFine = fFins.addFolder('Fine tuning');
+fFinFine.add(FP, 'thick', 0.4, 3, 0.1).name('Fin thickness (mm)').onChange(finGo);
+fFinFine.add(FP, 'gap', 0.1, 1, 0.05).name('Gap to the part (mm)').onChange(finGo);
+fFinFine.add(FP, 'tine_pitch', 2, 20, 0.5).name('Tine every (mm of height)').onChange(finGo);
+fFinFine.add(FP, 'tine_w', 0.3, 1.5, 0.05).name('Tine width (mm)').onChange(finGo);
+fFinFine.add(FP, 'layer', 0.08, 0.4, 0.02).name('Layer height (= slicer)').onChange(finGo);
+fFinFine.add(FP, 'foot_w', 3, 20, 0.5).name('Foot width (mm)').onChange(finGo);
+fFinFine.add(FP, 'flat', 0, 4, 0.1).name('Flat strip on a sharp edge (mm)').onChange(finGo);
+fFinFine.add(FP, 'vase_wall', 0.4, 4, 0.1).name('OneWall bin: wall (mm)').onChange(finGo);
+fFinFine.close();
 
 // — Geometry folders —
 const fOuter = gui.addFolder('Outer Dimensions');
@@ -3005,7 +3323,137 @@ trayCalcCtrls = [
   fTrayCalc.add(TPC, 'note').name('Note').disable(),
 ];
 
+// — Boxes folder (hidden until Mode = boxes) —
+const fBox = gui.addFolder('Box');
+let boxTimer = null;
+const boxGo = () => { clearTimeout(boxTimer); boxTimer = setTimeout(scheduleRebuild, 150); };
+const fBoxSize = fBox.addFolder('Size');
+fBoxSize.add(XP, 'dims_for', { Inside: 'inside', Outside: 'outside' }).name('Dimensions are').onChange(boxGo);
+fBoxSize.add(XP, 'width', 15, 300, 1).name('Width X (mm)').onChange(boxGo);
+fBoxSize.add(XP, 'depth', 15, 300, 1).name('Depth Y (mm)').onChange(boxGo);
+fBoxSize.add(XP, 'height', 10, 250, 1).name('Height Z (mm)').onChange(boxGo);
+fBoxSize.add(XP, 'wall', 1.6, 8, 0.1).name('Wall (mm)').onChange(boxGo);
+fBoxSize.add(XP, 'corner_r', 0.5, 40, 0.5).name('Corner radius').onChange(boxGo);
+fBoxSize.add(XP, 'chamfer', 0, 8, 0.5).name('Top / bottom chamfer').onChange(boxGo);
+fBoxSize.add(XP, 'fillet', 0, 1, 0.1).name('Edge fillet (0 = off)').onChange(boxGo);
+fBoxSize.add(XP, 'gridfinity').name('Gridfinity feet (42 mm)').onChange(boxGo);
+const fBoxHinge = fBox.addFolder('Hinge');
+fBoxHinge.add(XP, 'hinge', HINGES).name('Hinge').onChange(() => { syncBoxGui(); boxGo(); });
+const boxScrewCtls = [
+  fBoxHinge.add(XP, 'screw', Object.keys(SCREWS)).name('Screw').onChange(boxGo),
+  fBoxHinge.add(XP, 'thread', { 'Nut in a pocket': 'nut', 'Self-tapping into ribs': 'tap' }).name('Screw holds in').onChange(boxGo),
+];
+const boxPinCtl = fBoxHinge.add(XP, 'pin_d', 1, 6, 0.05).name('Pin diameter (mm)').onChange(boxGo);
+const boxPipCtl = fBoxHinge.add(XP, 'pip_gap', 0.2, 0.8, 0.05).name('Print-in-place gap (mm)').onChange(boxGo);
+const boxHingeCtls = [
+  fBoxHinge.add(XP, 'barrel_d', 6, 20, 0.5).name('Barrel ⌀, at least (mm)').onChange(boxGo),
+  fBoxHinge.add(XP, 'knuckle_w', 5, 40, 1).name('Knuckle width (mm)').onChange(boxGo),
+];
+const fBoxClose = fBox.addFolder('Closure');
+const boxClosureCtl = fBoxClose.add(XP, 'closure', CLOSURES).name('Closure').onChange(() => { syncBoxGui(); boxGo(); });
+// a lift-off lid: every side has its own closure and count
+const boxSideCtls = Object.keys(BOX_SIDES).map(side => {
+  const name = side[0].toUpperCase() + side.slice(1);
+  return { side,
+    type: fBoxClose.add(XP, side, CLOSURES).name(name).onChange(() => { syncBoxGui(); boxGo(); }),
+    n: fBoxClose.add(XP, side + '_n', 1, 8, 1).name(name + ': how many').onChange(boxGo) };
+});
+const boxLatchN = fBoxClose.add(XP, 'latch_n', 1, 4, 1).name('Latches').onChange(boxGo);
+const boxLatchCtls = [
+  fBoxClose.add(XP, 'latch_w', 8, 50, 1).name('Latch width, at least (mm)').onChange(boxGo),
+  fBoxClose.add(XP, 'latch_pivot', { Screw: 'screw', 'Pin / filament': 'pin' }).name('Latch turns on a').onChange(() => { syncBoxGui(); boxGo(); }),
+];
+const boxMagCtls = [
+  fBoxClose.add(XP, 'magnet_d', 3, 20, 0.5).name('Magnet ⌀ (mm)').onChange(boxGo),
+  fBoxClose.add(XP, 'magnet_h', 1, 8, 0.5).name('Magnet thickness (mm)').onChange(boxGo),
+];
+const boxMagN = fBoxClose.add(XP, 'magnet_n', 1, 8, 1).name('Magnet pairs').onChange(boxGo);
+const boxRimMagCtls = [
+  fBoxClose.add(XP, 'magnet_insert', { 'Snap in from inside, after printing': 'inside', 'Sealed in, pause the print': 'embedded' }).name('Magnets go in').onChange(boxGo),
+  fBoxClose.add(XP, 'magnet_snap', 0.05, 0.5, 0.05).name('Magnet snap, per side (mm)').onChange(boxGo),
+  fBoxClose.add(XP, 'magnet_roof', 0.4, 2, 0.1).name('Plastic over a magnet (mm)').onChange(boxGo),
+];
+const boxSnapCtl = fBoxClose.add(XP, 'snap_d', 0.1, 0.6, 0.05).name('Snap depth (mm)').onChange(boxGo);
+const boxTabCtl = fBoxClose.add(XP, 'handle').name('Finger tab on the lid').onChange(boxGo);
+const fBoxLid = fBox.addFolder('Lid & rim');
+const boxSlopeCtls = [fBoxLid.add(XP, 'lid_shape', { 'Slopes down to the front': 'angle', Flat: 'flat' }).name('Parting line').onChange(boxGo)];
+const boxLidH = fBoxLid.add(XP, 'lid_h', 6, 100, 0.5).name('Lid height (at the hinge)').onChange(boxGo);
+boxSlopeCtls.push(fBoxLid.add(XP, 'lid_angle', 0, 60, 1).name('Slope (°)').onChange(boxGo));
+fBoxLid.add(XP, 'rim_h', 0, 5, 0.1).name('Alignment rim (mm)').onChange(boxGo);
+fBoxLid.add(XP, 'fit', 0.05, 0.4, 0.05).name('Rim clearance (mm)').onChange(boxGo);
+const fBoxTub = fBox.addFolder('Inner tub');
+fBoxTub.add(XP, 'tub', { 'No tub': 'none', ...Object.fromEntries(Object.entries(TUB_MATERIALS).map(([k, m]) => [m.label, k])) }).name('Tub material')
+  .onChange(v => {
+    // each material starts from its own wall and play
+    if (TUB_MATERIALS[v]) { XP.tub_wall = TUB_MATERIALS[v].wall; XP.tub_fit = TUB_MATERIALS[v].fit; }
+    boxTubCtls.forEach(c => c.updateDisplay());
+    syncBoxGui(); boxGo();
+  });
+const boxTubCtls = [
+  fBoxTub.add(XP, 'tub_wall', 0.8, 4, 0.1).name('Tub wall (mm)').onChange(boxGo),
+  fBoxTub.add(XP, 'tub_floor', 0.6, 4, 0.1).name('Tub floor (mm)').onChange(boxGo),
+  fBoxTub.add(XP, 'tub_fit', 0.05, 1, 0.05).name('Play to the box, per side (mm)').onChange(boxGo),
+  fBoxTub.add(XP, 'tub_h', 0.2, 1, 0.05).name('Height (part of the body)').onChange(boxGo),
+  fBoxTub.add(XV, 'what', { 'Box and tub': 'all', 'Box only': 'box', 'Tub only': 'tub' }).name('Export').onChange(scheduleRebuild),
+];
+const fBoxIn = fBox.addFolder('Dividers');
+fBoxIn.add(XP, 'div_x', 0, 12, 1).name('Across the width').onChange(boxGo);
+fBoxIn.add(XP, 'div_y', 0, 12, 1).name('Across the depth').onChange(boxGo);
+fBoxIn.add(XP, 'div_t', 0.8, 4, 0.1).name('Thickness (mm)').onChange(boxGo);
+fBoxIn.add(XP, 'div_h', 0.1, 1, 0.05).name('Height (part of the depth)').onChange(boxGo);
+const fBoxTex = fBox.addFolder('Outside pattern');
+fBoxTex.add(XP, 'pattern', BOX_PATTERNS).name('Pattern').onChange(boxGo);
+fBoxTex.add(XP, 'pattern_depth', 0.2, 2, 0.1).name('Depth (mm)').onChange(boxGo);
+fBoxTex.add(XP, 'pattern_scale', 4, 40, 0.5).name('Repeat (mm)').onChange(boxGo);
+const fBoxView = fBox.addFolder('Preview');
+fBoxView.add(XV, 'view', { Assembled: 'assembled', 'Print layout': 'print' }).name('View').onChange(scheduleRebuild);
+fBoxView.add(XV, 'open', 0, 180, 1).name('Open the lid (°)').onChange(scheduleRebuild);
+const boxLiftCtl = fBoxView.add(XV, 'lift', 0, 200, 1).name('Lift the tub (mm)').onChange(scheduleRebuild);
+fBoxView.add(XV, 'hardware').name('Show screws and magnets').onChange(scheduleRebuild);
+const fBoxCalc = fBox.addFolder('Calculated');
+boxCalcCtrls = [
+  fBoxCalc.add(XPC, 'size').name('Size (mm)').disable(),
+  fBoxCalc.add(XPC, 'hinge').name('Hinge').disable(),
+  fBoxCalc.add(XPC, 'closure').name('Closure').disable(),
+  fBoxCalc.add(XPC, 'tub').name('Inner tub').disable(),
+  fBoxCalc.add(XPC, 'buy').name('To buy').disable(),
+  fBoxCalc.add(XPC, 'strength').name('Weak points').disable(),
+  fBoxCalc.add(XPC, 'note').name('Note').disable(),
+];
+[fBoxLid, fBoxIn, fBoxTex].forEach(f => f.close());
+// Only the controls the chosen hinge and closure use.
+function syncBoxGui() {
+  const show = (c, on) => (Array.isArray(c) ? c : [c]).forEach(x => x.show(on));
+  const none = XP.hinge === 'none';
+  const inUse = none ? Object.keys(BOX_SIDES).map(k => XP[k]) : [XP.closure], uses = t => inUse.includes(t);
+  const latch = uses('latch') || uses('maglatch'), pinLatch = latch && XP.latch_pivot === 'pin';
+  const front = none ? XP.front : XP.closure;
+  show(boxScrewCtls, XP.hinge === 'screw' || (latch && !pinLatch));
+  show(boxPinCtl, XP.hinge === 'pin' || pinLatch);
+  show(boxPipCtl, XP.hinge === 'pip');
+  show(boxHingeCtls, !none);
+  show(boxLidH, XP.hinge !== 'pip');          // print-in-place splits the box in the middle
+  show(boxSlopeCtls, !none);                  // a lift-off lid is always flat
+  show(boxClosureCtl, !none);
+  for (const c of boxSideCtls) { show(c.type, none); show(c.n, none && ['latch', 'maglatch', 'magnets'].includes(XP[c.side])); }
+  show(boxLatchN, !none && latch);
+  show(boxLatchCtls, latch);
+  show(boxMagCtls, uses('maglatch') || uses('magnets'));
+  show(boxMagN, !none && uses('magnets'));
+  show(boxRimMagCtls, uses('magnets'));
+  show(boxSnapCtl, uses('snap'));
+  show(boxTabCtl, front !== 'latch' && front !== 'maglatch');
+  show(boxTubCtls, XP.tub !== 'none');
+  show(boxLiftCtl, XP.tub !== 'none');
+}
+syncBoxGui();
+
 let expStlCtl = null;   // the STL button — its label depends on the mode
+function syncExportLabel() {
+  if (!expStlCtl) return;
+  expStlCtl.name(FP.enabled ? 'Download STL (45° + fins)'
+    : ['bayonet', 'container', 'trays', 'boxes'].includes(MODE.mode) ? 'Download STL (print layout)' : 'Download STL (engraved)');
+}
 
 // Show only the folders relevant to the active mode.
 const ONEWALL_FOLDERS = [fOuter, fSec, fLow, fMid, fTex, fWave, fLip, fRes];
@@ -3014,14 +3462,16 @@ function applyMode() {
   const by = MODE.mode === 'bayonet';
   const co = MODE.mode === 'container';
   const tr = MODE.mode === 'trays';
-  ONEWALL_FOLDERS.forEach(f => (gf || by || co || tr) ? f.hide() : f.show());
+  const bx = MODE.mode === 'boxes';
+  ONEWALL_FOLDERS.forEach(f => (gf || by || co || tr || bx) ? f.hide() : f.show());
   gf ? fGf.show() : fGf.hide();
   by ? fBy.show() : fBy.hide();
   co ? fCo.show() : fCo.hide();
   tr ? fTray.show() : fTray.hide();
+  bx ? fBox.show() : fBox.hide();
   teRoot.hidden = !tr;
   if (tr) drawTrayEditor(planTray(TP, TL.layout));
-  if (expStlCtl) expStlCtl.name(by || co || tr ? 'Download STL (print layout)' : 'Download STL (engraved)');
+  syncExportLabel();
   tabsEl.querySelectorAll('a').forEach(b =>
     b.setAttribute('aria-selected', String(b.dataset.mode === MODE.mode)));
   modeCtl.updateDisplay();
@@ -3033,6 +3483,7 @@ fGf.hide();
 fBy.hide();
 fCo.hide();
 fTray.hide();
+fBox.hide();
 { MODE.mode = modeFromHash() || MODE.mode;
   const t = window.owTrack; window.owTrack = null; applyMode(); window.owTrack = t; } // initial tab state, not a user switch
 
@@ -3086,6 +3537,8 @@ function snapshotSession() {
     bayonet: { ...BP, view: BV.view, engage: BV.engage },
     container: { ...CP },
     tray: { ...TP, layout: TL.layout, view: TV.view },
+    box: { ...XP, view: XV.view, open: XV.open, what: XV.what },
+    fins: { ...FP },
     printer: { ...PRINTER },
     // Carried along so a session that selects a custom printer still
     // resolves it on a machine that has never cached that printer.
@@ -3170,6 +3623,20 @@ function restoreSession(data) {
     TV.sel = null;
     fTray.controllersRecursive().forEach(c => c.updateDisplay());
   }
+  if (data.box) {
+    for (const k of BOX_KEYS)
+      if (k in data.box) XP[k] = data.box[k];
+    if (data.box.view) XV.view = data.box.view;
+    if (data.box.open !== undefined) XV.open = data.box.open;
+    XV.what = ['box', 'tub'].includes(data.box.what) ? data.box.what : 'all';
+    syncBoxGui();
+  }
+  // sessions saved before fins existed were designed to print flat
+  FP.enabled = false;
+  if (data.fins)
+    for (const k of [...FIN_KEYS, 'vase_wall'])
+      if (k in data.fins) FP[k] = data.fins[k];
+  syncExportLabel();
   if (MODE_TABS.some(t => t.id === data.mode)) {
     MODE.mode = data.mode;
     applyMode();
@@ -3293,6 +3760,22 @@ function makeSigCarveGeometry() {
 // Caller owns the returned geometry: call disposeExportRoot() when the
 // file has been written.
 async function prepareExportRoot(fmt) {
+  // With fins on, every tab exports the tilted parts exactly as shown.
+  // Boxes export their print layout.
+  if (FP.enabled || MODE.mode === 'boxes') {
+    if (!MF) throw new Error('the geometry engine (manifold-3d) has not loaded — check the network and reload the page');
+    const lay = FP.enabled ? finnedLayout(true) : boxPrint(getBox());
+    const root = new THREE.Group();
+    const owned = [];
+    for (const pt of lay.parts) {
+      const g = trayGeom(pt), m = new THREE.Mesh(g, material);
+      m.name = pt.name;
+      root.add(m);
+      owned.push(g);
+    }
+    root.updateMatrixWorld(true);
+    return { exportRoot: root, carvedMesh: null, sigGeom: null, carveOK: false, owned };
+  }
   // Bayonet parts go out exactly as laid out on the bed: no signature,
   // no carve. The geometries are clones — the caller disposes them.
   if (MODE.mode === 'trays') {
@@ -3377,7 +3860,7 @@ function disposeExportRoot({ carvedMesh, sigGeom, owned }) {
 // same configuration sit next to each other with matching names.
 function exportBaseName() {
   const custom = customExportName();
-  return custom || autoExportBaseName();
+  return custom || autoExportBaseName() + (FP.enabled ? '_45fins' : '');
 }
 
 // User-chosen name from the Export menu: strip any extension we add
@@ -3402,6 +3885,12 @@ function autoExportBaseName() {
     return `tray_${num(TP.width)}x${num(TP.depth)}x${num(TP.height)}_${n}cell${n === 1 ? '' : 's'}`
       + (n > 1 ? '_' + TP.dividers : '') + (TP.lid ? '_lid' : '') + (TP.stack ? '_stack' : '');
   }
+  if (MODE.mode === 'boxes')
+    return `box_${num(XP.width)}x${num(XP.depth)}x${num(XP.height)}_`
+      + (XP.tub !== 'none' && XV.what === 'tub' ? (XP.tub === 'same' ? 'tub' : `tub_${XP.tub}`)
+        : XP.hinge === 'none' ? `liftoff_${getBox().plan.closures.map(c => c.type).filter((t, k, a) => a.indexOf(t) === k).join('-') || 'open'}`
+        : `${XP.hinge}_${XP.closure}`)
+      + (XP.tub !== 'none' && XV.what === 'box' ? '_box' : '');
   if (MODE.mode === 'container') {
     const b = getContainer().plan.box;
     return `container_${num(b.volume)}ml_d${num(2 * b.radius)}x${num(b.height)}`
@@ -3464,6 +3953,9 @@ async function exportSTL() {
   disposeExportRoot(prep);
 
   if (prep.carveOK) stats.textContent = '✓ STL with engraved signature exported';
+  else stats.textContent = FP.enabled ? '✓ STL at 45° with fins exported — turn the slicer’s own supports off' : '✓ STL exported';
+  if (MODE.mode === 'boxes' && mixedFile(getBox()))
+    stats.textContent += '  ⚠ the soft tub is in the same file — for two materials set Inner tub → Export and download box and tub separately, or use 3MF';
 }
 
 async function exportStepFile() {
@@ -3549,7 +4041,7 @@ async function export3MF() {
 // ── Top-bar menus (File / Export) ──
 const menuSTL = document.getElementById('mi-stl');
 expStlCtl = { name(t) { menuSTL.querySelector('b').textContent = t; return this; } };
-expStlCtl.name(['bayonet', 'container', 'trays'].includes(MODE.mode) ?'Download STL (print layout)' : 'Download STL (engraved)');
+syncExportLabel();
 document.getElementById('mi-stl').onclick  = exportSTL;
 document.getElementById('mi-step').onclick = exportStepFile;
 document.getElementById('mi-3mf').onclick  = export3MF;

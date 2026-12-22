@@ -30,6 +30,19 @@ LOW   ＼________／  bottom → wall transition
 The slicer spiralizes the outer perimeter into one nozzle-wide
 continuous wall — the model is delivered as a solid body.
 
+**Boxes tab** (`index.html#boxes`, v0.4) — a hinged box with a lid. Hinge on
+screws, a pin, printed in place, or a lift-off lid. Closes with a latch held by
+a magnet, a snap latch, magnets in the rim or a snap rim. Magnets click in from
+inside the box after printing. The panel lists the screws, nuts and magnets to
+buy. Outer edges are rounded by 0.2–1 mm.
+Geometry: [`assets/box.js`](assets/box.js), [`assets/fillet.js`](assets/fillet.js).
+
+**45° side fins** (every tab, v0.4) — tilts the parts onto one edge and adds thin
+breakaway walls that hold them there, touching only through one-layer tines.
+Slice with supports off. For OneWall bins also turn spiral vase off. Technique by
+Slant 3D, proportions after [Support Fins](https://printfins.com/); independent
+implementation in [`assets/fins.js`](assets/fins.js).
+
 **Trays tab** (`index.html#trays`, v0.3) — an organiser tray with
 compartments: set the outside size, split it in the 2D top-view editor
 (select → split │ / ─, drag dividers, remove splits, equal grid), choose

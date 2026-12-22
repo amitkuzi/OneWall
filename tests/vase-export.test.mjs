@@ -19,10 +19,11 @@ check('disabled signature intentionally returns null',()=>{ctx.P.sig_enabled=fal
 check('zero depth fails',()=>{ctx.P.sig_depth=0;assert.throws(()=>ctx.makeSigCarveGeometry(),/depth/);ctx.P.sig_depth=0.2;});
 // Execute the actual shared browser orchestration, not just a source regex.
 const prep=html.slice(html.indexOf('async function prepareExportRoot('),html.indexOf('function disposeExportRoot('));
-let disposed=0;Object.assign(ctx,{MODE:{mode:'onewall'},MF:null,printGroup:{raw:true},binMesh:{geometry:{}},stats:{},performance,requestAnimationFrame:f=>f(),geomToMesh:()=>cube,carveVaseMesh,makeSigCarveGeometry:()=>({dispose(){disposed++;}})});
+let disposed=0;Object.assign(ctx,{MODE:{mode:'onewall'},FP:{enabled:false},MF:null,printGroup:{raw:true},binMesh:{geometry:{}},stats:{},performance,requestAnimationFrame:f=>f(),geomToMesh:()=>cube,carveVaseMesh,makeSigCarveGeometry:()=>({dispose(){disposed++;}})});
 vm.runInContext(prep,ctx);
 for(const fmt of ['STL','STEP','3MF']) {const out=await ctx.prepareOrReport(fmt);assert.equal(out,null);pass++;console.log('  OK '+fmt+' blocks when engraving engine unavailable');}
 check('failed export disposes cutter',()=>assert.equal(disposed,3));
+ctx.FP.enabled=true;assert.equal(await ctx.prepareOrReport('STL'),null);assert.match(ctx.stats.textContent,/has not loaded/);pass++;console.log('  OK 45° fins never fall back to a part without fins');ctx.FP.enabled=false;
 let MF=null;try {const mod=process.env.MANIFOLD_JS?await import(pathToFileURL(process.env.MANIFOLD_JS).href):await import('manifold-3d');MF=await mod.default();MF.setup();}catch{console.log('  SKIP actual manifold subtraction: MANIFOLD_JS unavailable');}
 if(MF){
  const shifted=(dx,dy,dz)=>({...cube,p:cube.p.map((x,i)=>x+[dx,dy,dz][i%3])});

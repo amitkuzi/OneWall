@@ -8,6 +8,8 @@ STEP (AP214) or 3MF. No account, no install, no upload.
 
 - **Vase-mode containers**: tapered single-wall shells with three controllable height sections and a textured wall profile.
 - **Gridfinity**: bins and baseplates on the 42 mm grid; oversized baseplates are split into tiles that fit the build plate.
+- **Hinged boxes**: lid on screws, a pin or print-in-place; magnet-held latch; magnets inserted from inside after printing; 0.2–1 mm fillet on the outer edges.
+- **45° side fins**: any part can be exported tilted 45° with breakaway fins.
 - **Build-plate preview**: your printer's usable bed is drawn under the model and cached in the browser.
 - **Export**: STL, 3MF, and faceted STEP (AP214).
 - **Client-side only**: nothing is uploaded; the page is a static file on GitHub Pages.
