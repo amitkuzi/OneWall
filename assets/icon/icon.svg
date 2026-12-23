@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="OneWall">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="OneWall">
   <title>OneWall</title>
-  <!-- Vase-mode bin: one continuous wall (contour stripes), brass rim, seated on two grid-unit feet. -->
-  <rect width="256" height="256" rx="56" fill="#221E1A"/>
-  <path d="M64 90 L192 90 L186 184 L70 184 Z" fill="#E4632D" stroke="#E4632D" stroke-width="24" stroke-linejoin="round"/>
-  <rect x="67.5" y="110" width="120.9" height="8" rx="4" fill="#B8431A"/>
-  <rect x="68.9" y="132" width="118.1" height="8" rx="4" fill="#B8431A"/>
-  <rect x="70.3" y="154" width="115.3" height="8" rx="4" fill="#B8431A"/>
-  <rect x="48" y="66" width="160" height="26" rx="9" fill="#C9A227"/>
-  <rect x="72" y="202" width="52" height="12" rx="5" fill="#6E6357"/>
-  <rect x="132" y="202" width="52" height="12" rx="5" fill="#6E6357"/>
+  <g stroke="#0A2B4F" stroke-width="3" stroke-linejoin="round">
+    <path d="M3 13 28 21 45 12 43 35 27 45 5 37Z" fill="#FFD42A"/>
+    <path d="M28 21 45 12 43 35 27 45Z" fill="#0A2B4F"/>
+    <path d="M3 13 20 4 45 12 28 21Z" fill="#FFFFFF"/>
+    <path d="M11 12.5 20.5 7.5 37 12.5 27.5 17.5Z" fill="#0A2B4F" stroke="none"/>
+    <path d="m9 19 1 16m5-14 .5 16M21 23v16"/>
+    <path d="m34 21-.7 16m6.5-19.5-1.2 16" stroke="#FFD42A" stroke-width="2.5"/>
+  </g>
 </svg>

@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.5.0 — 2026-12-23
+
+- The six modes share a light work surface, an illustrated mode selector and an ink parameter panel that folds away on phones.
+- Check the model against the build plate as you orbit it. Directional lighting and a blue finish bring out the wall texture.
+- Updated the menus, dialogs, tray editor and documentation with local fonts and a ribbed container icon.
+- Run the same 14 test files in parallel with `npm test`.
+
 ## 0.4.0 — 2026-12-22
 
 - **Boxes tab**: a parametric hinged box. Screw, pin, print-in-place or lift-off lid; sloped or flat parting line; dividers; five outside patterns; optional gridfinity feet.

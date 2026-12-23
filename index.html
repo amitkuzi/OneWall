@@ -78,297 +78,585 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </script>
 
 <style>
+  /* All measurements use the same tabular figures, in either language. */
+  @font-face {
+    font-family:'Frank Ruhl Libre'; font-weight:700; font-display:swap;
+    src:url('assets/fonts/frank-ruhl-libre-latin-wght-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:400; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:500; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:600; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-latin-600-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family:'Frank Ruhl Libre'; font-weight:700; font-display:swap;
+    src:url('assets/fonts/frank-ruhl-libre-hebrew-wght-normal.woff2') format('woff2');
+    unicode-range:U+0590-05FF,U+FB1D-FB4F;
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:400; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2') format('woff2');
+    unicode-range:U+0590-05FF,U+FB1D-FB4F;
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:500; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2') format('woff2');
+    unicode-range:U+0590-05FF,U+FB1D-FB4F;
+  }
+  @font-face {
+    font-family:'IBM Plex Sans Hebrew'; font-weight:600; font-display:swap;
+    src:url('assets/fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2') format('woff2');
+    unicode-range:U+0590-05FF,U+FB1D-FB4F;
+  }
   :root {
-    --bg: #1a1a1d;
-    --fg: #d7dbe2;
-    --muted: #8893a8;
-    --accent: #6aa6ff;
-    --header-bg: rgba(18, 19, 24, 0.78);
-    --modal-bg: #1d1f25;
-    --border: #2b2f3a;
+    --ink:#0A2B4F; --yellow:#FFD42A; --green:#3DB389; --blue:#0E4FA3; --glass:#E9F1F1;
+    --muted:#46607A; --line:#C6D4D8; --on-ink:#B8C9D6; --error:#AD2028;
+    --paper:#FFF; --panel-line:#355475; --well:#16395D; --deep:#061F3C;
+    --body:'IBM Plex Sans Hebrew', sans-serif; --display:'Frank Ruhl Libre', serif;
+    --head:72px; --rail:112px; --panel:clamp(352px,27vw,424px); --gap:clamp(14px,2vw,36px);
+    font:400 16px/1.45 var(--body); font-variant-numeric:tabular-nums;
+    color:var(--ink); background:var(--glass); accent-color:var(--blue);
   }
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden;
-               background: var(--bg); color: var(--fg);
-               font-family: system-ui, sans-serif; }
-  #app { position: fixed; inset: 0; }
+  *,:before,:after { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body {
+    margin:0; height:100vh; height:100dvh; overflow:hidden;
+    display:grid;
+    grid-template:
+      'head head head' var(--head)
+      'modes stage controls' minmax(0,1fr)
+      'modes status controls' auto
+      'modes consent controls' auto / var(--rail) minmax(0,1fr) var(--panel);
+  }
+  body > * { min-width:0; min-height:0 }
+  button,input,select { font:inherit; color:inherit; font-variant-numeric:tabular-nums }
+  button,a { touch-action:manipulation }
+  button { cursor:pointer; padding:0; border:0; background:none }
+  a { color:var(--blue); text-underline-offset:.18em }
+  button:disabled,input:disabled { cursor:not-allowed }
+  button:disabled { color:var(--muted); background:var(--glass) }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+  .glyph { display:block; flex:none; width:20px; height:20px; fill:none; stroke:currentColor;
+           stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 
-  /* ── Header bar ─────────────────────────────────────── */
+  /* Command bar. The same controls fold under More at narrow widths. */
+  #header, #brand, #header nav, .nav, #menu-info .menu-list, .credit { display:flex; align-items:center }
   #header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 14px; height: 48px; box-sizing: border-box;
-    background: var(--header-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
+    grid-area:head; z-index:20; background:white; padding-inline:var(--gap);
+    justify-content:space-between; border-bottom:1px solid var(--line);
   }
-  #brand { display: flex; align-items: baseline; gap: 8px; user-select: none; }
-  #brand .logo {
-    font-weight: 700; font-size: 18px; letter-spacing: 0.5px;
-    color: var(--fg);
+  #brand { gap:10px }
+  .logo { font:700 34px/1 var(--display); margin:0 }
+  .ver { font-size:13px; color:var(--muted) }
+  .credit { font-size:14px; color:var(--muted); gap:12px }
+  #header nav { gap:8px }
+  #header .nav, .ow-form button, .ow-modal .links a, #cookie-banner button, #tray-editor button {
+    justify-content:center; gap:9px; padding:0 14px; min-height:44px; min-width:44px;
+    font-weight:500; text-decoration:none; color:var(--ink); border-radius:4px;
   }
-  #brand .logo .one { color: var(--accent); }
-  #brand .tagline {
-    font-size: 12px; color: var(--muted);
+  #header .nav:hover,.menu.open > button.nav,.ow-modal button.close:hover,.menu-list button:hover,
+  .menu-check:hover,.ow-modal .links a:hover,#cookie-banner button:hover,#tray-editor button:hover,
+  .ow-form button.close:hover { background:var(--glass); color:var(--blue) }
+  #header .nav:active, .menu-list button:active, #tray-editor button:active, #cookie-banner button:active { background:var(--line) }
+  #header #btn-lang, #menu-file > .nav, .ow-form button, .ow-modal .links a, #cookie-banner button, #tray-editor button {
+    border:1px solid var(--muted)
   }
-  #brand .ver {
-    font-size: 10px; color: var(--muted); margin-left: 6px;
-    padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px;
+  #header #btn-lang { margin-inline:4px 14px }
+  #header .nav.primary, .ow-form button.primary {
+    color:white; font-weight:600; background:var(--blue); border-color:var(--blue); padding-inline:22px
   }
-  /* ── Mode tabs — one per mode; add an entry to MODE_TABS to add more ── */
-  #mode-tabs { display: flex; gap: 2px; align-self: stretch; align-items: flex-end; }
-  #mode-tabs a {
-    text-decoration: none; background: transparent; color: var(--muted); border: none;
-    border-bottom: 2px solid transparent; padding: 6px 14px 8px;
-    font-size: 13px; font-family: inherit; cursor: pointer;
+  #header .nav.primary:is(:hover,:active), #menu-export.open .nav.primary, .ow-form button.primary:hover {
+    background:var(--ink)
   }
-  #mode-tabs a:hover { color: var(--fg); }
-  #mode-tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  @media (max-width: 1320px) { #brand .tagline { display: none; } }
-  @media (max-width: 900px) { #brand .ver { display: none; } }
-  #header nav { display: flex; gap: 6px; align-items: center; }
-  #header button.nav, #header a.nav {
-    background: transparent; color: var(--fg);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: 4px 10px; font-size: 12px; cursor: pointer;
-    font-family: inherit; text-decoration: none; line-height: 1.5;
-  }
-  #header button.nav:hover, #header a.nav:hover { border-color: var(--accent); color: var(--accent); }
-  .menu { position: relative; }
-  #header button.nav.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+  #header .nav.primary:active { background:var(--deep) }
+  #header .menu > button.nav:disabled { color:var(--muted); background:var(--glass); border-color:var(--line); cursor:wait }
+  .menu > .nav::after { content:''; width:7px; height:7px; border:solid currentColor;
+    border-width:0 1.8px 1.8px 0; transform:translateY(-2px) rotate(45deg); margin-inline-start:3px }
+  .menu.open > .nav::after { transform:translateY(2px) rotate(225deg) }
+  .menu { position:relative }
+  #menu-info > button { display:none }
+  #menu-info .menu-list { position:static; border:none; padding:0; width:auto; max-height:none; overflow:visible }
   .menu-list {
-    display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 250px; z-index: 50;
-    background: var(--header-bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    display:none; position:absolute; inset-inline-end:0; top:calc(100% + 6px); width:342px;
+    max-height:calc(100dvh - var(--head) - 12px); overflow:auto; overscroll-behavior:contain;
+    background:white; border:1px solid var(--ink); padding:6px; border-radius:4px;
   }
-  .menu.open .menu-list { display: block; }
-  .menu-list button, .menu-check {
-    display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; cursor: pointer;
-    background: transparent; border: 0; color: var(--fg); padding: 7px 10px; border-radius: 5px;
-    font: inherit; font-size: 12px;
+  .menu.open .menu-list { display:block }
+  .menu-list :is(button:not(.nav),label) {
+    display:block; text-align:start; width:100%; min-height:44px; padding:9px 12px;
+    cursor:pointer; border-radius:3px; font-size:15px
   }
-  .menu-list button:hover, .menu-check:hover { background: rgba(127,127,127,.18); }
-  .menu-list b { display: block; font-weight: 600; }
-  .menu-list small { display: block; color: var(--muted); font-size: 11px; }
-  .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
-  .menu-check input { margin-top: 2px; }
-  .menu-name { display: block; padding: 6px 12px; }
-  .menu-name b { display: block; font-weight: 600; font-size: 12px; }
-  .menu-name input { width: 100%; box-sizing: border-box; margin-top: 3px; padding: 4px 6px; font: inherit; color: inherit; background: transparent; border: 1px solid var(--border); border-radius: 4px; }
-  #header .lang {
-    min-width: 44px; font-variant: small-caps;
+  .menu-list label.menu-check { display:flex; align-items:flex-start; gap:10px }
+  .menu-check input { margin:2px 0; width:19px; height:19px; flex:none }
+  .menu-list b, .menu-list small { display:block }
+  .menu-list small { color:var(--muted); font-size:14px }
+  .menu-list hr { border:0; border-top:1px solid var(--line); margin:4px 0 }
+  .menu-name input, .ow-form input, #tray-editor input {
+    width:100%; min-width:0; background:white; border:1px solid var(--muted);
+    padding:7px 10px; border-radius:3px; min-height:40px; color:var(--ink)
+  }
+  .menu-name input { margin-block:4px }
+
+  /* Six silhouettes share one projection and a physical baseline. */
+  #mode-tabs {
+    grid-area:modes; display:flex; flex-direction:column; padding:12px 8px; gap:4px;
+    overflow:auto; background:white; border-inline-end:1px solid var(--line);
+  }
+  #mode-tabs a {
+    display:flex; gap:6px; align-items:center; justify-content:center; flex-direction:column;
+    flex:0 0 clamp(74px,11.3dvh,110px); font-size:14px; font-weight:500; text-decoration:none;
+    color:var(--ink); border-radius:4px;
+  }
+  #mode-tabs a:hover { background:var(--glass) }
+  #mode-tabs a:active { background:var(--line) }
+  #mode-tabs a[aria-selected=true] { background:var(--yellow); font-weight:600 }
+  #mode-tabs svg {
+    width:46px; height:40px; stroke:var(--ink); stroke-width:1.65; fill:white;
+    stroke-linecap:round; stroke-linejoin:round; flex:none
+  }
+  #mode-tabs .shade { fill:var(--line) }
+  #mode-tabs a[aria-selected=true] .shade { fill:var(--ink) }
+  #mode-tabs .void { fill:var(--ink) }
+
+  /* The print remains free to rotate. The bench scale stays level. */
+  #stage { grid-area:stage; position:relative; overflow:hidden; container-type:size }
+  #app { display:block; position:absolute; inset:0; width:100%; height:100% }
+  #measure, #hint, #loading { position:absolute; pointer-events:none }
+  #measure {
+    inset:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:18px var(--gap) 12px; font-size:14px; color:var(--muted); background:var(--glass)
+  }
+  #measure > div { min-width:0 }
+  #measure bdi { color:var(--ink); font-weight:600; line-height:1.1; white-space:nowrap }
+  #model-size { display:block; font-size:clamp(17px,2.65cqw,27px); margin-top:2px }
+  #plate-gauge { text-align:end; display:flex; align-items:center; gap:10px; flex:none }
+  #plate-reading { display:block; font-size:clamp(18px,2.65cqw,27px) }
+  #plate-level { width:60px; height:48px; color:var(--ink); flex:none }
+  #plate-liquid { fill:var(--yellow) }
+  #plate-level[data-over] { color:var(--error) }
+  #plate-gauge:has([data-over]) #plate-reading { color:var(--error) }
+  #loading { inset:50% 0 auto; text-align:center; font-weight:500 }
+  #loading.error { background:white; padding:12px; color:var(--error); pointer-events:auto; transform:translateY(-50%) }
+  #hint {
+    inset-inline-start:50%; transform:translateX(-50%); bottom:14px; display:flex; align-items:center;
+    color:var(--muted); font-size:14px; white-space:nowrap; gap:10px; padding:5px 8px; background:var(--glass)
+  }
+  [dir=rtl] #hint { transform:translateX(50%) }
+  #hint .touch { display:none }
+  /* Keep a fixed baseline even for multipart reports. The disclosure opens over the stage. */
+  #status {
+    grid-area:status; position:relative; height:38px; background:white; border-top:1px solid var(--line);
+    font-size:13px; color:var(--muted)
+  }
+  #readings {
+    display:flex; align-items:center; height:100%; gap:14px; padding-inline:var(--gap) 44px;
+    white-space:nowrap
+  }
+  #stats, #storage-warning, #sig-badge-text { min-width:0; overflow:hidden; text-overflow:ellipsis }
+  #stats { flex:1 }
+  #stats-stamp { display:none; margin-inline-start:8px }
+  #stats.warning, #storage-warning { color:var(--error); font-weight:500 }
+  #storage-warning:empty { display:none }
+  #sig-badge { display:flex; align-items:center; gap:5px; max-width:42%; min-width:0 }
+  #sig-badge .label { flex:none }
+  #status-toggle {
+    position:absolute; inset:0; width:100%; height:100%; display:flex; justify-content:flex-end;
+    align-items:center; padding-inline:12px; color:var(--muted)
+  }
+  #status-toggle .glyph { width:17px; height:17px }
+  #status-toggle:hover, #status-toggle:active { color:var(--blue) }
+  #status-toggle:focus-visible { outline-offset:-3px }
+  #status:has(.warning, #storage-warning:not(:empty)) #status-toggle { color:var(--error) }
+  #status-toggle[aria-expanded=false] + #readings #stats.warning::before { content:attr(data-warning) }
+  #status-toggle[aria-expanded=false] + #readings #stats.warning #stats-text {
+    position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden
+  }
+  #status-toggle[aria-expanded=false] + #readings:has(#storage-warning:not(:empty)) #stats:not(.warning) { display:none }
+  #status-toggle[aria-expanded=false] + #readings:has(.warning) #storage-warning { max-width:45% }
+  #status-toggle[aria-expanded=false] + #readings:has(.warning, #storage-warning:not(:empty)) #sig-badge { display:none }
+  #status-toggle[aria-expanded=true] { width:44px; inset-inline-start:auto; z-index:2 }
+  #status-toggle[aria-expanded=true] .glyph { transform:rotate(180deg) }
+  #status-toggle[aria-expanded=true] + #readings {
+    position:absolute; inset:auto 0 0; height:auto; min-height:100%; max-height:42dvh; overflow:auto;
+    display:grid; justify-items:start; gap:6px; padding-block:12px; background:white;
+    white-space:normal; overflow-wrap:anywhere; border-top:1px solid var(--muted); z-index:1; font-size:14px
+  }
+  #status-toggle[aria-expanded=true] + #readings > * { max-width:100%; overflow:visible }
+  #status-toggle[aria-expanded=true] + #readings #stats-stamp { display:inline }
+  #sig-badge-text { color:var(--ink); font-weight:500 }
+  #sig-badge:before { content:''; width:8px; height:8px; background:var(--green); border-radius:50%; flex:none }
+  #sig-badge.off:before { background:white; border:1px solid var(--muted) }
+  @container (max-width:555px) {
+    #measure { font-size:13px; padding:10px 12px; gap:6px }
+    #model-size { font-size:clamp(14px,4cqw,18px); white-space:normal !important }
+    #plate-gauge { gap:4px }
+    #plate-reading { font-size:18px }
+    #plate-level { width:42px; height:34px }
+    #hint { font-size:13px; bottom:6px; gap:5px }
+    #hint svg { display:none }
+  }
+  @container (max-height:340px) {
+    #hint { display:none }
+    #measure { padding-block:4px; background:transparent }
+    #measure > div { background:var(--glass); padding:2px }
+  }
+  @media (pointer:coarse), (max-width:760px) {
+    #hint .touch { display:inline }
+    #hint .mouse { display:none }
   }
 
-  /* ── Overlays (stats / hint) — kept clear of header ── */
-  #stats { position: fixed; top: 56px; left: 12px; color: var(--muted);
-           font-size: 11px; font-family: ui-monospace, monospace;
-           background: rgba(0,0,0,.4); padding: 3px 8px; border-radius: 4px;
-           pointer-events: none; z-index: 10;
-           display: inline-flex; gap: 10px; align-items: center; }
-  #stats #stats-stamp { color: var(--accent); opacity: 0.75; }
-  #stats #stats-stamp::before { content: '·'; margin-right: 6px; opacity: 0.5; }
-  #hint  { position: fixed; bottom: 8px; left: 12px; color: #5f6b80;
-           font-size: 11px; font-family: ui-monospace, monospace;
-           pointer-events: none; }
-  #sig-badge {
-    position: fixed; bottom: 8px; right: 12px;
-    color: var(--muted); font-size: 11px;
-    font-family: ui-monospace, monospace;
-    background: rgba(0,0,0,.4); padding: 3px 8px;
-    border: 1px solid var(--border); border-radius: 4px;
-    pointer-events: none; z-index: 10;
+  /* The sheet owns scrolling. Keep the lil-gui controller and drag surfaces intact. */
+  #inspector { grid-area:controls; display:flex; flex-direction:column; background:var(--ink); color:white }
+  #sheet-head {
+    display:flex; align-items:center; flex:none; gap:12px; min-height:62px; padding:0 18px;
+    background:var(--deep); font-size:15px; color:var(--on-ink)
   }
-  #sig-badge.off { opacity: 0.35; }
-  #sig-badge .label { color: var(--accent); }
+  #sheet-head .caption { color:white; font:700 25px/1 var(--display); margin-inline-end:auto }
+  #sheet-toggle { display:none }
+  #controls {
+    flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+    scrollbar-color:var(--on-ink) var(--ink); padding-bottom:max(16px,env(safe-area-inset-bottom))
+  }
+  #controls .lil-gui {
+    --background-color:var(--ink); --text-color:white;
+    --title-background-color:var(--ink); --title-text-color:white;
+    --widget-color:var(--well); --hover-color:var(--panel-line); --focus-color:var(--deep);
+    --number-color:white; --string-color:white;
+    --font-size:14px; --input-font-size:14px; --font-family:var(--body); --font-family-mono:var(--body);
+    --padding:0px; --spacing:6px; --widget-height:30px; --title-height:44px;
+    --name-width:43%; --slider-input-width:32%; --slider-input-min-width:57px; --slider-knob-width:0px;
+    --widget-padding:7px; --widget-border-radius:3px; --folder-indent:0px;
+    font:400 14px/1.3 var(--body); font-variant-numeric:tabular-nums;
+    width:100%; border:0; margin:0; background:var(--ink)
+  }
+  #controls .lil-gui.root > .title { display:none }
+  #controls .lil-gui.root, #controls .lil-gui.root > .children { position:static; max-height:none; overflow:visible }
+  #controls .lil-gui .title {
+    border:0; border-top:1px solid var(--panel-line); padding:0 18px;
+    height:auto; min-height:var(--title-height); display:flex; align-items:center; gap:10px;
+    direction:ltr; unicode-bidi:isolate; text-align:left; white-space:normal;
+    font:600 16px/1.3 var(--body); color:white; background:var(--ink)
+  }
+  [dir=rtl] #controls .lil-gui .title { flex-direction:row-reverse; text-align:right }
+  [dir=rtl] #controls .lil-gui .title::after { margin:0 auto 0 2px }
+  #controls .lil-gui .title::before { display:none }
+  #controls .lil-gui .title::after {
+    content:''; margin-inline-start:auto; margin-inline-end:2px; flex:none;
+    width:9px; height:9px; border-inline-end:1.8px solid; border-bottom:1.8px solid;
+    border-left:none; border-right:1.8px solid; color:var(--on-ink); transform:rotate(225deg) translate(-2px,-2px)
+  }
+  #controls .lil-gui.closed > .title::after { transform:rotate(45deg) translate(-2px,-2px) }
+  #controls .lil-gui .title:hover, #controls .lil-gui .title:active { background:var(--well) }
+  #controls .lil-gui .lil-gui .lil-gui > .children { margin:0; border:0 }
+  #controls .lil-gui .lil-gui .lil-gui .title {
+    padding-inline-start:28px; font-size:15px; color:var(--on-ink); background:var(--deep)
+  }
+  [dir=rtl] #controls .lil-gui .lil-gui .lil-gui .title { padding:0 28px 0 12px }
 
-  /* ── Modal (<dialog>) ───────────────────────────────── */
+  /* A checkbox's label.widget inherits width:100% from lil-gui. Bound that
+     width to the same field track as all other widgets, including in RTL. */
+  #controls .lil-gui .controller {
+    display:grid; grid-template-columns:minmax(0,43fr) minmax(0,57fr); column-gap:14px;
+    margin:0; padding:3px 18px; min-height:calc(var(--widget-height) + 6px);
+    align-items:center; color:var(--glass)
+  }
+  #controls .lil-gui .controller:last-child { margin-bottom:13px }
+  #controls .lil-gui .controller .name {
+    white-space:normal; line-height:1.3; padding:0; min-width:0; width:auto; overflow-wrap:anywhere;
+    display:block; height:auto; text-overflow:clip; direction:ltr; unicode-bidi:isolate; text-align:left
+  }
+  [dir=rtl] #controls .lil-gui .controller > .name { text-align:right }
+  #controls .lil-gui .controller .widget { width:auto; justify-self:stretch; min-width:0; direction:ltr }
+  #controls .lil-gui .controller.function { grid-template-columns:minmax(0,1fr) }
+  #controls .lil-gui .controller.function button { width:100% }
+  #controls .lil-gui .controller.boolean > label:not(.widget):has(> .name) {
+    grid-column:1/-1; display:grid; grid-template-columns:subgrid; align-items:center
+  }
+  #controls .lil-gui .controller.boolean .widget { justify-content:flex-start }
+  [dir=rtl] #controls .lil-gui .controller.boolean .widget { justify-content:flex-end }
+  #controls .lil-gui .controller .widget input:not([type=checkbox]) { min-width:0 }
+  #controls .lil-gui .controller.string input { width:100% }
+  #controls .lil-gui .controller.color input[type=text] { width:5.5rem; flex:none }
+  #controls .lil-gui .controller.color .display { min-width:28px; border:1px solid #7994AE }
+  #controls .lil-gui .controller input, #controls .lil-gui .controller button,
+  #controls .lil-gui .controller select, #controls .lil-gui .controller .display {
+    font:500 var(--input-font-size)/1.25 var(--body); font-variant-numeric:tabular-nums; text-shadow:none
+  }
+  #controls .lil-gui .controller input:not([type=checkbox],[type=color]), #controls .lil-gui .controller button {
+    height:var(--widget-height); border:1px solid #7994AE; background:var(--well); padding-inline:6px; color:white
+  }
+  #controls .lil-gui .number input { text-align:end; direction:ltr }
+  #controls .lil-gui .number.hasSlider .widget input { width:max(57px,32%); margin-left:0; flex:none }
+  #controls .lil-gui .number .slider {
+    height:var(--widget-height); background:transparent; display:flex; align-items:center; border-radius:0;
+    position:relative; min-width:0; flex:1; padding:0; margin:0 12px 0 0; cursor:ew-resize; overflow:visible
+  }
+  #controls .lil-gui .slider:before {
+    content:''; position:absolute; inset:calc(50% - 3px) 0; background:#617B97; border-radius:1px
+  }
+  #controls .lil-gui .slider .fill {
+    position:relative; height:6px; min-width:0; background:var(--yellow); border:0; border-radius:1px; box-shadow:none
+  }
+  #controls .lil-gui .slider .fill::after {
+    content:''; position:absolute; top:50%; right:0; transform:translate(50%,-50%);
+    height:16px; width:5px; border-radius:1px; background:var(--yellow)
+  }
+  #controls .lil-gui .slider:hover .fill::after,#controls .lil-gui .slider:active .fill::after {
+    background:white; height:20px
+  }
+  #controls .lil-gui .option .widget { position:relative; height:auto }
+  #controls .lil-gui .option .display {
+    width:100%; height:auto; min-height:var(--widget-height); background:var(--well); color:white;
+    border:1px solid #7994AE; padding:5px 22px 5px 8px; white-space:normal; overflow-wrap:anywhere; word-break:normal
+  }
+  #controls .lil-gui .option .display:after {
+    content:''; position:absolute; top:calc(50% - 6px); right:9px; bottom:auto; padding:0; width:7px; height:7px;
+    border:solid var(--on-ink); border-width:0 1.5px 1.5px 0; transform:rotate(45deg)
+  }
+  #controls .lil-gui .option select { inset:0; width:100%; height:100%; color:var(--ink); background:white }
+  #controls .lil-gui input[type=checkbox] {
+    appearance:auto; margin:0; width:28px; height:28px; accent-color:var(--yellow)
+  }
+  #controls .lil-gui input[type=checkbox]::before { display:none }
+  #controls .lil-gui .controller button { cursor:pointer; min-height:var(--widget-height); height:auto; padding:5px }
+  #controls .lil-gui .controller button .name { text-align:center }
+  #controls .lil-gui .controller button:hover,#controls .lil-gui .option .widget:hover .display,
+  #controls .lil-gui .controller input:not([type=checkbox],[type=color]):hover { background:var(--panel-line); border-color:white }
+  #controls .lil-gui .controller.disabled { opacity:1; color:var(--on-ink) }
+  #controls .lil-gui .controller.disabled :is(input:not([type=checkbox],[type=color]),button,.display) {
+    background:var(--deep); color:var(--on-ink); border-color:var(--panel-line); -webkit-text-fill-color:var(--on-ink)
+  }
+  #controls .lil-gui .controller.disabled .slider .fill, #controls .lil-gui .controller.disabled .fill::after { background:var(--on-ink) }
+  #controls .lil-gui :focus-visible, #controls :is(.option,.color) .display:focus-within,
+  #controls .option .widget:focus-within .display, #sheet-toggle:focus-visible {
+    outline:2px solid var(--yellow); outline-offset:1px
+  }
+  #controls .lil-gui .title:focus-visible { outline-offset:-3px }
+
+  /* A 2D plan inside the inspector leaves the camera unobstructed. */
+  #tray-editor { background:var(--glass); color:var(--ink); padding:16px; font-size:14px }
+  .te-head small { display:block; color:var(--muted); font-size:13px }
+  #te-svg { width:100%; max-height:210px; display:block; margin:10px 0; touch-action:none; user-select:none }
+  #te-svg .te-wall { fill:var(--ink) }
+  #te-svg .te-inner { fill:var(--blue) }
+  #te-svg .te-cell rect { fill:white; cursor:pointer }
+  #te-svg .te-cell:hover rect { fill:var(--line) }
+  #te-svg .te-cell.sel rect { fill:var(--yellow) }
+  #te-svg .te-cell text { fill:var(--ink); text-anchor:middle; dominant-baseline:middle; pointer-events:none }
+  #te-svg .te-div rect { fill:var(--blue) }
+  #te-svg .te-div.v { cursor:ew-resize }
+  #te-svg .te-div.h { cursor:ns-resize }
+  #te-svg .te-div rect.hit { fill:transparent }
+  #te-svg .te-div.sel rect:not(.hit) { fill:var(--green) }
+  #te-svg g:focus-visible rect:first-child { stroke:var(--blue); stroke-width:2px; vector-effect:non-scaling-stroke }
+  .te-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px }
+  #tray-editor button { min-height:32px; padding-inline:8px; background:white }
+  #tray-editor input { width:62px; padding:4px; min-height:32px }
+  #tray-editor input:disabled { border-color:var(--line); background:var(--glass) }
+  #te-sel { color:var(--muted) }
+  #te-msg { color:var(--error); margin:8px 0 0 }
+  #te-msg:empty { display:none }
+
+  /* Reading and data-entry surfaces */
   dialog.ow-modal {
-    background: var(--modal-bg); color: var(--fg);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 0; max-width: 720px; width: min(90vw, 720px);
-    max-height: 80vh; overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    color:var(--ink); padding:0; border:1px solid var(--ink); background:white; border-radius:5px;
+    width:min(740px,94vw); max-height:90dvh; overflow:auto; overscroll-behavior:contain; scroll-padding-block:88px 16px
   }
-  dialog.ow-modal::backdrop { background: rgba(0,0,0,.55); }
+  #modal-plate { width:min(490px,94vw) }
+  .ow-modal::backdrop { background:rgb(10 43 79 / 66%) }
   .ow-modal header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    position:sticky; top:0; z-index:1; padding:12px 20px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; background:var(--glass)
   }
-  .ow-modal header h2 { margin: 0; font-size: 16px; font-weight: 600; }
-  .ow-modal header button {
-    background: transparent; color: var(--muted);
-    border: none; font-size: 22px; line-height: 1; cursor: pointer;
-    padding: 2px 8px;
+  .ow-modal header button { font-size:27px; min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:4px }
+  .ow-modal h2 { font:700 clamp(22px,4vw,30px)/1.15 var(--display); margin:0 }
+  .ow-body { padding:clamp(14px,3vw,30px); line-height:1.56; overflow-wrap:anywhere }
+  .ow-body > :first-child { margin-top:0 }
+  .ow-body > :last-child { margin-bottom:0 }
+  .ow-body table + table { margin-top:18px }
+  .ow-body strong, .ow-body th, .ow-modal h3 { font-weight:600 }
+  .ow-modal h3 { line-height:1.3; text-wrap:balance }
+  #modal-help .ow-body > h3:first-child { font-size:21px }
+  .ow-modal h3 { margin:1.4em 0 .35em; font-size:18px; color:var(--ink) }
+  .ow-modal table { width:100%; border-collapse:collapse; font-size:14px }
+  .ow-modal th,.ow-modal td {
+    padding:6px; text-align:start; border-bottom:1px solid var(--line);
+    vertical-align:top; overflow-wrap:anywhere
   }
-  .ow-modal header button:hover { color: var(--fg); }
-  .ow-modal .ow-body {
-    padding: 16px 18px; overflow-y: auto; max-height: calc(80vh - 52px);
-    line-height: 1.5; font-size: 14px;
-  }
-  .ow-modal a { color: var(--accent); text-decoration: none; }
-  .ow-modal a:hover { text-decoration: underline; }
-  .ow-modal h3 {
-    margin: 18px 0 6px; font-size: 14px;
-    color: var(--accent); border-bottom: 1px solid var(--border);
-    padding-bottom: 4px;
-  }
-  .ow-modal h3:first-child { margin-top: 0; }
-  .ow-modal table {
-    width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 13px;
-  }
-  .ow-modal th, .ow-modal td {
-    text-align: left; padding: 5px 8px;
-    border-bottom: 1px solid var(--border); vertical-align: top;
-  }
-  .ow-modal th { color: var(--muted); font-weight: 500; }
-  .ow-modal code {
-    background: rgba(255,255,255,.06); padding: 1px 5px;
-    border-radius: 3px; font-size: 12px;
-  }
-  .ow-modal .pill {
-    display: inline-block; padding: 2px 8px; margin: 0 4px 4px 0;
-    border: 1px solid var(--border); border-radius: 999px;
-    font-size: 12px; color: var(--muted);
-  }
-  .ow-modal .links {
-    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
-  }
+  .ow-modal th { background:var(--glass); font-weight:600 }
+  .ow-modal code { font:500 14px var(--body); background:var(--glass); padding:1px 4px; border-radius:2px }
+  .ow-modal .links, .form-actions, .about-identity, .colophon { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  .ow-modal .links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
   .ow-modal .links a {
-    padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px;
+    display:flex; align-items:center; justify-content:center; text-align:center; height:100%;
+    line-height:1.25; padding:7px 8px; color:var(--blue); border-color:var(--blue)
   }
-  .ow-modal .placeholder {
-    color: var(--muted); font-style: italic; font-size: 12px;
+  .ow-modal .links a:active, .ow-modal button.close:active { background:var(--line) }
+  .about-identity { gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line) }
+  .about-avatar { width:78px; height:78px; object-fit:cover; border-radius:4px; background:var(--glass) }
+  .about-avatar.fallback { display:grid; place-items:center; font:700 26px var(--display) }
+  .about-name { display:flex; flex-direction:column; line-height:1.4 }
+  .about-real { font:700 26px/1.15 var(--display); margin-bottom:3px }
+  .about-handle { font-weight:500 }
+  .about-location { font-size:14px; color:var(--muted); margin-top:2px }
+  .colophon { font-size:14px; color:var(--muted) }
+  .colophon { border-top:1px solid var(--line); padding-top:18px; justify-content:space-between }
+  .ow-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+  .ow-form > :not(label), .ow-form label:first-child, .ow-form label:last-of-type { grid-column:1/-1 }
+  .ow-form .form-error:empty { display:none }
+  .ow-form .form-actions { padding-top:14px; border-top:1px solid var(--line) }
+  .ow-form input[type=number] { direction:ltr; font-variant-numeric:tabular-nums }
+  @media (max-width:540px) {
+    .ow-modal .links { grid-template-columns:repeat(2,minmax(0,1fr)) }
   }
+  @media (max-width:390px) {
+    .ow-form { grid-template-columns:minmax(0,1fr) }
+    .ow-modal header { padding:8px 12px }
+    .ow-modal .links { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .ow-modal .links a { font-size:14px; padding-inline:3px }
+    .about-identity { gap:12px }
+    .about-avatar { width:64px; height:64px }
+    .about-location { max-width:18ch }
+  }
+  .ow-form label { display:grid; gap:4px; font-size:15px; font-weight:500 }
+  .ow-form input { font-size:16px; font-weight:400; min-height:44px }
+  .form-actions { justify-content:flex-end }
+  .form-error { margin:0; color:var(--error) }
 
-  /* ── Forms inside modals (add build plate) ──────────── */
-  .ow-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .ow-form label {
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: 13px; color: var(--muted);
-  }
-  .ow-form input {
-    font-family: inherit; font-size: 14px; color: var(--fg);
-    background: rgba(255,255,255,.05);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: 7px 10px;
-  }
-  .ow-form input:focus { outline: none; border-color: var(--accent); }
-  .ow-form .form-error { margin: 0; color: #ff8080; font-size: 13px; min-height: 1em; }
-  .ow-form .form-actions {
-    display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px;
-  }
-  .ow-form .form-actions button {
-    font-family: inherit; font-size: 13px; cursor: pointer;
-    padding: 7px 16px; border-radius: 6px;
-    border: 1px solid var(--border); background: transparent; color: var(--fg);
-  }
-  .ow-form .form-actions button.primary {
-    background: var(--accent); border-color: var(--accent);
-    color: #0c1018; font-weight: 600;
-  }
-  .ow-form .form-actions button:hover { border-color: var(--accent); }
-
-  /* About modal — avatar + identity header */
-  .about-identity {
-    display: flex; align-items: center; gap: 16px; margin-bottom: 4px;
-  }
-  .about-avatar {
-    width: 84px; height: 84px; border-radius: 50%;
-    object-fit: cover; flex-shrink: 0;
-    background: var(--border);
-    border: 2px solid var(--accent);
-  }
-  .about-avatar.fallback {
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 26px; color: var(--accent);
-  }
-  .about-name { display: flex; flex-direction: column; gap: 2px; }
-  .about-handle { color: var(--accent); font-weight: 600; font-size: 16px; }
-  .about-real   { color: var(--fg); font-size: 14px; }
-  .about-loc    { color: var(--muted); font-size: 12px; }
-
-  /* ── RTL flip when lang = he ────────────────────────── */
-  html[dir="rtl"] #header { direction: rtl; }
-  html[dir="rtl"] .ow-modal { direction: rtl; }
-  html[dir="rtl"] #stats, html[dir="rtl"] #hint { left: auto; right: 12px; }
-
-  /* ── Push lil-gui below the header so it never covers the
-        Help / About / Lang buttons ──────────────────────── */
-  .lil-gui.root {
-    top: 56px !important;
-    max-height: calc(100vh - 64px);
-  }
-  html[dir="rtl"] .lil-gui.root {
-    right: auto !important; left: 0 !important;
-  }
-
-  /* ── Trays: 2D compartment editor ───────────────────── */
-  #tray-editor {
-    position: fixed; left: 12px; bottom: 28px; z-index: 15; width: 340px; max-width: calc(100vw - 24px);
-    box-sizing: border-box; padding: 10px; border-radius: 10px;
-    background: var(--header-bg); border: 1px solid var(--border);
-    color: var(--fg); font-size: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35);
-  }
-  #tray-editor[hidden] { display: none; }
-  #tray-editor .te-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  #tray-editor .te-head small { color: var(--muted); }
-  #te-svg { display: block; width: 100%; max-height: 230px; touch-action: none; user-select: none; }
-  #te-svg .te-wall { fill: rgba(127,127,127,.35); }
-  #te-svg .te-inner { fill: rgba(127,127,127,.12); }
-  #te-svg .te-cell rect { fill: rgba(106,166,255,.06); cursor: pointer; }
-  #te-svg .te-cell:hover rect { fill: rgba(106,166,255,.16); }
-  #te-svg .te-cell.sel rect { fill: rgba(106,166,255,.35); }
-  #te-svg .te-cell text { fill: var(--muted); text-anchor: middle; dominant-baseline: middle; pointer-events: none; font-family: ui-monospace, monospace; }
-  #te-svg .te-div rect { fill: var(--accent); }
-  #te-svg .te-div.v { cursor: ew-resize; }
-  #te-svg .te-div.h { cursor: ns-resize; }
-  #te-svg .te-div rect.hit { fill: transparent; }
-  #te-svg .te-div.sel rect:not(.hit) { fill: #6aa6ff; }
-  #tray-editor .te-tools { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
-  #tray-editor button {
-    background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 5px;
-    padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer;
-  }
-  #tray-editor button:hover { border-color: var(--accent); color: var(--accent); }
-  #tray-editor input[type=number] {
-    width: 52px; padding: 2px 4px; font: inherit; color: inherit;
-    background: transparent; border: 1px solid var(--border); border-radius: 4px;
-  }
-  #tray-editor input:disabled { opacity: .4; }
-  #te-sel { color: var(--muted); margin-top: 6px; }
-  #te-msg { color: #ffb020; margin: 4px 0 0; min-height: 1em; }
-  #te-msg:empty { display: none; }
-
-  /* ── Cookie-consent banner ──────────────────────────── */
+  /* Reserve space for consent; it never covers the geometry or its controls. */
   #cookie-banner {
-    position: fixed; bottom: 12px; left: 12px; right: 12px;
-    max-width: 560px; margin: 0 auto;
-    background: var(--modal-bg, #20222a);
-    color: var(--fg); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 16px; z-index: 50;
-    box-shadow: 0 16px 48px rgba(0,0,0,.55);
-    display: none; align-items: center; gap: 14px;
-    font-size: 13px; line-height: 1.45;
+    display:none; grid-area:consent; padding:12px var(--gap); overflow:auto;
+    border-top:1px solid var(--line); font-size:14px; background:white; gap:8px 18px;
+    max-height:25dvh; align-items:center
   }
-  #cookie-banner.show { display: flex; }
-  #cookie-banner p { margin: 0; flex: 1; }
-  #cookie-banner a { color: var(--accent); text-decoration: none; }
-  #cookie-banner a:hover { text-decoration: underline; }
-  #cookie-banner .actions { display: flex; gap: 8px; flex-shrink: 0; }
-  #cookie-banner button {
-    font-family: inherit; font-size: 12px; cursor: pointer;
-    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
-    background: transparent; color: var(--fg);
+  #cookie-banner.show { display:flex }
+  #cookie-banner p { margin:0; flex:1 }
+  #cookie-banner .actions { display:flex; gap:8px }
+  #cookie-banner button { border:1px solid var(--blue); color:var(--blue) }
+  #cookie-banner button.accept { color:white; background:var(--ink); border-color:var(--ink) }
+  #cookie-banner button.accept:hover { background:var(--blue) }
+
+  @media (max-width:1080px), (max-height:675px) {
+    :root { --head:62px; --rail:96px; --panel:328px; --gap:14px }
+    #mode-tabs { padding:6px; gap:2px }
+    #mode-tabs a { flex-basis:clamp(64px,12dvh,92px); gap:3px }
+    #mode-tabs svg { width:38px; height:33px }
+    #sheet-head { min-height:50px }
+    #controls .lil-gui .controller, #controls .lil-gui .title { padding-inline:12px }
+    #header .nav { padding-inline:10px }
+    #status { height:34px }
+    #cookie-banner { gap:8px; font-size:13px; padding-block:8px }
+    #cookie-banner button { padding-inline:10px }
   }
-  #cookie-banner button.accept {
-    background: var(--accent); border-color: var(--accent); color: #0c1018;
-    font-weight: 600;
+  @media (max-width:915px) {
+    #cookie-banner.show { display:block }
+    #cookie-banner .actions { justify-content:flex-end; margin-top:6px }
+    #header #btn-lang { margin:0 }
+    #menu-info > button { display:flex }
+    #menu-info > button::after { display:none }
+    #menu-info .menu-list, .menu-list {
+      display:none; position:fixed; inset-inline:auto 10px; top:calc(var(--head) - 1px);
+      width:min(342px,100vw - 20px); border:1px solid var(--ink); padding:6px; overflow:auto;
+      max-height:calc(100dvh - var(--head) - 10px)
+    }
+    #menu-info.open .menu-list { display:grid }
+    #menu-info .menu-list > .nav { width:100%; justify-content:flex-start; margin:0 }
   }
-  #cookie-banner button:hover { border-color: var(--accent); }
-  @media (max-width: 480px) {
-    #cookie-banner { flex-direction: column; align-items: stretch; }
-    #cookie-banner .actions { justify-content: flex-end; }
+  @media (max-width:800px) and (min-height:501px), (max-width:640px) {
+    :root { --head:56px; --gap:10px }
+    body {
+      grid-template:
+        'head' var(--head)
+        'modes' auto
+        'stage' minmax(0,1fr)
+        'status' auto
+        'controls' auto
+        'consent' auto / minmax(0,1fr)
+    }
+    #brand { gap:6px }
+    #brand img { width:30px; height:30px }
+    #brand .logo { font-size:26px }
+    #header nav { gap:4px }
+    #header .nav.primary { padding-inline:14px }
+    #mode-tabs {
+      flex-direction:row; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
+      border:0; border-bottom:1px solid var(--line); padding:4px 6px; scrollbar-width:none
+    }
+    #mode-tabs::-webkit-scrollbar { display:none }
+    #mode-tabs a { flex:1 0 0; min-height:56px; gap:2px; font-size:13px; white-space:nowrap }
+    #mode-tabs a:focus-visible { outline-offset:-3px }
+    #mode-tabs svg { width:32px; height:28px }
+    #inspector { max-height:42dvh }
+    #sheet-head { position:relative; min-height:48px; padding-inline:14px 46px; gap:8px }
+    #sheet-head .caption { font-size:22px }
+    #sheet-toggle { display:flex; position:absolute; inset:0; align-items:center; justify-content:flex-end; padding:0 16px }
+
+    #sheet-toggle:focus-visible { outline-offset:-4px }
+    #sheet-toggle[aria-expanded=false] svg { transform:rotate(180deg) }
+    #controls { flex:auto; height:calc(39dvh - 48px) }
+    #inspector:has([aria-expanded=false]#sheet-toggle) #controls { display:none }
+    #inspector:has([aria-expanded=false]#sheet-toggle) { padding-bottom:env(safe-area-inset-bottom) }
+    #status { height:32px }
+    #readings { gap:8px; padding-inline-end:36px }
+    #status-toggle[aria-expanded=false] + #readings #sig-badge.off,
+    #status-toggle[aria-expanded=false] + #readings #sig-badge .label { display:none }
+    #cookie-banner { padding-bottom:max(8px,env(safe-area-inset-bottom)) }
+    #cookie-banner .actions { justify-content:stretch }
+    #cookie-banner .actions button { flex:1 }
+    body:has(#cookie-banner.show) #controls { height:clamp(74px, 100dvh - 540px, 33dvh - 48px) }
+  }
+  @media (max-width:560px) {
+    /* Let a cut-off next illustration signal horizontal scrolling. */
+    #mode-tabs a { flex:1 0 29%; min-height:44px; flex-direction:row; gap:5px }
+    #mode-tabs svg { width:29px; height:26px }
+    #brand .ver, #menu-file > button span, #menu-file > button::after { display:none }
+    #header .nav { font-size:15px; padding-inline:6px }
+    #header .nav.primary { padding-inline:10px }
+    #tray-editor { padding:12px }
+    .ow-modal th, .ow-modal td { padding:4px; font-size:13px }
+  }
+  @media (max-width:370px) {
+    :root { --gap:6px }
+    #header nav { gap:1px }
+    #brand .logo { font-size:23px }
+    #brand img { width:26px; height:26px }
+    #menu-export > button .glyph { display:none }
+    #mode-tabs svg { width:23px; height:22px }
+    #mode-tabs a { flex-basis:38%; gap:4px }
+  }
+  @media (max-height:650px) and (max-width:800px) {
+    #mode-tabs a { min-height:44px }
+    #cookie-banner { max-height:21dvh }
+  }
+  @media (max-height:500px) and (min-width:641px) {
+    :root { --head:50px; --panel:280px; --rail:64px; --gap:6px }
+    #mode-tabs { padding:4px }
+    #mode-tabs a { flex-basis:48px }
+    #mode-tabs a span { display:none }
+    #sheet-head { min-height:42px }
+    #status { height:32px }
+  }
+  @media (max-height:500px) and (max-width:640px) {
+    body { overflow-y:auto; grid-template-rows:var(--head) auto minmax(160px,1fr) auto auto auto }
+    #inspector { max-height:64dvh }
+    #controls, body:has(#cookie-banner.show) #controls { height:calc(64dvh - 48px) }
+    #cookie-banner { max-height:none }
+  }
+  @media (pointer:coarse), (max-width:800px) {
+    #controls .lil-gui { --widget-height:40px; --input-font-size:16px }
+    #controls .lil-gui input[type=checkbox] { width:44px; height:44px }
+    #tray-editor button, #tray-editor input { min-height:44px }
+    .menu-name input, #tray-editor input { font-size:16px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { transition-duration:1ms !important; animation:none !important; scroll-behavior:auto !important }
   }
 </style>
 </head>
@@ -376,45 +664,99 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W4VR7L3D"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<canvas id="app"></canvas>
-
 <header id="header">
-  <div id="brand">
-    <span class="logo"><span class="one">One</span>Wall</span>
-    <span class="tagline" data-i18n="tagline">Vase-Mode Containers &amp; Gridfinity Bins / Baseplates</span>
-    <span class="ver" data-date="2026-12-22" data-status="released" data-planned-date="2026-12-22">v0.4.0</span>
+  <div id="brand" dir="ltr">
+    <img src="assets/icon/icon.svg" alt="" width="41" height="41">
+    <h1 class="logo">OneWall</h1>
+    <span class="ver" data-date="2026-12-23" data-status="released" data-planned-date="2026-12-23">v0.5.0</span>
   </div>
-  <div id="mode-tabs" role="tablist" aria-label="Mode"></div>
-  <nav>
+  <nav aria-label="Actions">
+    <div class="menu" id="menu-info">
+      <button class="nav" aria-label="More" aria-expanded="false" aria-controls="info-items">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="menu-list" id="info-items">
+        <button class="nav" id="btn-help" data-i18n="nav.help">Help</button>
+        <button class="nav" id="btn-about" data-i18n="nav.about">About</button>
+        <a class="nav" href="about.html">Docs</a>
+        <button class="nav lang" id="btn-lang" title="Switch to Hebrew" aria-label="Switch to Hebrew">EN</button>
+      </div>
+    </div>
     <div class="menu" id="menu-file">
-      <button class="nav" aria-haspopup="true">File ▾</button>
-      <div class="menu-list" role="menu">
-        <button id="mi-save" role="menuitem"><b>Save session</b><small>JSON — every slider</small></button>
-        <button id="mi-load" role="menuitem"><b>Load session</b><small>JSON</small></button>
+      <button class="nav" aria-expanded="false" aria-controls="file-items" aria-label="File">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19V5a1 1 0 0 1 1-1h6l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z M2 10h19"/></svg>
+        <span>File</span>
+      </button>
+      <div class="menu-list" id="file-items">
+        <button id="mi-save"><b>Save session</b><small>JSON — every slider</small></button>
+        <button id="mi-load"><b>Load session</b><small>JSON</small></button>
       </div>
     </div>
     <div class="menu" id="menu-export">
-      <button class="nav primary" aria-haspopup="true">Export ▾</button>
-      <div class="menu-list" role="menu">
+      <button class="nav primary" aria-expanded="false" aria-controls="export-items">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
+        <span>Export</span>
+      </button>
+      <div class="menu-list" id="export-items">
         <label class="menu-check"><input type="checkbox" id="mi-sealed"> <span><b>Sealed — no text / signature</b><small>Plain part, no engraving; airtight container</small></span></label>
         <label class="menu-name"><b>File name</b><input type="text" id="mi-fname" maxlength="80" placeholder="auto" autocomplete="off" spellcheck="false"><small>Blank = automatic name; extension is added</small></label>
         <hr>
-        <button id="mi-stl" role="menuitem"><b>Download STL</b><small>Print-ready mesh</small></button>
-        <button id="mi-step" role="menuitem"><b>Download STEP (faceted)</b><small>For CAD</small></button>
-        <button id="mi-3mf" role="menuitem"><b>Download 3MF</b><small>mm, multi-part</small></button>
+        <button id="mi-stl"><b>Download STL</b><small>Print-ready mesh</small></button>
+        <button id="mi-step"><b>Download STEP (faceted)</b><small>For CAD</small></button>
+        <button id="mi-3mf"><b>Download 3MF</b><small>mm, multi-part</small></button>
       </div>
     </div>
-    <button class="nav" id="btn-help" data-i18n="nav.help">Help</button>
-    <button class="nav" id="btn-about" data-i18n="nav.about">About</button>
-    <a class="nav" href="about.html">Docs</a>
-    <button class="nav lang" id="btn-lang" title="Switch language">EN</button>
   </nav>
 </header>
 
+<div id="mode-tabs" role="tablist" aria-label="Mode"></div>
+<main id="stage" aria-label="3D preview">
+  <canvas id="app" aria-label="Model" aria-describedby="hint"></canvas>
+  <div id="loading" role="status">Loading preview…</div>
+  <div id="measure" hidden>
+    <div>
+      <span id="dimension-label">Preview · X × Y × Z</span>
+      <bdi id="model-size" dir="ltr"></bdi>
+    </div>
+    <div id="plate-gauge">
+      <div><span id="plate-label">of plate width (X)</span><bdi id="plate-reading" dir="ltr"></bdi></div>
+      <svg id="plate-level" viewBox="-25 -24 60 48" aria-hidden="true">
+        <defs><clipPath id="tank-clip"><rect id="tank-window" x="-17" y="-15" width="34" height="30"/></clipPath></defs>
+        <g clip-path="url(#tank-clip)">
+          <rect x="-24" y="-24" width="48" height="48" fill="white"/>
+          <rect id="plate-liquid" x="-24" y="24" width="48" height="48"/>
+          <path id="waterline" stroke="currentColor" stroke-width="1.5"/>
+        </g>
+        <g id="tank-rim" stroke="currentColor" fill="none" stroke-linejoin="round">
+          <rect x="-17" y="-15" width="34" height="30" stroke-width="3"/>
+          <path d="M-20-15H20M-13 6v7m4-7v7m4-7v7m4-7v7m4-7v7m4-7v7m4-7v7" stroke-width="2"/>
+        </g>
+        <path id="tank-ticks" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+  <div id="hint">
+    <svg class="glyph mouse" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>
+    <span class="mouse">Drag to rotate · Right-drag to pan · Scroll to zoom</span>
+    <span class="touch">Drag to rotate · Pinch to zoom</span>
+  </div>
+</main>
+
+<aside id="inspector" aria-labelledby="parameter-heading mode-name">
+  <div id="sheet-head">
+    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h6m4 0h8"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg>
+    <span id="parameter-heading" class="caption">Parameters</span>
+    <bdi id="mode-name" dir="ltr" hidden></bdi>
+    <button id="sheet-toggle" aria-expanded="true" aria-controls="controls" aria-label="Parameters">
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+    </button>
+  </div>
+  <div id="controls">
+
 <!-- ───── Trays: 2D compartment editor (shown in the Trays tab) ───── -->
-<div id="tray-editor" hidden>
+<div id="tray-editor" hidden dir="ltr" lang="en">
   <div class="te-head"><b>Compartments</b><small>top view · clear mm · drag dividers (Shift = no snap)</small></div>
-  <svg id="te-svg" role="img" aria-label="Tray compartments, top view"></svg>
+  <svg id="te-svg" role="group" aria-label="Tray compartments, top view"></svg>
   <div id="te-sel"></div>
   <div class="te-tools">
     <button data-act="v" title="Split the selected compartment with a vertical divider">Split │</button>
@@ -430,17 +772,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <p id="te-msg" role="status"></p>
 </div>
+  </div>
+</aside>
 
 <!-- ───── Help modal (filled in Phase 2 with full param docs) ───── -->
-<dialog id="modal-help" class="ow-modal">
+<dialog id="modal-help" class="ow-modal" aria-labelledby="help-heading">
   <header>
-    <h2 data-i18n="help.title">Help — Parameters & Usage</h2>
+    <h2 id="help-heading" data-i18n="help.title">Help — Parameters & Usage</h2>
     <button class="close" aria-label="Close">&times;</button>
   </header>
-  <div class="ow-body">
-    <h3 data-i18n="help.intro_title">Two modes, one browser tab: a vase-mode container, or a Gridfinity drawer that fits your printer</h3>
+  <div class="ow-body" dir="ltr" lang="en">
+    <h3 data-i18n="help.intro_title">Vase-mode containers and Gridfinity drawers</h3>
     <p data-i18n="help.intro">
-      OneWall builds two families of printable parts, live, with no
+      OneWall builds printable parts, live, with no
       account, no upload and no CAD. <strong>OneWall mode</strong> makes a
       tapered container printed as a single continuous wall — one
       perimeter, no seam, no infill. <strong>Gridfinity mode</strong> makes
@@ -451,8 +795,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       filament to a part that does not fit.
     </p>
     <p data-i18n="help.intro2">
-      The <code>Mode</code> dropdown at the top of the control panel
-      switches between them. The panel then shows only the folders that
+      Use the illustrated mode tabs to switch between designs.
+      The panel then shows only the folders that
       belong to the active mode; the <code>Printer</code> folder stays
       visible, because "will this come off my printer?" is a question
       about both.
@@ -529,7 +873,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tr><th>Setting</th><th>What it does</th></tr>
       <tr><td>Kind</td><td><em>Twin</em>: two identical halves (print the same part twice; the second is the first flipped, so its teeth are the mirror image). <em>Male + female</em>: a plug with pins and a socket with L-slots.</td></tr>
       <tr><td>Size means</td><td>Outer size of the part, or the inner opening it must clear. Round takes a diameter; rectangular takes width × depth and the axis it slides along.</td></tr>
-      <tr><td>Magnets</td><td>Disc diameter and thickness. The pocket is oversize so the magnet drops in after the print, with small crush ribs that bite into it so it can be pressed in and held. Fit the pair with opposite poles facing: foot-tip magnets N out (red), post-face magnets S out (blue).</td></tr>
+      <tr><td>Magnets</td><td>Disc diameter and thickness. The pocket is oversize so the magnet drops in after the print, with small crush ribs that bite into it so it can be pressed in and held. Fit the pair with opposite poles facing: foot-tip magnets N out (yellow), post-face magnets S out (blue).</td></tr>
       <tr><td>Teeth, width, strength</td><td>Leave at 0 for auto. Override the count, the tooth width, the tooth thickness (strength), the base and the ring wall when you know better. Too many teeth or too thin a tooth raises a warning.</td></tr>
       <tr><td>Sleeve</td><td>Adds a tube behind the connector so it can be glued or printed onto an object.</td></tr>
       <tr><td>Preview</td><td>Assembled shows both halves with an engage slider; Print layout shows exactly what the STL / STEP / 3MF contains.</td></tr>
@@ -625,27 +969,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </dialog>
 
 <!-- ───── About modal (bio + links) ───── -->
-<dialog id="modal-about" class="ow-modal">
+<dialog id="modal-about" class="ow-modal" aria-labelledby="about-heading">
   <header>
-    <h2 data-i18n="about.title">About OneWall</h2>
+    <h2 id="about-heading" data-i18n="about.title">About OneWall</h2>
     <button class="close" aria-label="Close">&times;</button>
   </header>
-  <div class="ow-body">
+  <div class="ow-body" dir="ltr" lang="en">
     <div class="about-identity">
       <img src="assets/avatar.png" alt="Amit Kuzi"
            class="about-avatar"
            onerror="this.classList.add('fallback'); this.outerHTML =
              '<div class=&quot;about-avatar fallback&quot;>AK</div>';">
       <div class="about-name">
-        <span class="about-handle">@Amitkuzi</span>
         <span class="about-real">Amit Kuzi</span>
-        <span class="about-loc">Holon, Israel</span>
+        <span class="about-handle">@Amitkuzi</span>
+        <span class="about-location">Holon, Israel · Building software since 1997</span>
       </div>
     </div>
 
     <p>
-      <strong>Amit Kuzi</strong> — Software Architect &amp; Engineering Consultant,
-      based in Holon, Israel. Building software since 1997.
+      <strong>Software Architect &amp; Engineering Consultant</strong><br>
       I build backend systems by day, parametric prints by night.
     </p>
     <p>
@@ -708,16 +1051,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       (Gridfinity parts export clean, without it).
     </p>
 
-    <p style="margin-top: 12px; color: var(--muted); font-size: 12px;">
-      OneWall · <span id="about-stamp"></span>
-    </p>
+    <footer class="colophon">
+      <span>OneWall · <span id="about-stamp"></span></span>
+      <span class="credit">by <img src="assets/brand/logo.svg" alt="KUZI WORKS" width="120"></span>
+    </footer>
   </div>
 </dialog>
 
 <!-- ───── Add build plate modal ───── -->
-<dialog id="modal-plate" class="ow-modal">
+<dialog id="modal-plate" class="ow-modal" aria-labelledby="plate-heading">
   <header>
-    <h2 data-i18n="plate.title">Add a build plate</h2>
+    <h2 id="plate-heading" data-i18n="plate.title">Add a build plate</h2>
     <button type="button" class="close" aria-label="Close">&times;</button>
   </header>
   <div class="ow-body">
@@ -726,13 +1070,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       so it stays in the printer list on your next visit.
     </p>
     <form id="plate-form" class="ow-form">
-      <label>Printer name
+      <label><span>Printer name</span>
         <input name="pname" type="text" required placeholder="e.g. Prusa MK4"></label>
-      <label>Bed width X (mm)
+      <label><span>Bed width X (mm)</span>
         <input name="pw" type="number" min="20" max="2000" step="1" required placeholder="250"></label>
-      <label>Bed depth Y (mm)
+      <label><span>Bed depth Y (mm)</span>
         <input name="pd" type="number" min="20" max="2000" step="1" required placeholder="210"></label>
-      <label>Max height Z (mm) — optional
+      <label><span>Max height Z (mm) — optional</span>
         <input name="ph" type="number" min="10" max="2000" step="1" placeholder="220"></label>
       <p id="plate-error" class="form-error" role="alert"></p>
       <div class="form-actions">
@@ -743,15 +1087,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </dialog>
 
-<div id="stats">
-  <span id="stats-text">— ready —</span>
-  <span id="stats-stamp"></span>
-</div>
-<div id="hint">drag = rotate · right-drag = pan · wheel = zoom</div>
-<div id="sig-badge">
-  <span class="label">bottom signature:</span>
-  <span id="sig-badge-text">@Amitkuzi</span>
-</div>
+<footer id="status">
+  <button type="button" id="status-toggle" aria-controls="readings" aria-expanded="false" aria-label="Full status">
+    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
+  </button>
+  <div id="readings">
+    <span id="storage-warning" role="alert" dir="auto"></span>
+    <div id="stats" dir="ltr" role="status"><span id="stats-text" dir="auto"></span><span id="stats-stamp"></span></div>
+    <div id="sig-badge" hidden>
+      <span class="label">Bottom signature</span>
+      <bdi id="sig-badge-text" dir="ltr">@Amitkuzi</bdi>
+    </div>
+  </div>
+</footer>
 
 <!-- ───── Cookie-consent banner (Google Consent Mode v2) ───── -->
 <div id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie consent">
@@ -766,9 +1114,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <script>
-  // Phase-1 UI wiring: modals + language stub.
-  // The i18n engine itself ships in Phase 2 — for now the button just
-  // toggles the document direction so the layout flip can be previewed.
+  // Menus and language remain available even if the renderer cannot start.
   const helpModal  = document.getElementById('modal-help');
   const aboutModal = document.getElementById('modal-about');
   document.getElementById('btn-help' ).addEventListener('click', () => helpModal.showModal());
@@ -777,13 +1123,116 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     b.addEventListener('click', () => b.closest('dialog').close()));
 
   const langBtn = document.getElementById('btn-lang');
-  let currentLang = 'en';
+  const sheetToggle = document.getElementById('sheet-toggle');
+  sheetToggle.setAttribute('aria-expanded', 'false');
+  sheetToggle.onclick = () => sheetToggle.setAttribute('aria-expanded',
+    String(sheetToggle.getAttribute('aria-expanded') !== 'true'));
+  const loading = document.getElementById('loading');
+  const languageStrings = {
+    '#btn-help':'עזרה', '#btn-about':'אודות', '#menu-info a':'תיעוד',
+    '#menu-file .nav span':'קובץ', '#menu-export .nav span':'ייצוא',
+    '#mi-save b':'שמירת הגדרות', '#mi-save small':'כל הפרמטרים בקובץ JSON',
+    '#mi-load b':'טעינת הגדרות', '#mi-stl b':'הורדת STL',
+    '.menu-check b':'אטום — ללא טקסט או חתימה',
+    '.menu-check small':'חלק ללא חריטה, מכל אטום לאוויר',
+    '.menu-name b':'שם הקובץ', '.menu-name small':'שם אוטומטי אם השדה ריק. הסיומת מתווספת אוטומטית.',
+    '#mi-stl small':'רשת מוכנה להדפסה', '#mi-step b':'הורדת STEP (פאות שטוחות)',
+    '#mi-step small':'לתוכנות CAD', '#mi-3mf b':'הורדת 3MF', '#mi-3mf small':'מ״מ, חלקים מרובים',
+    '#cookie-banner p':'OneWall משתמש ב־Google Analytics לספירת ביקורים וייצוא קובצי STL כדי שאדע עד כמה הכלי מועיל. קובצי עוגיות לניתוח שימוש יופעלו רק לאחר הסכמתך.',
+    '#cookie-decline':'דחייה', '#cookie-accept':'אישור',
+    '#plate-label':'מרוחב המשטח (X)', '#dimension-label':'תצוגה · X × Y × Z',
+    '#hint span.mouse':'גרירה לסיבוב · גרירה בלחצן הימני להזזה · גלילה לזום',
+    '#hint .touch':'גרירה לסיבוב · צביטה לזום',
+    '#sheet-head .caption':'פרמטרים', '#sig-badge .label':'חתימה בתחתית',
+    '#help-heading':'עזרה — פרמטרים ושימוש', '#about-heading':'אודות OneWall',
+    '#plate-heading':'הוספת משטח הדפסה', '#modal-plate .ow-body > p':'יש להזין את מידות משטח ההדפסה הזמין. המידות נשמרות בדפדפן הזה ויופיעו ברשימת המדפסות בביקור הבא.',
+    '#plate-form label:nth-child(1) span':'שם המדפסת', '#plate-form label:nth-child(2) span':'רוחב המשטח X במ״מ',
+    '#plate-form label:nth-child(3) span':'עומק המשטח Y במ״מ', '#plate-form label:nth-child(4) span':'גובה מרבי Z במ״מ (לא חובה)',
+    '.form-actions .close':'ביטול', '.form-actions .primary':'הוספת מדפסת'
+  };
+  const labels = Object.entries(languageStrings).map(([key, he]) => {
+    const el = document.querySelector(key);
+    return el && { el, en:el.textContent, he };
+  }).filter(Boolean);
   langBtn.addEventListener('click', () => {
-    currentLang = currentLang === 'en' ? 'he' : 'en';
-    document.documentElement.lang = currentLang;
-    document.documentElement.dir  = currentLang === 'he' ? 'rtl' : 'ltr';
-    langBtn.textContent = currentLang.toUpperCase();
-    // Real translation happens in Phase 2.
+    const he = document.documentElement.lang !== 'he';
+    document.documentElement.lang = he ? 'he' : 'en';
+    document.documentElement.dir = he ? 'rtl' : 'ltr';
+    langBtn.textContent = he ? 'HE' : 'EN';
+    langBtn.title = he ? 'מעבר לאנגלית' : 'Switch to Hebrew';
+    langBtn.setAttribute('aria-label', langBtn.title);
+    labels.forEach(label => { label.el.textContent = he ? label.he : label.en; });
+    for (const [key, english, hebrew] of [
+      ['#menu-file .nav','File','קובץ'], ['#menu-info > button','More','אפשרויות נוספות'],
+      ['#sheet-toggle','Parameters','פרמטרים'], ['#mode-tabs','Mode','מצב'],
+      ['#status-toggle','Full status','פירוט מצב'],
+      ['#header nav','Actions','פעולות'], ['#cookie-banner','Cookie consent','הסכמה לקובצי עוגיות'],
+      ['.ow-modal header .close','Close','סגירה'], ['#stage','3D preview','תצוגת תלת־ממד'], ['#app','Model','מודל']
+    ]) document.querySelectorAll(key).forEach(el => el.setAttribute('aria-label', he ? hebrew : english));
+    document.getElementById('mi-fname').placeholder = he ? 'אוטומטי' : 'auto';
+    document.querySelector('[name=pname]').placeholder = he ? 'לדוגמה Prusa MK4' : 'e.g. Prusa MK4';
+    if (!loading.hidden) showLoading(loading.classList.contains('error'));
+  });
+
+  document.querySelectorAll('#menu-file > .nav, #menu-export > .nav').forEach(btn => btn.disabled = true);
+  function showLoading(failed) {
+    const he = document.documentElement.lang === 'he';
+    loading.classList.toggle('error', failed);
+    loading.textContent = failed
+      ? he ? 'התצוגה לא נטענה. הסיבה אינה ידועה. בדקו את החיבור ואת התמיכה ב־WebGL וטענו מחדש.'
+           : 'Preview could not start. The cause is unknown. Check your connection and WebGL support, then reload.'
+      : he ? 'טוען תצוגה…' : 'Loading preview…';
+  }
+  window.addEventListener('load', () => { if (!loading.hidden) showLoading(true); });
+  const statusToggle = document.getElementById('status-toggle');
+  statusToggle.onclick = () => statusToggle.setAttribute('aria-expanded',
+    String(statusToggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#status')) statusToggle.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && statusToggle.getAttribute('aria-expanded') === 'true') {
+      statusToggle.setAttribute('aria-expanded', 'false');
+      statusToggle.focus();
+    }
+  });
+  const statsLine = document.getElementById('stats');
+  new MutationObserver(() => {
+    const message = document.getElementById('stats-text').textContent;
+    const warning = message.indexOf('⚠');
+    statsLine.classList.toggle('warning', warning >= 0);
+    if (warning >= 0) statsLine.dataset.warning = message.slice(warning);
+    else delete statsLine.dataset.warning;
+  }).observe(statsLine, { childList:true, subtree:true, characterData:true });
+  const menus = document.querySelectorAll('.menu');
+  function setMenu(m, open) {
+    m.classList.toggle('open', open);
+    m.querySelector('button.nav').setAttribute('aria-expanded', String(open));
+  }
+  menus.forEach(m => {
+    const trigger = m.querySelector('button.nav');
+    trigger.onclick = () => {
+      menus.forEach(other => { if (other !== m) setMenu(other, false); });
+      setMenu(m, !m.classList.contains('open'));
+    };
+    m.querySelector('.menu-list').addEventListener('click', e => {
+      if (e.target.closest('button,a') && m.classList.contains('open')) {
+        setMenu(m, false);
+        if (!document.querySelector('dialog[open]')) trigger.focus();
+      }
+    });
+    m.addEventListener('focusout', e => {
+      if (e.relatedTarget && !m.contains(e.relatedTarget)) setMenu(m, false);
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu')) menus.forEach(m => setMenu(m, false));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.menu.open').forEach(m => {
+      setMenu(m, false);
+      m.querySelector('button.nav').focus();
+    });
   });
 
   // ── Cookie-consent banner ──────────────────────────────
@@ -1277,6 +1726,10 @@ const canvas    = document.getElementById('app');
 const stats     = document.getElementById('stats-text');   // writeable status
 const statsRoot = document.getElementById('stats');        // container
 
+function enginePending() {
+  return statusCopy('Loading the geometry engine… If it stalls, check your connection and reload.',
+                    'מנוע הגאומטריה נטען… אם הטעינה נתקעת, בדקו את החיבור ורעננו את הדף.');
+}
 // Pull the build stamp out of the header chip and pin it inside the
 // stats panel so the current build is always visible without opening
 // the About modal. Generated from canonical release.json by tools/stamp.ps1.
@@ -1291,30 +1744,79 @@ document.getElementById('about-stamp').textContent = BUILD_STAMP + (RELEASE_DATE
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
-renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.LinearToneMapping;
 renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#1a1a1d');
+scene.background = new THREE.Color('#E9F1F1');
 
-const camera = new THREE.PerspectiveCamera(40,
-  window.innerWidth / window.innerHeight, 1, 5000);
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000);
 camera.position.set(220, -260, 180);
 camera.up.set(0, 0, 1);
 scene.add(camera);
 
+// The panel and sheet change the drawing area independently of the window.
+// Keep the user's orbit and distance. Only the projection changes on resize.
+const stage = document.getElementById('stage');
+function resizeStage() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // When the hint drops out below 340 px, reserve space above the
+  // model for the level instead of shrinking it equally on both sides.
+  const offset = Math.min(24, Math.max(0, (340 - h) / 3));
+  camera.zoom = Math.min(1, 1.2 * w / h, Math.max(0.32, (h - 64) / (0.75 * h)));
+  if (offset) camera.setViewOffset(w, h, 0, -offset, w, h);
+  else camera.clearViewOffset();
+}
+resizeStage();
+new ResizeObserver(resizeStage).observe(stage);
+
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 0, 60);
 controls.update();
-controls.enableDamping = true;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+controls.enableDamping = !reducedMotion.matches;
+reducedMotion.addEventListener('change', e => { controls.enableDamping = !e.matches; });
+
+// Retain each mode's orbit only while this page is open. A small bin and a
+// whole build plate need different camera distances, even on the same tab.
+const previewViews = new Map();
+let previewMode = MODE.mode;
+let needsFrame = false;
+let fitGrid = true;
+controls.addEventListener('start', () => {
+  if (previewMode === 'gridfinity') fitGrid = false;
+});
+function switchPreview(mode) {
+  if (mode === previewMode) return;
+  if (!needsFrame) previewViews.set(previewMode, {
+    position: camera.position.clone(), target: controls.target.clone(),
+  });
+  previewMode = mode;
+  const saved = previewViews.get(mode);
+  needsFrame = !saved;
+  if (saved) {
+    camera.position.copy(saved.position);
+    controls.target.copy(saved.target);
+    controls.update();
+  }
+}
+function frameGrid(bounds, size) {
+  if (!needsFrame && !fitGrid) return;
+  bounds.getCenter(controls.target);
+  camera.position.set(1, -1.25, 0.9).setLength(1.93 * size.length()).add(controls.target);
+  controls.update();
+  needsFrame = false;
+}
 
 // Material
 const matSettings = {
-  color: '#7e8aa6', roughness: 0.45, metalness: 0.15,
+  color: '#0E4FA3', roughness: 0.45, metalness: 0.15,
   clearcoat: 0.25, clearcoatRoughness: 0.4,
-  backgroundColor: '#1a1a1d',
+  backgroundColor: '#E9F1F1',
 };
 const material = new THREE.MeshPhysicalMaterial({
   color: matSettings.color,
@@ -1327,10 +1829,10 @@ const material = new THREE.MeshPhysicalMaterial({
 
 // Lights
 const L = {
-  ambient:    { color: '#404858', intensity: 0.55 },
-  key:        { color: '#fff5e1', intensity: 1.20, az:  35, alt: 55 },
-  fill:       { color: '#a8c2ff', intensity: 0.55, az: 200, alt: 30 },
-  rim:        { color: '#ffe1c2', intensity: 0.65, az: 290, alt: 15 },
+  ambient:    { color: '#E9F1F1', intensity: 0.95 },
+  key:        { color: '#FFFFFF', intensity: 2.95, az: 246, alt: 43 },
+  fill:       { color: '#B8C9D6', intensity: 1.10, az:  15, alt: 24 },
+  rim:        { color: '#FFFFFF', intensity: 2.70, az: 129, alt: 52 },
 };
 
 const ambientLight = new THREE.AmbientLight(L.ambient.color, L.ambient.intensity);
@@ -1378,7 +1880,8 @@ new FontLoader().load(
   'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_regular.typeface.json',
   font => { svaseFont = font; scheduleRebuild(); },
   undefined,
-  () => { stats.textContent += '  [font load failed]'; }
+  () => { stats.textContent += statusCopy('  ⚠ Signature font could not load. Check your connection and reload.',
+                                         '  ⚠ טעינת גופן החתימה נכשלה. בדקו את החיבור ורעננו את הדף.'); }
 );
 
 // Build the signature mesh — small extruded text positioned just
@@ -1573,7 +2076,7 @@ function bayPrintParts(built, thick = false) {
 }
 
 const bayEase = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-const MAG_COLOR = { N: 0xe04646, S: 0x3f7be0 };
+const MAG_COLOR = { N: 0xFFD42A, S: 0x0E4FA3 };
 
 function bayMagnetMesh(m) {
   const g = new THREE.CylinderGeometry(m.r, m.r, m.len, 24);
@@ -1616,7 +2119,12 @@ function bayAssembled(built) {
     m.transparent = BV.ghost;
     m.opacity = BV.ghost ? 0.5 : 1;
     m.depthWrite = !BV.ghost;
-    if (side) m.color.offsetHSL(0.07, 0.05, 0.06);
+    if (side) m.color.lerp(new THREE.Color('#B8C9D6'), 0.35);
+    if (BV.ghost && MODE.mode === 'bayonet') {
+      // Avoid blending the back of each wall over the mating faces.
+      m.side = THREE.FrontSide;
+      m.opacity = side ? 0.64 : 0.82;
+    }
     return m;
   };
   const addPart = (part, parent, m) => {
@@ -1644,7 +2152,6 @@ function bayAssembled(built) {
 }
 
 let bayRoot = null;
-let bayFramed = false;
 function frameBayonet(plan) {
   const r = Math.max(plan.ro, plan.hx || 0, 20);
   controls.target.set(0, 0, plan.stack * 0.35);
@@ -1681,7 +2188,7 @@ function rebuildBayonet() {
     }
   }
   printGroup.add(bayRoot);
-  if (!bayFramed) { frameBayonet(plan); bayFramed = true; }
+  if (needsFrame) { frameBayonet(plan); needsFrame = false; }
 
   const mc = magnetCount(plan);
   const deg = plan.round
@@ -1792,7 +2299,7 @@ async function validateEngagement(animate = true) {
     }
     BPC.collide = 'checking… ' + Math.round(100 * i / STEPS) + ' %';
     bayCalcCtrls.forEach(c => c.updateDisplay());
-    if (animate) {
+    if (animate && (!reducedMotion.matches || i === STEPS)) {
       BV.engage = t;
       bayLive = vol > COLLIDE_OK ? hit : null;
       engageCtl.updateDisplay();
@@ -1821,7 +2328,7 @@ function scheduleAutoValidate() {
   bayAutoTimer = setTimeout(() => {
     if (MODE.mode === 'bayonet') validateEngagement(false).catch(e => {
       console.error('OneWall collision check failed:', e);
-      BPC.collide = '⚠ check failed: ' + e.message;
+      BPC.collide = failureCopy(statusCopy('Collision check failed.', 'בדיקת ההתנגשות נכשלה.'), e);
       bayCalcCtrls.forEach(c => c.updateDisplay());
     });
   }, 900);
@@ -1858,7 +2365,8 @@ async function bayBuildThickness(key) {
     scheduleRebuild();
   } catch (err) {
     console.error('OneWall thickness map failed:', err);
-    BPC.walls = '⚠ thickness map failed: ' + err.message;
+    BPC.walls = failureCopy(statusCopy('Thickness map failed.', 'מיפוי עובי הדופן נכשל.'), err,
+                            statusCopy('Toggle the map off and on.', 'כבו והפעילו מחדש את המפה.'));
     bayCalcCtrls.forEach(c => c.updateDisplay());
   } finally {
     bayThickBusy = false;
@@ -1874,8 +2382,8 @@ async function thicknessColors(geom, partNo, nParts) {
   const rc = new THREE.Raycaster();
   rc.firstHitOnly = true;
   const colors = new Float32Array(nTri * 9);
-  const base = new THREE.Color('#8794ad');
-  const amber = new THREE.Color('#ffb020'), red = new THREE.Color('#ff2a2a');
+  const base = new THREE.Color('#B8C9D6');
+  const amber = new THREE.Color('#FFD42A'), red = new THREE.Color('#ff2a2a');
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   const n = new THREE.Vector3(), o = new THREE.Vector3(), e1 = new THREE.Vector3();
   let min = Infinity, weakArea = 0, amberArea = 0;
@@ -2042,7 +2550,6 @@ function lidTextCutters(plan) {
 }
 
 const CON_CLIP = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);   // keeps y ≥ 0: a half-section
-let conFramed = false;
 function frameContainer(plan) {
   const b = plan.box;
   const r = Math.max(b.lidD / 2, b.totalH / 2, 25);
@@ -2077,7 +2584,7 @@ function rebuildContainer() {
     o.material.side = THREE.DoubleSide;
   });
   printGroup.add(bayRoot);
-  if (!conFramed) { frameContainer(plan); conFramed = true; }
+  if (needsFrame) { frameContainer(plan); needsFrame = false; }
 
   // the solved quantity goes back into its slider
   const solved = { height: b.height, radius: b.radius, volume: b.volume }[CP.solve];
@@ -2130,7 +2637,7 @@ function refreshContainerCalc(plan, mc) {
 // assets/tray.js plans the compartments and builds every part with
 // Manifold, so the tray needs MF: until it has loaded the canvas stays
 // empty and the status line says why.
-const trayPlateMat = new THREE.MeshPhysicalMaterial({ color: 0xe0a050, roughness: 0.55, clearcoat: 0.2 });
+const trayPlateMat = new THREE.MeshPhysicalMaterial({ color: 0x3DB389, roughness: 0.55, clearcoat: 0.2 });
 let trayCache = null;
 function getTray() {
   if (!MF) return null;
@@ -2157,7 +2664,6 @@ function trayPrintParts(built) {
   return trayPrintLayout(built.parts, Math.max(60, bp.w - 2 * PRINTER.margin));
 }
 
-let trayFramed = false;
 function frameTray(plan) {
   const r = Math.max(plan.W, plan.D) / 2;
   controls.target.set(0, 0, plan.H * 0.3);
@@ -2170,9 +2676,10 @@ function rebuildTray() {
   try { built = getTray(); }
   catch (err) {
     console.error('OneWall tray build failed:', err);
-    return { note: '  ⚠ tray build failed: ' + err.message + ' — undo the last change or reset the layout (Open tray)', tris: 0, bed: null };
+    return { note: '  ' + failureCopy(statusCopy('Tray build failed.', 'יצירת המגש נכשלה.'), err,
+      statusCopy('Undo the last change or reset the layout with Open tray.', 'בטלו את השינוי האחרון או אפסו את הפריסה דרך Open tray.')), tris: 0, bed: null };
   }
-  if (!built) return { note: '  loading the geometry engine (manifold-3d)… if this stays, check the network and reload', tris: 0, bed: null };
+  if (!built) return { note: '  ' + enginePending(), tris: 0, bed: null };
   const { plan } = built;
   bayRoot = new THREE.Group();
   const bp = currentPlate();
@@ -2204,7 +2711,7 @@ function rebuildTray() {
     if (hl) bayRoot.add(hl);
   }
   printGroup.add(bayRoot);
-  if (!trayFramed) { frameTray(plan); trayFramed = true; }
+  if (needsFrame) { frameTray(plan); needsFrame = false; }
 
   const cells = plan.cells.length;
   let note = `${plan.W}×${plan.D}×${plan.H} mm · ${cells} compartment${cells === 1 ? '' : 's'}`
@@ -2225,7 +2732,7 @@ function rebuildTray() {
 function trayHighlight(plan) {
   const s = TV.sel;
   if (!s) return null;
-  const mat = new THREE.MeshBasicMaterial({ color: 0x6aa6ff, transparent: true, opacity: 0.45, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xFFD42A, transparent: true, opacity: 0.75, depthWrite: false });
   if (s.kind === 'cell') {
     const c = plan.cells.find(c => samePath(c.path, s.path));
     if (!c) return null;
@@ -2273,22 +2780,36 @@ function svgEl(tag, attrs, parent) {
   return e;
 }
 function trayEditorPlan() { return tePlan || planTray(TP, TL.layout); }
+function trayTarget(group, label, selected, selection) {
+  group.setAttribute('tabindex', '0');
+  group.setAttribute('role', 'button');
+  group.setAttribute('aria-label', label);
+  group.setAttribute('aria-pressed', String(selected));
+  group.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selectTray(selection);
+  });
+}
 function drawTrayEditor(plan) {
   tePlan = plan;
   if (MODE.mode !== 'trays') return;
   const pad = 4;
   teSvg.setAttribute('viewBox', `${-plan.W / 2 - pad} ${-plan.D / 2 - pad} ${plan.W + 2 * pad} ${plan.D + 2 * pad}`);
+  const restoreFocus = teSvg.contains(document.activeElement);
   teSvg.replaceChildren();
   // top view: +y (the back of the tray) is up, so SVG y = −tray y
   const r = Math.min(plan.R, plan.W / 2, plan.D / 2);
   svgEl('rect', { x: -plan.W / 2, y: -plan.D / 2, width: plan.W, height: plan.D, rx: r, class: 'te-wall' }, teSvg);
   svgEl('rect', { x: -plan.iw / 2, y: -plan.id / 2, width: plan.iw, height: plan.id, rx: plan.ri, class: 'te-inner' }, teSvg);
-  const fs = Math.max(3, Math.min(plan.W, plan.D) / 22);
+  const fs = (Math.max(plan.W, plan.D) + pad * 2) / 15;
   for (const c of plan.cells) {
     const sel = TV.sel && TV.sel.kind === 'cell' && samePath(TV.sel.path, c.path);
     const g = svgEl('g', { class: 'te-cell' + (sel ? ' sel' : '') }, teSvg);
     svgEl('rect', { x: c.x0, y: -c.y1, width: Math.max(c.w, 0), height: Math.max(c.d, 0) }, g);
-    if (c.w > fs * 3 && c.d > fs * 1.4) {
+    trayTarget(g, 'Compartment ' + c.w.toFixed(1) + ' × ' + c.d.toFixed(1) + ' mm',
+      sel, { kind:'cell', path:c.path });
+    if (c.w > fs * 6 && c.d > fs * 1.4) {
       const t = svgEl('text', { x: (c.x0 + c.x1) / 2, y: -(c.y0 + c.y1) / 2, 'font-size': fs }, g);
       t.textContent = `${c.w.toFixed(1)} × ${c.d.toFixed(1)}`;
     }
@@ -2298,6 +2819,8 @@ function drawTrayEditor(plan) {
     const sel = TV.sel && TV.sel.kind === 'div' && samePath(TV.sel.path, d.path) && TV.sel.idx === d.idx;
     const v = d.dir === 'v', grab = Math.max(plan.t, 3);
     const g = svgEl('g', { class: 'te-div' + (sel ? ' sel' : '') + (v ? ' v' : ' h') }, teSvg);
+    trayTarget(g, (v ? 'Vertical' : 'Horizontal') + ' divider, ' + (d.a1 - d.a0).toFixed(1) + ' mm',
+      sel, { kind:'div', path:d.path, idx:d.idx });
     const rect = v ? { x: d.c - plan.t / 2, y: -d.a1, width: plan.t, height: d.a1 - d.a0 }
                    : { x: d.a0, y: -(d.c + plan.t / 2), width: d.a1 - d.a0, height: plan.t };
     svgEl('rect', rect, g);
@@ -2311,6 +2834,7 @@ function drawTrayEditor(plan) {
       teSvg.setPointerCapture(e.pointerId);
     });
   }
+  if (restoreFocus) teSvg.querySelector('.sel')?.focus({ preventScroll:true });
   const s = TV.sel, info = document.getElementById('te-sel');
   const sd = s && s.kind === 'div' ? plan.divs.find(d => samePath(d.path, s.path) && d.idx === s.idx) : null;
   const sc = s && s.kind === 'cell' ? plan.cells.find(c => samePath(c.path, s.path)) : null;
@@ -2420,7 +2944,7 @@ document.getElementById('te-rows').value = TL.rows;
 // ════════════════════════════════════════════════════════════
 //  BOX STUDIO — hinged box, lid, latches, magnets
 // ════════════════════════════════════════════════════════════
-const magMats = { a: 0xe04646, b: 0x3f7be0 };
+const magMats = { a: MAG_COLOR.N, b: MAG_COLOR.S };
 let boxCache = null;
 function getBox() {
   if (!MF) return null;
@@ -2437,7 +2961,7 @@ function boxParts(built) {
   return boxPrintParts(built).filter(pt => what === 'all' || (pt.kind === 'tub') === (what === 'tub'));
 }
 const mixedFile = built => !!(built && built.plan.tub && built.plan.tub.soft && XV.what === 'all');
-const tubMat = new THREE.MeshPhysicalMaterial({ color: 0x3fa89a, roughness: 0.75 });
+const tubMat = new THREE.MeshPhysicalMaterial({ color: 0x3DB389, roughness: 0.75 });
 // Lid upside down, latches on their side, packed to the bed.
 function boxPrint(built) {
   const parts = boxParts(built).map(pt => ({ ...pt, p: pt.p.slice() }));
@@ -2450,13 +2974,12 @@ function boxHardwareMesh(h) {
   if (h.axis === 'x') g.rotateZ(Math.PI / 2); else if (h.axis === 'z') g.rotateX(Math.PI / 2);
   const mat = new THREE.MeshPhysicalMaterial(h.type === 'magnet'
     ? { color: h.owner === 'body' ? magMats.a : magMats.b, roughness: 0.4 }
-    : { color: 0xc9ced6, metalness: 0.15, roughness: 0.4 });
+    : { color: 0xC6D4D8, metalness: 0.15, roughness: 0.4 });
   const m = new THREE.Mesh(g, mat);
   m.position.set(...h.c);
   return m;
 }
 
-let boxFramed = false;
 function frameBox(plan) {
   const r = Math.max(plan.W, plan.D, plan.H) / 2;
   controls.target.set(0, 0, plan.H * 0.4);
@@ -2474,7 +2997,7 @@ function turning(y, z, deg) {
 
 function rebuildBox() {
   const built = getBox();
-  if (!built) return { note: 'loading the geometry engine (manifold-3d)… if this stays, check the network and reload', tris: 0, bed: null };
+  if (!built) return { note: enginePending(), tris: 0, bed: null };
   const { plan, parts, hardware } = built;
   const bp = currentPlate();
   bayRoot = new THREE.Group();
@@ -2512,7 +3035,7 @@ function rebuildBox() {
     bayRoot.add(lid.pivot);
   }
   printGroup.add(bayRoot);
-  if (!boxFramed) { frameBox(plan); boxFramed = true; }
+  if (needsFrame) { frameBox(plan); needsFrame = false; }
 
   let note = `${plan.W.toFixed(1)}×${plan.D.toFixed(1)}×${plan.H.toFixed(1)} mm outside · ${plan.iw.toFixed(1)}×${plan.id.toFixed(1)}×${(plan.zCeil - plan.zFloor).toFixed(1)} inside`
            + (XV.view === 'print' ? ` · print layout ${layW.toFixed(0)}×${layD.toFixed(0)} mm` : '');
@@ -2645,6 +3168,7 @@ function clearPreview() {
 
 function rebuild() {
   const t0 = performance.now();
+  measure.hidden = true;
   clearPreview();
 
   let verts = 0, tris = 0, size = '', note = '';
@@ -2677,12 +3201,13 @@ function rebuild() {
         note += `  →  ${pack.jobs} print job${pack.jobs === 1 ? '' : 's'}`
               + ` (${util}% bed use)`;
         if (pack.unplaced.length)
-          note += `  ⚠ ${pack.unplaced.length} tile(s) do not fit the bed`;
+          note += statusCopy(`  ⚠ ${pack.unplaced.length} tile(s) do not fit. Reduce cell size or choose a larger bed.`,
+                             `  ⚠ מספר האריחים שחורגים מהמשטח הוא ${pack.unplaced.length}. הקטינו את התא או בחרו משטח גדול יותר.`);
       }
       if (plan.oversized)
-        note += '  ⚠ a cell is wider than the bed — reduce cell size';
+        note += statusCopy('  ⚠ A cell is wider than the bed. Reduce cell size.', '  ⚠ התא רחב ממשטח ההדפסה. הקטינו את התא.');
       if (plan.tooTall)
-        note += '  ⚠ taller than the build height';
+        note += statusCopy('  ⚠ Above the printer limit. Reduce the height.', '  ⚠ חריגה מגובה ההדפסה המרבי. הקטינו את הגובה.');
     } else {
       const r = parts[0].res;
       size = `${r.width.toFixed(1)}×${r.depth.toFixed(1)}×${r.height.toFixed(1)} mm`;
@@ -2695,7 +3220,7 @@ function rebuild() {
       beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
     } catch (err) {
       console.error('OneWall bayonet build failed:', err);
-      note = '  ⚠ bayonet build failed: ' + err.message;
+      note = '  ' + failureCopy(statusCopy('Bayonet build failed.', 'יצירת מחבר הביונט נכשלה.'), err);
     }
   } else if (MODE.mode === 'container') {
     try {
@@ -2705,7 +3230,7 @@ function rebuild() {
       beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
     } catch (err) {
       console.error('OneWall container build failed:', err);
-      note = '  ⚠ container build failed: ' + err.message;
+      note = '  ' + failureCopy(statusCopy('Container build failed.', 'יצירת המכל נכשלה.'), err);
     }
   } else if (MODE.mode === 'trays') {
     const r = rebuildTray();
@@ -2720,7 +3245,7 @@ function rebuild() {
       if (r.bed) beds = [{ x: 0, y: 0, w: r.bed.w, d: r.bed.d }];
     } catch (err) {
       console.error('OneWall box build failed:', err);
-      note = `  ⚠ box build failed: ${err.message} — undo the last change`;
+      note = '  ' + failureCopy(statusCopy('Box build failed.', 'יצירת הקופסה נכשלה.'), err);
     }
   } else {
     const g = buildGeometry();
@@ -2733,9 +3258,11 @@ function rebuild() {
     beds = [{ x: 0, y: 0, w: bp.w, d: bp.d }];
     if (P.outer_w > bp.w - 2 * PRINTER.margin ||
         P.outer_d > bp.d - 2 * PRINTER.margin)
-      note = `  ⚠ wider than the usable bed of ${bp.name}`;
+      note = statusCopy(`  ⚠ Model exceeds the usable bed of ${bp.name}. Reduce width or depth.`,
+                        `  ⚠ המודל חורג משטח ההדפסה של ${bp.name}. הקטינו את הרוחב או העומק.`);
     else if (bp.h && P.height > bp.h)
-      note = `  ⚠ taller than the build height of ${bp.name}`;
+      note = statusCopy(`  ⚠ Above the height limit of ${bp.name}. Reduce model height.`,
+                        `  ⚠ חריגה מגובה ההדפסה המרבי של ${bp.name}. הקטינו את גובה המודל.`);
   }
   if (FP.enabled) {
     try {
@@ -2745,11 +3272,13 @@ function rebuild() {
       beds = [{ x: 0, y: 0, w: bp.w, d: bp.d }];
     } catch (err) {
       console.error('OneWall fins failed:', err);
-      note = `  ⚠ no 45° fins: ${err.message}. The part is shown flat; change the last setting or turn fins off`;
+      note = '  ' + failureCopy(statusCopy('45° fins unavailable. Showing the flat part.', 'לא ניתן ליצור סנפירים ב־45°. החלק מוצג במצב שטוח.'), err,
+                                statusCopy('Undo the last change or turn fins off.', 'בטלו את השינוי האחרון או כבו את הסנפירים.'));
     }
   }
   binMesh = partMeshes[0] || null;
   updateBedIndicator(beds);
+  updateMeasure(beds);
 
   const dt = (performance.now() - t0).toFixed(1);
   stats.textContent = `verts=${verts}  tris=${tris}  rebuild=${dt}ms`
@@ -2776,9 +3305,70 @@ function updateSigBadge() {
     : '(disabled)';
 }
 
-// Floor grid for visual reference
-const grid = new THREE.GridHelper(400, 20, 0x344, 0x223);
+// The level measures the preview along the bed axes, independent of the
+// camera. Use actual vertices: transformed local bounding boxes overstate
+// the size of rotated parts such as the bayonet and the hinged box lid.
+const measure = document.getElementById('measure');
+const level = document.getElementById('plate-level');
+const tankWindow = document.getElementById('tank-window');
+const tankRim = document.getElementById('tank-rim');
+const tankTicks = document.getElementById('tank-ticks');
+const liquid = document.getElementById('plate-liquid');
+const waterline = document.getElementById('waterline');
+let fillFraction = 0;
+
+// In a tilted 34 × 30 rectangle, the first and last wedges of liquid
+// are triangles. In between, area grows linearly with depth. Invert the
+// area so orbiting cannot change the amount represented by the reading.
+function drawLevel() {
+  const angle = -19 * Math.sin(controls.getAzimuthalAngle());
+  const radians = angle * Math.PI / 180;
+  const a = 34 * Math.abs(Math.sin(radians)), b = 30 * Math.cos(radians);
+  const heightAt = fraction => {
+    const f = Math.min(fraction, 1 - fraction);
+    const rise = f * b < a / 2 ? Math.sqrt(2 * a * b * f) : f * b + a / 2;
+    return (fraction > 0.5 ? -1 : 1) * ((a + b) / 2 - rise);
+  };
+  const transform = 'rotate(' + angle + ')';
+  tankWindow.setAttribute('transform', transform);
+  tankRim.setAttribute('transform', transform);
+  const y = heightAt(fillFraction);
+  liquid.setAttribute('y', y);
+  waterline.setAttribute('d', 'M-24 ' + y + 'H24');
+  tankTicks.setAttribute('d', [0, .25, .5, .75, 1].map((f, i) =>
+    'M' + (i % 2 ? 29 : 25) + ' ' + heightAt(f) + 'H34').join(''));
+}
+controls.addEventListener('change', drawLevel);
+function updateMeasure(beds) {
+  const bounds = new THREE.Box3().setFromObject(printGroup, true);
+  const size = bounds.getSize(new THREE.Vector3());
+  if (!(size.x > 0) || !size.toArray().every(Number.isFinite)) return;
+  if (MODE.mode === 'gridfinity') frameGrid(bounds, size);
+  const millimetres = size.toArray().map(v => +v.toFixed(1));
+  document.getElementById('model-size').textContent = millimetres.join(' × ') + ' mm';
+  measure.hidden = false;
+
+  // Don't compare the combined width of multiple print jobs to one bed.
+  const width = currentPlate().w;
+  const gauge = document.getElementById('plate-gauge');
+  gauge.hidden = beds?.length > 1 || !(width > 0) || !Number.isFinite(width);
+  if (gauge.hidden) return;
+  const percent = 100 * size.x / width;
+  fillFraction = Math.min(1, percent / 100);
+  drawLevel();
+  level.toggleAttribute('data-over', percent > 100);
+  document.getElementById('plate-reading').textContent =
+    percent < 0.1 ? '<0.1%' : percent > 100 && percent < 100.05 ? '>100%' : +percent.toFixed(1) + '%';
+}
+
+// A light reference grid when the bed is hidden or no plate is shown.
+const grid = new THREE.GridHelper(400, 20, 0xB8C9D6, 0xC6D4D8);
 grid.rotation.x = Math.PI / 2;
+grid.position.z = -0.05;
+grid.material.transparent = true;
+grid.material.opacity = 0.62;
+grid.material.depthWrite = false;
+grid.material.toneMapped = false;
 scene.add(grid);
 
 // ════════════════════════════════════════════════════════════
@@ -2792,12 +3382,39 @@ scene.add(grid);
 const bedGroup = new THREE.Group();
 scene.add(bedGroup);
 
-const bedMatOuter = new THREE.LineBasicMaterial({ color: 0x6aa6ff, transparent: true, opacity: 0.55 });
-const bedMatInner = new THREE.LineBasicMaterial({ color: 0x6aa6ff, transparent: true, opacity: 0.28 });
+const bedMatOuter = new THREE.LineBasicMaterial({ color: 0x0A2B4F, toneMapped: false });
+const bedMatInner = new THREE.LineBasicMaterial({ color: 0x0E4FA3, toneMapped: false });
 const bedMatFill  = new THREE.MeshBasicMaterial({
-  color: 0x6aa6ff, transparent: true, opacity: 0.045,
-  side: THREE.DoubleSide, depthWrite: false,
+  color: 0xFFFFFF, transparent: true, opacity: 0.84, toneMapped: false,
+  side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true,
 });
+const bedMatGrid = new THREE.LineBasicMaterial({
+  vertexColors: true, toneMapped: false, transparent: true, opacity: 0.6, depthWrite: false,
+});
+
+// Centre-origin 10 mm graduations, with a heavier line every 50 mm.
+function plateGrid(w, d) {
+  const points = [], colors = [];
+  const major = new THREE.Color('#B8C9D6'), minor = new THREE.Color('#E9F1F1');
+  for (const axis of [0, 1]) {
+    const half = (axis ? d : w) / 2, span = (axis ? w : d) / 2;
+    // Custom plates can also come from an imported session. Bound the
+    // number of grid lines even for an out-of-range width or depth.
+    const n = Math.min(100, Math.floor(half / 10));
+    for (let i = -10 * n; i <= 10 * n; i += 10) {
+      if (Math.abs(i) >= half) continue;
+      const c = i % 50 ? minor : major;
+      for (const end of [-span, span]) {
+        points.push(axis ? end : i, axis ? i : end, -0.05);
+        colors.push(c.r, c.g, c.b);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return new THREE.LineSegments(geometry, bedMatGrid);
+}
 
 function rectLoop(w, d, z, mat) {
   const g = new THREE.BufferGeometry();
@@ -2811,7 +3428,7 @@ function rectLoop(w, d, z, mat) {
 function clearBed() {
   for (const c of [...bedGroup.children]) {
     bedGroup.remove(c);
-    if (c.geometry) c.geometry.dispose();
+    c.traverse(o => o.geometry?.dispose());
   }
 }
 
@@ -2819,15 +3436,20 @@ function clearBed() {
 // print job when the tiles are laid out packed.
 function updateBedIndicator(beds) {
   clearBed();
+  grid.visible = !PRINTER.show_bed || !beds?.length;
   if (!PRINTER.show_bed || !beds || !beds.length) return;
   const m = PRINTER.margin;
   for (const b of beds) {
+    if (!Number.isFinite(b.w) || !Number.isFinite(b.d)) continue;
     const holder = new THREE.Group();
     holder.position.set(b.x, b.y, 0);
     // Just below z=0 so it never z-fights with a part sitting on it.
     const fill = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), bedMatFill);
     fill.position.z = -0.06;
-    holder.add(fill);
+    fill.renderOrder = -2;
+    const lines = plateGrid(b.w, b.d);
+    lines.renderOrder = -1;
+    holder.add(fill, lines);
     holder.add(rectLoop(b.w, b.d, -0.04, bedMatOuter));
     if (m > 0 && b.w > 2 * m && b.d > 2 * m)
       holder.add(rectLoop(b.w - 2 * m, b.d - 2 * m, -0.02, bedMatInner));
@@ -2841,7 +3463,8 @@ rebuild();
 // ════════════════════════════════════════════════════════════
 //  GUI
 // ════════════════════════════════════════════════════════════
-const gui = new GUI({ title: 'OneWall' });
+const inspectorBody = document.getElementById('controls');
+const gui = new GUI({ title: 'OneWall', container: inspectorBody });
 let pendingRebuild = false;
 let finnedRebuild = null;
 const scheduleRebuild = () => {
@@ -2872,11 +3495,77 @@ const modeCtl = gui.add(MODE, 'mode', MODE_TABS.map(t => t.id))
    .onChange(() => applyMode());
 modeCtl.hide();
 const tabsEl = document.getElementById('mode-tabs');
+// The profiles are deliberate: a single ribbed wall, modular feet, a cam,
+// a cylindrical screw-top, partitions and a hinge. No runtime image fetch.
+const modeDrawings = {
+  onewall: `<path d="m4 12 21-8 19 7-4 23-16 6-16-6Z"/>
+    <path class="shade" d="m24 20 20-9-4 23-16 6Z"/>
+    <path d="m4 12 20 8 20-9M5 16l19 8 19-9"/>
+    <path class="void" d="m11 12 14-5 12 4-13 6Z"/>
+    <path d="m9 20 2 12m2-10 1.5 11M17 24l1 10m3-8 .5 10"/> `,
+  gridfinity: `<path class="shade" d="m3 27 20-9 22 8v5L25 41 3 32Z"/>
+    <path d="m3 27 22 9 20-10M14 32l20-10M13 23l22 8M25 36v5"/>
+    <path d="m5 13 20-9 9 4v13l-20 9-9-4Z"/>
+    <path class="shade" d="M14 17 34 8v13l-20 9Z"/>
+    <path d="m5 13 9 4 20-9M5 17l9 4 20-9"/>
+    <path class="void" d="m10 13 15-6 4 1-15 6.8Z"/> `,
+  bayonet: `<path class="shade" d="M6 25a18 7 0 1 1 36 0v7a18 7 0 1 1-36 0Z"/>
+    <ellipse cx="24" cy="25" rx="18" ry="7"/>
+    <path d="M12 11a12 5 0 1 1 24 0v13a12 5 0 0 1-24 0Z"/>
+    <ellipse class="void" cx="24" cy="11" rx="10" ry="3.8"/>
+    <path d="M29 16v7l-7 1v-4l3-.5V16M12 16l-3-1v5l3 2M36 15l3-1v5l-3 2"/>
+    <path fill="none" d="m3 13-1 6 6-1M2 19Q2 7 12 5"/> `,
+  container: `<path d="M10 12h28v21a14 6 0 0 1-28 0Z"/>
+    <path class="shade" d="M28 13h10v20q0 4-10 5.7Z"/>
+    <path d="M8 10a16 6 0 1 1 32 0v8a16 6 0 1 1-32 0Z"/>
+    <ellipse class="shade" cx="24" cy="10" rx="16" ry="6"/>
+    <path d="M12 15v4m4-2.5v4m4-3v4m4-3.5v4m4-4.5v4m4-5v4m4-5.5v4"/> `,
+  trays: `<path d="M3 17 23 7l22 8v11L25 37 3 28Z"/>
+    <path class="shade" d="m25 26 20-11v11L25 37Z"/>
+    <path d="m3 17 22 9 20-11M13 12l22 8M14 21l20-10"/>
+    <path class="void" d="m16 12 7-3 7 2.5-7 3Z"/> `,
+  boxes: `<path d="M6 23 24 15l18 8v10l-18 7-18-7Z"/>
+    <path class="shade" d="m24 30 18-7v10l-18 7Z"/>
+    <path d="m6 23 18 7 18-7M12 26v5l5 2v-5"/>
+    <path class="void" d="m12 23 12-5 12 5-12 4.5Z"/>
+    <path d="M24 15 21 2l18 7 3 14Z"/>
+    <path class="shade" d="m25 6 11 5 2 7-11-5Z"/>
+    <path d="m26 18 4 1.5m5 2 4 1.5" stroke-width="3"/> `
+};
 MODE_TABS.forEach(t => {
   const b = document.createElement('a');
-  b.role = 'tab'; b.dataset.mode = t.id; b.textContent = t.label;
+  b.role = 'tab'; b.dataset.mode = t.id;
+  b.title = t.label;
+  b.setAttribute('aria-label', t.label);
+  b.setAttribute('aria-controls', 'stage');
+  b.innerHTML = '<svg viewBox="0 0 48 44" aria-hidden="true">' + modeDrawings[t.id] + '</svg><span>' + t.label + '</span>';
   b.href = '#' + t.id;          // direct link: index.html#gridfinity
   tabsEl.appendChild(b);
+});
+// Reveal only a clipped tab, even when the horizontal rail starts on the right.
+function revealMode(tab) {
+  if (!tab) return;
+  const rect = tab.getBoundingClientRect(), rail = tabsEl.getBoundingClientRect();
+  const dx = Math.min(0, rect.left - rail.left - 4) || Math.max(0, rect.right - rail.right + 4);
+  const dy = Math.min(0, rect.top - rail.top - 4) || Math.max(0, rect.bottom - rail.bottom + 4);
+  if (dx || dy) tabsEl.scrollBy(dx, dy);
+}
+const revealActiveMode = () => revealMode(tabsEl.querySelector('[aria-selected=true]'));
+new ResizeObserver(revealActiveMode).observe(tabsEl);
+document.getElementById('btn-lang').addEventListener('click', revealActiveMode);
+tabsEl.addEventListener('focusin', e => revealMode(e.target.closest('a')));
+tabsEl.addEventListener('keydown', e => {
+  if (!e.target.matches('a')) return;
+  const tabs = [...tabsEl.children], current = tabs.indexOf(e.target);
+  const step = document.documentElement.dir === 'rtl' ? -1 : 1;
+  const columns = tabs.filter(tab => tab.offsetTop === tabs[0].offsetTop).length;
+  const offset = { ArrowRight:step, ArrowLeft:-step, ArrowUp:-columns, ArrowDown:columns,
+                   Home:-current, End:tabs.length - 1 - current, ' ':0 }[e.key];
+  if (offset === undefined) return;
+  e.preventDefault();
+  const tab = tabs[(current + offset + tabs.length) % tabs.length];
+  tab.focus({ preventScroll:true });
+  tab.click();
 });
 // URL hash <-> mode. Clicking a tab changes the hash; the hash drives the mode.
 const modeFromHash = () => {
@@ -2907,13 +3596,15 @@ fPrinter.add(PRINTER, 'show_bed')
 function refreshPrinterList() {
   printerCtrl = printerCtrl.options(plateOptions())
     .name('Build plate').onChange(scheduleRebuild);
+  labelController(printerCtrl);
   scheduleRebuild();
 }
 
 fPrinter.add({ add: () => openPlateDialog() }, 'add').name('Add printer…');
 fPrinter.add({ del: () => {
   if (!isCustom(PRINTER.id)) {
-    stats.textContent = '⚠ built-in printers cannot be removed';
+    stats.textContent = statusCopy('⚠ Built-in printers are fixed. Select a custom printer to remove it.',
+                                   '⚠ אי אפשר להסיר מדפסת מובנית. להסרה, בחרו מדפסת שהוספתם.');
     return;
   }
   const gone = allPlates().find(p => p.id === PRINTER.id);
@@ -2921,7 +3612,7 @@ fPrinter.add({ del: () => {
   saveCustomPlates(customPlates);
   PRINTER.id = BUILD_PLATES[0].id;
   refreshPrinterList();
-  stats.textContent = `removed printer "${gone.name}"`;
+  stats.textContent = statusCopy(`Removed printer "${gone.name}"`, `המדפסת "${gone.name}" הוסרה`);
 } }, 'del').name('Remove printer');
 
 // — 45° side fins — top level, applies to every tab —
@@ -2944,6 +3635,7 @@ fFinFine.add(FP, 'foot_w', 3, 20, 0.5).name('Foot width (mm)').onChange(finGo);
 fFinFine.add(FP, 'flat', 0, 4, 0.1).name('Flat strip on a sharp edge (mm)').onChange(finGo);
 fFinFine.add(FP, 'vase_wall', 0.4, 4, 0.1).name('OneWall bin: wall (mm)').onChange(finGo);
 fFinFine.close();
+fFins.close();
 
 // — Geometry folders —
 const fOuter = gui.addFolder('Outer Dimensions');
@@ -3123,7 +3815,7 @@ const engageCtl = fByView.add(BV, 'engage', 0, 1, 0.005).name('Engage  (0 apart 
    .onChange(scheduleRebuild);
 const byEngage = engageCtl;
 const byGhost = fByView.add(BV, 'ghost').name('See-through').onChange(scheduleRebuild);
-const byMags  = fByView.add(BV, 'magnets').name('Show magnets (N red / S blue)').onChange(scheduleRebuild);
+const byMags  = fByView.add(BV, 'magnets').name('Show magnets (N yellow / S blue)').onChange(scheduleRebuild);
 
 const fByVal = fBy.addFolder('Validate');
 fByVal.add({ run: () => validateEngagement(true) }, 'run').name('▶ Play engagement + check collisions');
@@ -3234,7 +3926,7 @@ fCoView.add(BV, 'view', {
 fCoView.add(BV, 'engage', 0, 1, 0.005).name('Lid  (0 lifted → 1 locked)').onChange(scheduleRebuild);
 fCoView.add(CV, 'section').name('Half-section (see the inside)').onChange(scheduleRebuild);
 fCoView.add(BV, 'ghost').name('See-through').onChange(scheduleRebuild);
-fCoView.add(BV, 'magnets').name('Show magnets (N red / S blue)').onChange(scheduleRebuild);
+fCoView.add(BV, 'magnets').name('Show magnets (N yellow / S blue)').onChange(scheduleRebuild);
 
 const fCoCalc = fCo.addFolder('Calculated');
 for (const [k, label] of [['size', 'Capacity'], ['outer', 'Jar'], ['lid', 'Lid'],
@@ -3267,9 +3959,10 @@ plateForm.addEventListener('submit', ev => {
   const w = parseFloat(f.pw.value), d = parseFloat(f.pd.value);
   const h = parseFloat(f.ph.value);
 
-  if (!name) return void (plateErr.textContent = 'Name is required.');
+  if (!name) return void (plateErr.textContent = statusCopy('The name is blank. Enter a printer name.', 'שם המדפסת חסר. הזינו שם.'));
   if (!(w > 0) || !(d > 0))
-    return void (plateErr.textContent = 'Width and depth must be positive numbers.');
+    return void (plateErr.textContent = statusCopy('Invalid plate size. Enter whole numbers from 20 to 2000 mm for width and depth.',
+                                                   'מידות המשטח אינן תקינות. הזינו רוחב ועומק במילימטרים שלמים, מ־20 עד 2000.'));
 
   // Slug the name, then suffix on collision so adding two printers
   // with the same name doesn't silently overwrite the first.
@@ -3283,8 +3976,10 @@ plateForm.addEventListener('submit', ev => {
   PRINTER.id = id;
   refreshPrinterList();
   plateDialog.close();
-  stats.textContent = `added printer "${name}" (${w}×${d} mm)`
-    + (stored ? '' : ' — not cached: browser storage unavailable');
+  stats.textContent = statusCopy(`Added printer "${name}" (${w}×${d} mm)`, `המדפסת "${name}" נוספה (${w}×${d} מ״מ)`);
+  document.getElementById('storage-warning').textContent = stored ? '' : statusCopy(
+    'Browser storage unavailable. Save the session to keep this printer.',
+    'האחסון בדפדפן אינו זמין. שמרו את ההפעלה בקובץ כדי לשמור את המדפסת.');
   window.owTrack && owTrack('build_plate_add', { w, d });
 });
 
@@ -3451,6 +4146,11 @@ syncBoxGui();
 let expStlCtl = null;   // the STL button — its label depends on the mode
 function syncExportLabel() {
   if (!expStlCtl) return;
+  if (document.documentElement.lang === 'he') {
+    expStlCtl.name(FP.enabled ? 'הורדת STL (בזווית 45° עם סנפירים)'
+      : ['bayonet', 'container', 'trays', 'boxes'].includes(MODE.mode) ? 'הורדת STL (פריסת הדפסה)' : 'הורדת STL (חריטה)');
+    return;
+  }
   expStlCtl.name(FP.enabled ? 'Download STL (45° + fins)'
     : ['bayonet', 'container', 'trays', 'boxes'].includes(MODE.mode) ? 'Download STL (print layout)' : 'Download STL (engraved)');
 }
@@ -3458,6 +4158,7 @@ function syncExportLabel() {
 // Show only the folders relevant to the active mode.
 const ONEWALL_FOLDERS = [fOuter, fSec, fLow, fMid, fTex, fWave, fLip, fRes];
 function applyMode() {
+  switchPreview(MODE.mode);
   const gf = MODE.mode === 'gridfinity';
   const by = MODE.mode === 'bayonet';
   const co = MODE.mode === 'container';
@@ -3472,8 +4173,18 @@ function applyMode() {
   teRoot.hidden = !tr;
   if (tr) drawTrayEditor(planTray(TP, TL.layout));
   syncExportLabel();
-  tabsEl.querySelectorAll('a').forEach(b =>
-    b.setAttribute('aria-selected', String(b.dataset.mode === MODE.mode)));
+  tabsEl.querySelectorAll('a').forEach(b => {
+    const selected = b.dataset.mode === MODE.mode;
+    b.setAttribute('aria-selected', String(selected));
+    b.tabIndex = selected ? 0 : -1;
+    if (selected) {
+      const modeName = document.getElementById('mode-name');
+      modeName.textContent = b.dataset.mode === 'onewall' ? '' : b.title;
+      modeName.hidden = !modeName.textContent;
+      revealMode(b);
+    }
+  });
+  inspectorBody.scrollTop = 0;
   modeCtl.updateDisplay();
   if (modeFromHash() !== MODE.mode) history.replaceState(null, '', '#' + MODE.mode);
   window.owTrack && owTrack('mode_switch', { mode: MODE.mode });
@@ -3523,6 +4234,17 @@ const fExp = gui.addFolder('Renderer');
 fExp.add(renderer, 'toneMappingExposure', 0, 2, 0.05).name('exposure');
 fExp.close();
 
+// Expose the original controller names, including dynamically replaced selects.
+function labelController(controller) {
+  const row = controller.domElement;
+  const name = row.querySelector('.name')?.textContent;
+  if (!name) return;
+  row.querySelectorAll('input,select').forEach(field => {
+    if (!field.hasAttribute('aria-labelledby')) field.setAttribute('aria-label', name);
+  });
+}
+gui.controllersRecursive().forEach(labelController);
+
 // ════════════════════════════════════════════════════════════
 //  SESSION — save / load all parameters to/from a JSON file
 // ════════════════════════════════════════════════════════════
@@ -3567,7 +4289,8 @@ function snapshotSession() {
 
 function restoreSession(data) {
   if (!data || data.format !== 'svase_session') {
-    alert('Not a svase session file.');
+    alert(statusCopy('Cannot load this file. Choose a OneWall session JSON saved with File → Save session.',
+                     'פורמט הקובץ אינו מתאים. בחרו קובץ JSON שנשמר ב־OneWall דרך תפריט הקובץ.'));
     return;
   }
   // Parameters
@@ -3671,6 +4394,10 @@ function restoreSession(data) {
   if (data.camera) {
     if (data.camera.position) camera.position.fromArray(data.camera.position);
     if (data.camera.target)   controls.target.fromArray(data.camera.target);
+    if (data.camera.position || data.camera.target) {
+      needsFrame = false;
+      if (MODE.mode === 'gridfinity') fitGrid = false;
+    }
     controls.update();
   }
 
@@ -3690,7 +4417,13 @@ hiddenFileInput.addEventListener('change', ev => {
   const reader = new FileReader();
   reader.onload = e => {
     try { restoreSession(JSON.parse(e.target.result)); }
-    catch (err) { alert('Failed to load session:\n' + err.message); }
+    catch (err) {
+      alert(err instanceof SyntaxError
+        ? statusCopy('Cannot load the session. Invalid JSON. Choose an intact copy of the saved file.',
+                     'טעינת ההפעלה נכשלה. מבנה ה־JSON אינו תקין. בחרו עותק תקין של הקובץ.')
+        : failureCopy(statusCopy('Session load failed.', 'טעינת ההפעלה נכשלה.'), err,
+                      statusCopy('Try another saved session file.', 'נסו קובץ שמור אחר.')));
+    }
   };
   reader.readAsText(file);
   hiddenFileInput.value = '';
@@ -3839,13 +4572,54 @@ async function prepareExportRoot(fmt) {
   return { exportRoot, carvedMesh, sigGeom, carveOK };
 }
 
+function statusCopy(en, he) {
+  return globalThis.document?.documentElement?.lang === 'he' ? he : en;
+}
+// Keep exception text in the console. Only known local diagnostics belong on screen.
+function failureCopy(action, err, fallback = statusCopy('Undo the last change and try again.', 'בטלו את השינוי האחרון ונסו שוב.')) {
+  let reason;
+  switch (err?.message) {
+    case 'the geometry engine (manifold-3d) has not loaded — check the network and reload the page':
+    case 'Geometry engine not loaded; wait and retry export':
+      reason = statusCopy('The geometry engine has not loaded. Wait and retry, or check your connection and reload.',
+                          'מנוע הגאומטריה טרם נטען. המתינו ונסו שוב, או בדקו את החיבור ורעננו את הדף.'); break;
+    case 'the bin is too low for its floor thickness':
+      reason = statusCopy('The bin is too low for its floor. Increase the height.', 'המכל נמוך מדי ביחס לעובי התחתית. הגדילו את הגובה.'); break;
+    case 'Signature font not loaded; wait and retry export':
+      reason = statusCopy('Signature font not loaded. Wait and retry, or check your connection and reload.',
+                          'גופן החתימה טרם נטען. המתינו ונסו שוב, או בדקו את החיבור ורעננו את הדף.'); break;
+    case 'Signature depth must be positive':
+      reason = statusCopy('Signature depth must be positive. Load an intact session or choose Sealed for a plain part.',
+                          'עומק החתימה צריך להיות חיובי. טענו קובץ שמור תקין או בחרו ב־Sealed לחלק ללא חריטה.'); break;
+    case 'Engraving did not remove material; check its position and depth':
+      reason = statusCopy('The engraving removed no material. Enlarge the base or choose Sealed for a plain part.',
+                          'החריטה לא הסירה חומר. הגדילו את הבסיס או בחרו ב־Sealed לחלק ללא חריטה.'); break;
+    case 'nothing to export — no usable triangles found':
+      reason = statusCopy('No usable triangles. Check the selected parts and dimensions.', 'אין משולשים תקינים. בדקו את החלקים שנבחרו ואת מידותיהם.'); break;
+    case 'Invalid or empty export mesh':
+    case 'Invalid export triangle':
+    case 'Degenerate export triangle':
+    case 'Export mesh is not a closed oriented solid':
+    case 'Export mesh has no positive volume':
+      reason = statusCopy(err.message + '. Check the model dimensions or load an intact session.',
+                          'רשת הייצוא אינה תקינה. בדקו את מידות המודל או טענו קובץ שמור תקין. (' + err.message + ')'); break;
+    default:
+      reason = statusCopy('Cause unknown. ', 'הסיבה עדיין לא ידועה. ') + fallback;
+  }
+  return '⚠ ' + action + ' ' + reason;
+}
+function exportFailure(fmt, err) {
+  return failureCopy(statusCopy(fmt + ' export failed.', 'ייצוא ' + fmt + ' נכשל.'), err,
+                     statusCopy('Check the preview and retry with a simpler model.', 'בדקו את התצוגה המקדימה ונסו שוב עם מודל פשוט יותר.'));
+}
+
 // prepareExportRoot, but a failure lands on the status line (what failed,
 // why, what to do) instead of an unhandled rejection. null = nothing to write.
 async function prepareOrReport(fmt) {
   try { return await prepareExportRoot(fmt); }
   catch (err) {
     console.error(`OneWall ${fmt} export failed:`, err);
-    stats.textContent = `⚠ ${fmt} export failed: ${err.message}`;
+    stats.textContent = exportFailure(fmt, err);
     return null;
   }
 }
@@ -4000,7 +4774,7 @@ async function exportStepFile() {
     }
   } catch (err) {
     console.error('OneWall STEP export failed:', err);
-    stats.textContent = '⚠ STEP export failed: ' + err.message;
+    stats.textContent = exportFailure('STEP', err);
   } finally {
     disposeExportRoot(prep);
   }
@@ -4032,7 +4806,7 @@ async function export3MF() {
       stats.textContent += '  (each tile is a separate part in the slicer)';
   } catch (err) {
     console.error('OneWall 3MF export failed:', err);
-    stats.textContent = '⚠ 3MF export failed: ' + err.message;
+    stats.textContent = exportFailure('3MF', err);
   } finally {
     disposeExportRoot(prep);
   }
@@ -4051,31 +4825,20 @@ const sealedBox = document.getElementById('mi-sealed');
 sealedBox.checked = !!P.sealed;
 sealedBox.onchange = () => { P.sealed = sealedBox.checked; updateSigBadge(); scheduleRebuild(); };
 const syncSealedUI = () => { sealedBox.checked = !!P.sealed; };
-document.querySelectorAll('.menu').forEach(m => {
-  const btn = m.querySelector('button.nav');
-  btn.onclick = e => { e.stopPropagation();
-    document.querySelectorAll('.menu.open').forEach(o => o !== m && o.classList.remove('open'));
-    m.classList.toggle('open'); };
-  m.querySelector('.menu-list').onclick = e => { if (e.target.closest('button')) m.classList.remove('open'); };
-});
-document.addEventListener('click', e => { if (!e.target.closest('.menu')) document.querySelectorAll('.menu.open').forEach(o => o.classList.remove('open')); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.menu.open').forEach(o => o.classList.remove('open')); });
+document.getElementById('btn-lang').addEventListener('click', syncExportLabel);
 
 // ════════════════════════════════════════════════════════════
-//  RESIZE + RENDER LOOP
+//  RENDER LOOP
 // ════════════════════════════════════════════════════════════
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
 function loop() {
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 loop();
+document.getElementById('loading').hidden = true;
+document.getElementById('sig-badge').hidden = false;
+document.querySelectorAll('#menu-file > .nav, #menu-export > .nav').forEach(btn => btn.disabled = false);
 </script>
 </body>
 </html>

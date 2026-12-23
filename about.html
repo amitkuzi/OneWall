@@ -36,59 +36,121 @@
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ground:#f4efe7; --base:#221e1a; --ember:#e4632d; --ember-ink:#b8431a;
-    --brass:#c9a227; --line:#e0d6c6; --line-strong:#c9bca6;
-    --fg:#221e1a; --fg2:#6e6357; --fg-on-base:#b5a797;
-    --measure:54ch;
-  }
+  @font-face{font-family:'Frank Ruhl Libre';font-weight:100 900;font-display:swap;src:url(assets/fonts/frank-ruhl-libre-latin-wght-normal.woff2) format('woff2')}
+  @font-face{font-family:'IBM Plex Sans Hebrew';font-weight:400;font-display:swap;src:url(assets/fonts/ibm-plex-sans-hebrew-latin-400-normal.woff2) format('woff2')}
+  @font-face{font-family:'IBM Plex Sans Hebrew';font-weight:500;font-display:swap;src:url(assets/fonts/ibm-plex-sans-hebrew-latin-500-normal.woff2) format('woff2')}
+  @font-face{font-family:'IBM Plex Sans Hebrew';font-weight:600;font-display:swap;src:url(assets/fonts/ibm-plex-sans-hebrew-latin-600-normal.woff2) format('woff2')}
+  :root{--ink:#0A2B4F;--blue:#0E4FA3;--glass:#E9F1F1;--line:#C6D4D8;--muted:#46607A;--yellow:#FFD42A}
   *{box-sizing:border-box}
-  html,body{margin:0}
-  body{background:var(--ground);color:var(--fg);line-height:1.6;
-       font-family:"Public Sans",ui-sans-serif,system-ui,Segoe UI,sans-serif}
-  h1,h2,h3{font-family:"Archivo",ui-sans-serif,system-ui,sans-serif;
-           line-height:1.06;letter-spacing:-.01em}
-  a{color:var(--ember-ink)}
-  .wrap{max-width:72ch;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-  .top{background:var(--base);color:var(--fg-on-base)}
-  .top .wrap{padding:1.75rem 1.25rem}
-  .top h1{color:#f2a97c;margin:0 0 .35rem;font-size:clamp(1.8rem,5vw,2.6rem)}
-  .top p{margin:0;max-width:var(--measure)}
-  .launch{display:inline-block;margin-top:1.1rem;background:var(--ember);color:#fff;
-          text-decoration:none;font-weight:600;padding:.6rem 1.1rem;border-radius:6px}
-  h2{margin:2.5rem 0 .5rem;padding-bottom:.45rem;border-bottom:3px solid var(--line-strong)}
-  h3{margin:1.6rem 0 .35rem;font-size:1.05rem}
-  p,li{max-width:var(--measure)}
-  table{border-collapse:collapse;margin:.75rem 0;width:100%}
-  th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;font-size:.95rem}
-  th{background:#ece5da}
-  code{background:#ece5da;border:1px solid var(--line);border-radius:3px;padding:.05rem .3rem}
-  .faq{margin:.9rem 0;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
-  .faq h3{margin-top:0}
-  footer.author{margin-top:3rem;padding-top:1.5rem;border-top:3px solid var(--line-strong)}
-  footer.author .meta{color:var(--fg2);font-size:.9rem}
-  .cat{color:var(--brass);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
+  body{margin:0;color:var(--ink);background:white;font:400 1rem/1.6 'IBM Plex Sans Hebrew',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .wrap{width:min(68rem,90%);margin-inline:auto}
+  h1,h2,.name{font:700 clamp(2rem,3vw,2.6rem)/1.1 'Frank Ruhl Libre',serif;margin:0;text-wrap:balance}
+  h1{font-size:clamp(2.5rem,5vw,4.5rem)}
+  h3{font-size:1.125rem;line-height:1.35;margin:0}
+  strong,h3,th,code{font-weight:600}
+  a{color:var(--blue);text-underline-offset:.22em}
+  a:hover{text-decoration-thickness:2px}
+  a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+  a:active{color:var(--ink)}
+  p{margin:0}
+  p+p,p+table{margin-block-start:1rem}
+  header{border-bottom:1px solid var(--line)}
+  header .wrap,.name,nav,.launch,.by{display:flex;align-items:center}
+  header .wrap{min-height:4.75rem;justify-content:space-between;flex-wrap:wrap;gap:0 2rem;padding-block:.5rem}
+  .name{gap:.55rem;color:var(--ink);text-decoration:none;font-size:1.875rem;min-height:44px}
+  .name:is(:hover,:focus-visible){color:var(--blue)}
+  nav{gap:clamp(1rem,4vw,2.25rem)}
+  nav a{display:grid;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
+  nav a:hover{text-decoration:underline}
+  nav.modes{margin-top:1.25rem;flex-wrap:wrap;gap:0 1.5rem}
+  .modes a{text-decoration:underline}
+  .top{background:var(--glass)}
+  .top .wrap{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:4%;padding-block:clamp(2.5rem,6vw,5rem)}
+  .top p{font-size:1.125rem;margin-top:1rem;max-width:50ch}
+  .top .cat{font-size:1rem;color:var(--muted);margin:0 0 1rem;font-weight:500}
+  .launch{width:fit-content;gap:1.75rem;padding:.75rem 1.25rem;font-weight:600;text-decoration:none;color:white;background:var(--blue);border-radius:4px;margin-top:1.75rem}
+  .launch:focus-visible{outline-color:var(--ink)}
+  .launch:hover{background:var(--ink)}
+  .launch:active{color:var(--ink);background:var(--yellow)}
+  .drawing{width:100%;max-width:30rem;justify-self:center}
+  main section,.author .wrap{display:grid;grid-template-columns:1fr 2.2fr;gap:1rem 5%;padding-block:clamp(2rem,4vw,3.5rem)}
+  section+section,.faq+.faq{border-top:1px solid var(--line)}
+  section>div{min-width:0;max-width:70ch}
+  table{border-collapse:collapse;width:100%}
+  th,td{text-align:start;vertical-align:top;padding:.75rem .8rem;border-bottom:1px solid var(--line)}
+  th{background:var(--glass)}
+  code{font-family:inherit;color:var(--ink);background:var(--glass);padding:.05em .3em;border-radius:3px}
+  .faq+.faq{margin-top:1.5rem;padding-top:1.5rem}
+  .faq p{margin-top:.5rem}
+  footer{background:var(--ink);color:white}
+  .by{gap:1rem;align-self:start;color:#B8C9D6}
+  footer a{color:white}
+  footer a:is(:hover,:active){color:var(--yellow)}
+  footer .meta{color:#B8C9D6;max-width:70ch}
+  footer nav{flex-wrap:wrap;gap:0 1.25rem;margin-top:1rem}
+  footer nav a{text-decoration:underline}
+  @media(max-width:48rem){
+    .top .wrap,main section,.author .wrap{grid-template-columns:1fr;gap:1.25rem}
+    .drawing{max-width:20rem}
+    .top .wrap{padding-bottom:1rem}
+    .slicers,.slicers tbody,.slicers tr,.slicers td{display:block}
+    .slicers thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .slicers th{display:block}
+    .slicers td{display:grid;grid-template-columns:6.25rem 1fr;gap:.4rem}
+    .slicers td:before{content:attr(data-label);color:var(--muted);font-weight:500}
+    th,td{padding:.625rem .5rem}
+  }
+  @media(max-width:32rem){header nav{justify-content:space-between;width:100%;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
 
+<header>
+  <div class="wrap">
+    <a class="name" href="./"><img src="assets/icon/icon.svg" width="38" height="38" alt="">OneWall</a>
+    <nav aria-label="Documentation">
+      <a href="#formats">Formats</a>
+      <a href="#printing">Printing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
 <div class="top">
   <div class="wrap">
-    <span class="cat">OneWall · Documentation</span>
-    <h1>What is OneWall?</h1>
-    <p>A free, browser-based parametric customizer for vase-mode containers and
-       Gridfinity bins and baseplates. Nothing installs, nothing uploads.</p>
-    <a class="launch" href="./">Launch the live tool →</a>
+    <div>
+      <p class="cat">Documentation</p>
+      <h1>What is OneWall?</h1>
+      <p>A free, browser-based parametric customizer for vase-mode containers and
+         Gridfinity bins and baseplates. Nothing installs, nothing uploads.</p>
+      <a class="launch" href="./">Launch the live tool <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 10h15m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a>
+    </div>
+    <svg class="drawing" viewBox="0 0 440 318" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+      <!-- The two sets of projected dimension lines follow the bin's edges. -->
+      <path d="M17 201 280 289M19 283 402 91M147 153 409 241M129 310 423 163" stroke="#46607A" stroke-dasharray="5 6"/>
+      <path d="M89 84 182 37M87 73l6 13m78-50 6 13M79 91V65m88-20V23m27 2 167 56m-162-62-7 12m170 44-7 12M205 37V16m166 83V71M71 110H27m44 118H27M41 110v118m-6-112 12-12m-12 130 12-12"/>
+      <path d="m96 229 165 55 108-54-165-55Z" fill="currentColor"/>
+      <g stroke-width="3">
+        <path d="M85 110v107q0 11 15 16l131 44q14 5 28-2l86-43q9-5 9-15V103Z" fill="#FFD42A"/>
+        <path d="M251 161v116l94-46q9-5 9-15V103Z" fill="currentColor"/>
+        <path d="M85 205q0 11 15 16l131 44q14 5 28-2l86-43q9-5 9-15"/>
+        <path d="M85 105q0-6 11-12l82-41q12-6 27-1l137 46q12 4 12 11v16q0 6-10 11l-86 43q-13 7-28 2L96 135q-11-4-11-12Z" fill="#FFD42A"/>
+        <path d="m96 93 82-41q12-6 27-1l137 46q25 9 2 21l-86 43q-13 7-28 2L96 118q-25-9 0-25Z" fill="#FFFFFF"/>
+        <path d="m108 103 78-39q6-3 15 0l129 43-85 43-137-46Z" fill="currentColor"/>
+        <path d="M192 63q4-1 9 1l129 43-85 43-53-18Z" fill="#FFD42A"/>
+      </g>
+      <path d="M208 77l108 36M208 87l96 32M208 97l84 28M208 107l72 24M208 117l60 20M208 127l48 16" stroke-width="2"/>
+      <path d="M97 143v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-64v68m12-65v68" stroke-width="4"/>
+      <path d="M260 186v68m11-73v68m11-74v68m11-73v68m11-74v68m11-73v68m11-74v68m11-73v68m10-74v68" stroke="#FFD42A" stroke-width="3"/>
+    </svg>
   </div>
 </div>
 
 <main class="wrap">
 
+<section>
 <h2>The problem it solves</h2>
+<div>
 <p><strong>Vase-mode</strong> (spiral-mode) printing produces a container out of a single
 continuous extrusion — fast, strong enough for organisers, and it uses almost no material.
 The catch is the geometry: the model must be one solid tapered shell whose outer perimeter
@@ -100,8 +162,20 @@ the wall texture and the section heights, watch the geometry rebuild live, and e
 printable file. The same page also generates <strong>Gridfinity</strong> bins and baseplates
 on the 42&nbsp;mm grid, draws your build plate underneath the model, and splits oversized
 baseplates into tiles that actually fit the bed.</p>
+<nav class="modes" aria-label="Open a mode">
+  <a href="./#onewall">OneWall</a>
+  <a href="./#gridfinity">Gridfinity</a>
+  <a href="./#bayonet">Bayonet</a>
+  <a href="./#container">Container</a>
+  <a href="./#trays">Trays</a>
+  <a href="./#boxes">Boxes</a>
+</nav>
+</div>
+</section>
 
+<section id="formats">
 <h2>Formats and export</h2>
+<div>
 <table>
   <tr><th>Format</th><th>Use</th></tr>
   <tr><td><code>.stl</code></td><td>Universal mesh — slice it in any slicer</td></tr>
@@ -109,8 +183,12 @@ baseplates into tiles that actually fit the bed.</p>
   <tr><td><code>.3mf</code></td><td>Mesh plus metadata for modern slicers</td></tr>
   <tr><td><code>.scad</code></td><td>The original OpenSCAD source lives in the repo</td></tr>
 </table>
+</div>
+</section>
 
+<section>
 <h2>How it works</h2>
+<div>
 <p>The same parametric maths that drives the OpenSCAD script (<code>onewall.scad</code>) is
 re-implemented in JavaScript and evaluated on every parameter change. The resulting profile
 is lofted into a mesh, boolean operations are performed client-side with
@@ -118,19 +196,28 @@ is lofted into a mesh, boolean operations are performed client-side with
 <em>lil-gui</em> controls. Export writers turn the same mesh into STL, 3MF, or a faceted
 AP214 STEP file. There is no server: the geometry is built, previewed and exported entirely
 on your machine.</p>
+</div>
+</section>
 
+<section id="printing">
 <h2>Printing it</h2>
+<div>
 <p>Vase-mode needs two slicer settings — spiral/vase mode on, and <strong>bottom shell
 layers ≥ 2</strong> (3 recommended). The <code>@Amitkuzi</code> signature engraved into the
 floor is one layer deep (0.2&nbsp;mm); with a single bottom layer it punches through and is
 visible from inside the bin.</p>
-<table>
-  <tr><th>Slicer</th><th>Vase mode</th><th>Bottom shell</th></tr>
-  <tr><td>Bambu Studio</td><td>Strength → Spiral vase ON, Wall loops 1</td><td>Bottom shell layers = 3</td></tr>
-  <tr><td>PrusaSlicer</td><td>Layers → Spiral vase ON</td><td>Solid layers / Bottom = 3</td></tr>
-  <tr><td>Cura</td><td>Special Modes → Spiralize Outer Contour ON</td><td>Shell → Bottom Layers = 3</td></tr>
+<table class="slicers">
+  <thead><tr><th scope="col">Slicer</th><th scope="col">Vase mode</th><th scope="col">Bottom shell</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Bambu Studio</th><td data-label="Vase mode">Strength → Spiral vase ON, Wall loops 1</td><td data-label="Bottom shell">Bottom shell layers = 3</td></tr>
+    <tr><th scope="row">PrusaSlicer</th><td data-label="Vase mode">Layers → Spiral vase ON</td><td data-label="Bottom shell">Solid layers / Bottom = 3</td></tr>
+    <tr><th scope="row">Cura</th><td data-label="Vase mode">Special Modes → Spiralize Outer Contour ON</td><td data-label="Bottom shell">Shell → Bottom Layers = 3</td></tr>
+  </tbody>
 </table>
+</div>
+</section>
 
+<section id="faq">
 <h2>FAQ</h2>
 <div itemscope itemtype="https://schema.org/FAQPage">
 
@@ -189,21 +276,27 @@ visible from inside the bin.</p>
 
 </div>
 
+</section>
+</main>
+
 <footer class="author">
+<div class="wrap">
+  <div class="by">by <img src="assets/brand/logo-on-dark.svg" width="120" alt="KUZI WORKS"></div>
+  <div>
   <p><strong>Built by <a href="https://amitkuzi.com" rel="author">Amit Kuzi</a></strong>
      — Software Architect &amp; Engineering Consultant</p>
   <p class="meta">Amit Kuzi is an independent software architect in Holon, Israel. He has been
      building software since 1997 and works across software architecture, .NET modernisation,
      applied AI, and 3D printing process. OneWall is what parametric geometry looks like when
      it is treated as a software problem.</p>
-  <p class="meta">
-    <a href="https://amitkuzi.com">amitkuzi.com</a> ·
-    <a href="https://amitkuzi.com/projects/onewall/">Architecture case study</a> ·
-    <a href="https://github.com/amitkuzi/OneWall">Source on GitHub</a> ·
+  <nav aria-label="Related links">
+    <a href="https://amitkuzi.com">amitkuzi.com</a>
+    <a href="https://amitkuzi.com/projects/onewall/">Architecture case study</a>
+    <a href="https://github.com/amitkuzi/OneWall">Source on GitHub</a>
     <a href="https://amitkuzi.github.io/localViewer/">localViewer</a>
-  </p>
+  </nav>
+  </div>
+</div>
 </footer>
-
-</main>
 </body>
 </html>

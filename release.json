@@ -1,11 +1,11 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "status": "released",
-  "release_date": "2026-12-22",
-  "planned_date": "2026-12-22",
+  "release_date": "2026-12-23",
+  "planned_date": "2026-12-23",
   "previous_deployed": {
-    "version": "0.3.1",
-    "build_stamp": "v0.3.1",
-    "release_date": "2026-11-09"
+    "version": "0.4.0",
+    "build_stamp": "v0.4.0",
+    "release_date": "2026-12-22"
   }
 }
