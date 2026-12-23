@@ -1,0 +1,62 @@
+{
+  "version": "0.3.1",
+  "status": "validated_release_prepared",
+  "publication_status": "not_yet_verified",
+  "prepared_date": "2026-11-09",
+  "release_date": "2026-11-09",
+  "tests_passed": 720,
+  "tests_failed": 0,
+  "integration_skips": 0,
+  "app_source_deployed": true,
+  "physical_print_tested": false,
+  "source_3mf_sha256": "40ddf15befed7e7c688cd38921fee105acee5cf4354a095b2b276e8eef12f747",
+  "files": {
+    "bambu-result.json": {
+      "bytes": 2613,
+      "sha256": "dd17398fb338a3c0042bf117845ccd6946e5b223d8f2f2067cfbda85e7ef3a05"
+    },
+    "geometry-validation.json": {
+      "bytes": 2198,
+      "sha256": "7362bb893eca7fd52a3be45cf628edb50f696e8649148666f557cf9b70a9f4b6"
+    },
+    "independent-validation.md": {
+      "bytes": 2717,
+      "sha256": "5730d1fcb173c4ab3581c87dc5377b232d7e1c37e2de27fc293d9e64fb29c744"
+    },
+    "layer-preview.png": {
+      "bytes": 578750,
+      "sha256": "d578897361b22950e7020df50afb9d554bee59f44e577b75dc354be9bbfec0c7"
+    },
+    "onewall-vase-0.3.1-sliced.3mf": {
+      "bytes": 2346896,
+      "sha256": "c7f93484d2bcfa94da5d6747f1f117a309a903bf03b61554325e41c5a5a1ea51"
+    },
+    "onewall-vase-0.3.1.3mf": {
+      "bytes": 424205,
+      "sha256": "d50a6e94b5af88e26f3db37d2a8c836adce9ae15bce52a25d18fef99dc8a659b"
+    },
+    "onewall-vase-0.3.1.stl": {
+      "bytes": 1635084,
+      "sha256": "5f32a9def3b44785742feaa96640ec1fd6e8ea8465b811f2f482011090ee67e3"
+    },
+    "RELEASE_NOTES.md": {
+      "bytes": 2753,
+      "sha256": "b521c31f0636895f472336debd2a8a7b91b3d76966723fd90e147d1da02077ee"
+    },
+    "slice-validation.json": {
+      "bytes": 1011,
+      "sha256": "4cd91eabd87b19a2e37d096d1334dfb3939a8897c661a7053b35c4606d1a48be"
+    }
+  },
+  "app_source_deployment": {
+    "version": "0.3.1",
+    "release_date": "2026-11-09",
+    "commit": "ced941c970a0622adffa52f1cd87ef1b170d8223",
+    "workflow_run_id": 42674968416,
+    "workflow_url": "https://github.com/amitkuzi/OneWall/actions/runs/42674968416",
+    "site_url": "https://amitkuzi.github.io/OneWall/",
+    "live_version_date_render_verified": true,
+    "live_downloaded_stl_verified": false,
+    "live_export_limitation": "Tool operation timed out; one bounded check found no downloaded STL. Local export tests remain the available topology evidence."
+  }
+}

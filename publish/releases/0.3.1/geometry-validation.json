@@ -1,0 +1,59 @@
+{
+  "status": "geometry repaired; slicer and physical verification pending",
+  "inspection_date": "2026-11-09",
+  "source": "D:\\Development\\OneWall\\publish\\bbstusioFile.3mf",
+  "source_sha256": "40ddf15befed7e7c688cd38921fee105acee5cf4354a095b2b276e8eef12f747",
+  "method": "Retain all non-cap triangles, rebuild only planar minimum/maximum-Z caps with constrained triangulation from existing boundary loops; nested loops retain engraving counters. Fix winding. No smoothing or scaling.",
+  "original_faces": 33117,
+  "preserved_noncap_faces": 31305,
+  "repaired_faces": 32700,
+  "vertices": 16352,
+  "regions": [
+    {
+      "z": -60.0,
+      "boundary_edges": 1211,
+      "selected_regions": 3,
+      "selected_area": 7117.124549396065
+    },
+    {
+      "z": 60.0,
+      "boundary_edges": 170,
+      "selected_regions": 1,
+      "selected_area": 10523.127658447684
+    }
+  ],
+  "bounds": [
+    [
+      -64.7927933,
+      -53.0122833,
+      -60.0
+    ],
+    [
+      64.7927933,
+      53.0122833,
+      60.0
+    ]
+  ],
+  "dimensions_mm": [
+    129.5855866,
+    106.0245666,
+    120.0
+  ],
+  "volume_mm3": 1229347.581729168,
+  "corrected_input_signed_volume_mm3": 1229347.581729168,
+  "watertight": true,
+  "winding_consistent": true,
+  "components": 1,
+  "manifold_status": "Error.NoError",
+  "stl_roundtrip_watertight": true,
+  "engraving_preservation": "Letter XY outlines and outer wall unchanged. 521 signature-floor vertices corrected from 24.9500008mm to intended 0.2mm recess. Three.js r160 requires TextGeometry height, not depth.",
+  "engraving_depth_mm": 0.2,
+  "old_engraving_depth_mm": 24.9500008,
+  "solid_floor_above_signature_mm_at_three_0_2mm_layers": 0.4,
+  "notes": [
+    "Original source unchanged. No new release version assigned by repair. Parent must assign canonical release metadata and slice.",
+    "Existing model dimensions and original 3MF placement retained. Not current SCAD defaults."
+  ],
+  "onewall-vase-repaired.stl_sha256": "5f32a9def3b44785742feaa96640ec1fd6e8ea8465b811f2f482011090ee67e3",
+  "onewall-vase-repaired.3mf_sha256": "c90c464e9b7ea5eaed72aaaefbfdf60d856d5e329eb807ef33394c84bd16a198"
+}

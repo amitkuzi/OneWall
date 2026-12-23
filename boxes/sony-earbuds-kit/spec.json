@@ -1,0 +1,9 @@
+{
+  "name": "sony-earbuds-kit",
+  "_note": "Measured from one top-down photo on a 1 cm cutting mat (8.34 px/mm, +-2 mm). Heights assumed: capsule = its diameter, coiled earbuds ~22 mm.",
+  "items": [
+    {"name": "Sony earbuds, cable coiled (2 in-line modules)", "l": 95, "w": 75, "h": 22, "shape": "irregular"},
+    {"name": "capsule incl. key ring", "l": 95, "w": 31, "h": 25, "shape": "cylinder"}
+  ],
+  "scad": {"latch_count": 2}
+}

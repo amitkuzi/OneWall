@@ -1,0 +1,75 @@
+{
+    "error_string": "Success.",
+    "export_time": 731,
+    "layer_height": 0.20000000298023224,
+    "plate_index": 0,
+    "prepare_time": 222,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "feature_type_times": {
+                "Bottom surface": 220.27879333496094,
+                "Bridge": 15.520491600036621,
+                "Custom": 359.4903564453125,
+                "Flush": 28.0,
+                "Gap infill": 0.3747720718383789,
+                "Internal solid infill": 130.0802001953125,
+                "Outer wall": 5147.0537109375,
+                "Top surface": 138.0961151123047,
+                "Travel": 35.4235725402832,
+                "Undefined": 24.103689193725586
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFL99",
+                    "id": 1,
+                    "main_used_g": 26.73501968383789,
+                    "total_used_g": 26.73501968383789
+                }
+            ],
+            "generate_support_material_time": 513,
+            "id": 1,
+            "infill_time": 890,
+            "layer_filament_change": 0,
+            "main_predication": 5658.91064453125,
+            "make_perimeters_time": 884,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 106.02456665039063,
+                        "height": 120.0,
+                        "width": 129.58558654785156,
+                        "x": 25.20720672607422,
+                        "y": 36.98771667480469,
+                        "z": 0.0
+                    },
+                    "id": 5,
+                    "name": "onewall_bin (6).stl",
+                    "triangle_count": 32700
+                }
+            ],
+            "sliced_time": 3939,
+            "sliced_time_with_cache": 1552,
+            "total_predication": 6063.05078125,
+            "triangle_count": 32700,
+            "warning_message": ""
+        }
+    ],
+    "sparse_infill_density": 0.0,
+    "upward_compatible_machine": [
+        "Bambu Lab P1S 0.4 nozzle",
+        "Bambu Lab P1P 0.4 nozzle",
+        "Bambu Lab X1 0.4 nozzle",
+        "Bambu Lab X1 Carbon 0.4 nozzle",
+        "Bambu Lab X1E 0.4 nozzle",
+        "Bambu Lab A1 0.4 nozzle",
+        "Bambu Lab H2D 0.4 nozzle",
+        "Bambu Lab H2D Pro 0.4 nozzle",
+        "Bambu Lab H2S 0.4 nozzle",
+        "Bambu Lab P2S 0.4 nozzle",
+        "Bambu Lab H2C 0.4 nozzle"
+    ],
+    "wall_loops": 1
+}

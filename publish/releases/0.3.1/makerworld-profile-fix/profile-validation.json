@@ -1,0 +1,64 @@
+{
+  "status": "validated local native-Bambu candidate; platform acceptance unverified",
+  "version": "0.3.1",
+  "release_date": "2026-11-09",
+  "cause": "Exact platform offending field not disclosed. Printer and filament already matched official presets; only invented identity was print_settings_id. Changed it to an installed official base and re-exported through Bambu Studio.",
+  "official_preset_checks": {
+    "machine": {
+      "name": "Bambu Lab A1 mini 0.4 nozzle",
+      "official_setting_id": "GM020",
+      "source": "C:\\Program Files\\Bambu Studio\\resources\\profiles\\BBL\\machine\\Bambu Lab A1 mini 0.4 nozzle.json",
+      "from": "system"
+    },
+    "filament": {
+      "name": "Generic PLA @BBL A1M",
+      "official_setting_id": "GFSL99_02",
+      "source": "C:\\Program Files\\Bambu Studio\\resources\\profiles\\BBL\\filament\\Generic PLA @BBL A1M.json",
+      "from": "system"
+    },
+    "process": {
+      "name": "0.20mm Standard @BBL A1M",
+      "official_setting_id": "GP000",
+      "source": "C:\\Program Files\\Bambu Studio\\resources\\profiles\\BBL\\process\\0.20mm Standard @BBL A1M.json",
+      "from": "system"
+    }
+  },
+  "inherits_group": [
+    "",
+    "",
+    ""
+  ],
+  "delta_vs_prior_validated_native_slice": {
+    "print_settings_id": {
+      "before": "OneWall vase candidate 0.20mm A1 mini",
+      "after": "0.20mm Standard @BBL A1M"
+    }
+  },
+  "geometry_identical_to_prior_native_slice": true,
+  "executable_gcode_identical_to_prior_native_slice": true,
+  "gcode_commands_sha256": "e04d5f3c9acddaa7935ec24881432c54c5af38ca1f104ed2979c6d87a69dca0a",
+  "triangles": 32700,
+  "watertight": true,
+  "winding_consistent": true,
+  "dimensions_mm": [
+    129.5855866,
+    106.0245666,
+    120.0
+  ],
+  "slice_return_code": 0,
+  "slice_warning": "",
+  "estimated_seconds": 6063.05078125,
+  "pla_grams": 26.73501968383789,
+  "original_uploaded_file_unchanged": true,
+  "physical_print_tested": false,
+  "native_metadata": {
+    "Application": "BambuStudio-02.08.02.61",
+    "Title": "OneWall Vase 0.3.1",
+    "Description": "OneWall model release 0.3.1, 2026-11-09. Repaired geometry and 0.2 mm engraving. No new physical test print.",
+    "CreationDate": "2026-11-09",
+    "ModificationDate": "2026-11-09"
+  },
+  "file": "D:\\Development\\OneWall\\publish\\releases\\0.3.1\\makerworld-profile-fix\\onewall-vase-0.3.1-bambu.3mf",
+  "bytes": 2345690,
+  "sha256": "e5efe240acd8804adfdad5d817a0b679600be00a51ad9136d51bfa9131fe9477"
+}

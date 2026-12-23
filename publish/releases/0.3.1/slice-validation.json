@@ -1,0 +1,47 @@
+{
+  "status": "sliced successfully; physical printing not performed",
+  "slicer": "Bambu Studio 02.08.02.61",
+  "return_code": 0,
+  "warning": "",
+  "first_layers": [
+    {
+      "z": 0.2,
+      "features": [
+        "Bottom surface",
+        "Outer wall"
+      ],
+      "z_move_count": 199
+    },
+    {
+      "z": 0.4,
+      "features": [
+        "Bridge",
+        "Internal solid infill",
+        "Outer wall"
+      ],
+      "z_move_count": 37
+    },
+    {
+      "z": 0.6,
+      "features": [
+        "Gap infill",
+        "Outer wall",
+        "Top surface"
+      ],
+      "z_move_count": 15
+    },
+    {
+      "z": 0.8,
+      "features": [
+        "Outer wall"
+      ],
+      "z_move_count": 47
+    }
+  ],
+  "spiral_wall_after_floor": true,
+  "layer_markers_including_end": 601,
+  "max_model_z": 120,
+  "grams": 26.73501968383789,
+  "estimated_total_seconds": 6063.05078125,
+  "gcode_sha256": "d36ff1f6fd346c317b9b28e9a11f2e30d2d4ef7b535d5dfab6178b1ec0cb44f5"
+}
