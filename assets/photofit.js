@@ -219,7 +219,7 @@ function search(needs, t, score, minCell, done = () => false) {
   const R = rng(20261228 + n);
   const pick = k => Math.floor(R() * k);
   let best = null;
-  const starts = n === 1 ? 1 : 3, steps = n === 1 ? 0 : Math.min(40000, 5000 + 1500 * n);
+  const starts = n === 1 ? 1 : 3, steps = n === 1 ? 0 : Math.min(24000, 5000 + 1500 * n);
   for (let s = 0; s < starts && !(best && done(best)); s++) {
     // big tools first, alternating rows
     const order = needs.map((_, i) => i).sort((a, b) => needs[b].w * needs[b].d - needs[a].w * needs[a].d);

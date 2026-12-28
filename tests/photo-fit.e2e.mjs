@@ -149,7 +149,7 @@ function room(s, tab) {
   if (tab === 'trays') { const p = planTray(s.tray); return { iw: p.iw, id: p.id, t: p.t, high: p.H - p.zFloor }; }
   if (tab === 'gridfinity') {
     const g = s.gridfinity, lip = g.lip ? Math.abs(lipSeatInset(LIP_H) - g.wall_t) : 0;
-    return { iw: footprint(g.units_x) - 2 * g.wall_t, id: footprint(g.units_y) - 2 * g.wall_t, t: g.wall_t, high: g.height_units * 7 - 1 - lip };
+    return { iw: footprint(g.units_x) - 2 * g.wall_t, id: footprint(g.units_y) - 2 * g.wall_t, t: g.div_t, high: g.height_units * 7 - 0.8 - lip };
   }
   const p = planBox({ ...BOX_DEFAULTS, ...s.box, div_layout: null }), r = p.dividers.room;
   return { iw: r.w, id: r.d, t: p.dividers.t, high: p.zCeil - r.z };

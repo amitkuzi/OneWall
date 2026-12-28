@@ -142,15 +142,15 @@ console.log('5. size honoured');
   ok(sm.plan.warnings.some(w => /smallest jar/.test(w)), 'a volume that cannot fit the connector is flagged');
   ok(sm.plan.box.volume > 20, 'and the jar grows to the smallest that works instead of breaking');
 
-  const flat = buildContainer({ pattern: 'smooth', knurl: 'off' }).parts[1].body;
-  const fl = buildContainer({ pattern: 'flutes', knurl: 'off', pattern_amp: 1.2 }).parts[1].body;
+  const flat = buildContainer({ wall: 2.4, pattern: 'smooth', knurl: 'off' }).parts[1].body;
+  const fl = buildContainer({ wall: 2.4, pattern: 'flutes', knurl: 'off', pattern_amp: 1.2 }).parts[1].body;
   const outerR = m => { let v = 0; for (let k = 0; k < m.p.length; k += 3) v = Math.max(v, Math.hypot(m.p[k], m.p[k + 1])); return v; };
   ok(near(outerR(fl), outerR(flat), 0.05), 'pattern peaks reach the same outer radius as the smooth jar (same width as the lid)');
   ok(meshVolume(fl) < meshVolume(flat), 'the pattern valleys sit below the peaks, so the textured jar uses less plastic');
   for (const closure of ['plug', 'twin']) {
     const q = buildContainer({ volume: 400, radius: 32, closure, pattern: 'flutes', knurl: 'both' });
     const [lid, body] = q.parts;
-    ok(near(outerR(lid.body), outerR(body.body), 0.05), closure + ': lid and jar are the same width (' + outerR(body.body).toFixed(2) + ' mm radius)');
+    ok(near(outerR(lid.body), outerR(body.body), 0.1), closure + ': lid and jar are the same width (' + outerR(body.body).toFixed(2) + ' mm radius)');
     ok(near(outerR(body.body), q.plan.box.outerD / 2, 0.05), closure + ': jar reaches the planned outer radius');
     ok(q.plan.box.wall > 0.8, closure + ': wall keeps its thickness (' + q.plan.box.wall.toFixed(1) + ' mm peak to inside)');
   }

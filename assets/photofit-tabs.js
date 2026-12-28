@@ -30,7 +30,7 @@ export function roomOf(tab, state) {
   }
   if (tab === 'gridfinity') {
     const b = binInterior(state);
-    return { iw: b.iw, id: b.id, t: state.wall_t, high: b.clear_h, 
+    return { iw: b.iw, id: b.id, t: state.div_t ?? 0.6, high: b.clear_h, 
       // the lip's opening has rounded corners of its own
       least: b.lip_in + cornerNeed((state.corner_r ?? 4) - state.wall_t - b.lip_in) };
   }
@@ -130,7 +130,7 @@ function shown(tab, state, next) {
   if (tab === 'gridfinity') return { w: next.units_x, d: next.units_y };
   if (state.dims_for === 'inside') return { w: next.width, d: next.depth, h: next.height, dims: 'inside' };
   const p = planBox(next);
-  return { w: up(p.W), d: up(p.D), h: up(p.H - (p.zFloor - p.wall)), dims: 'outside' };
+  return { w: up(p.W), d: up(p.D), h: up(p.H - (p.zFloor - p.floor)), dims: 'outside' };
 }
 
 // Names of the placed tools that have lost their compartment.

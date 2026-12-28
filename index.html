@@ -1402,10 +1402,10 @@ import('https://cdn.jsdelivr.net/npm/manifold-3d@3.5.4/manifold.js')
   .catch(e => console.warn('OneWall: manifold-3d unavailable — using three-bvh-csg (STL may need repair)', e));
 // Container with a magnet-bayonet lid — builds on the bayonet module
 import { CONTAINER_DEFAULTS, CONTAINER_KEYS, PATTERNS as CON_PATTERNS,
-         buildContainer }
+         jarWallFor, buildContainer }
   from './assets/container.js';
 // Tray Studio — organiser tray with dividers (also unit-tested in Node)
-import { TRAY_DEFAULTS, TRAY_KEYS, MIN_CELL, gridLayout, splitCell, mergeCell, removeDivider,
+import { TRAY_DEFAULTS, TRAY_KEYS, TRAY_THICKNESS, MIN_CELL, gridLayout, splitCell, mergeCell, removeDivider,
          setCut, planTray, planLayout, buildTray, printLayout as trayPrintLayout }
   from './assets/tray.js';
 // Box Studio — hinged box with a lid, latches and magnets (also unit-tested in Node)
@@ -1420,7 +1420,7 @@ import { solveHomography, inverse as invertH, toMm, cameraOver, toolRect, canCor
   from './assets/photofit.js';
 import { fitTab, misfits } from './assets/photofit-tabs.js';
 // Gridfinity Creator — shared math module (also unit-tested in Node)
-import { buildBin as gfBuildBin, binInterior as gfInterior, buildBaseplate as gfBuildPlate,
+import { buildBin as gfBuildBin, binInterior as gfInterior, binWallFor, buildBaseplate as gfBuildPlate,
          planPlateTiles as gfPlanTiles, packBuildPlates as gfPackPlates,
          BUILD_PLATES, PLATE_MARGIN }
   from './assets/gridfinity.js';
@@ -1478,7 +1478,7 @@ const GP = {
   // leg size in grid units: 0.5 = 21 mm, 1 = 42 mm, 2 = 84 mm
   leg_mult: 1,
   // normal-style bin: wall thickness, stacking lip, divider walls
-  wall_t: 1.2, lip: true, div_x: 0, div_y: 0,
+  wall_t: 0.8, lip: true, div_x: 0, div_y: 0, div_t: 0.6,
   // spiral rib texture on the wall
   ribs: 0, rib_amp: 0.4, rib_twist: 0,
   // baseplate
@@ -1531,7 +1531,7 @@ const XPC = { size: '', hinge: '', closure: '', tub: '', buy: '', strength: '', 
 // ── 45° fins — one setting for every tab ────────────────────
 // vase_wall: a OneWall bin is modelled solid for spiral mode, which cannot
 // print a tilted part, so with fins on it gets a real wall of this thickness.
-const FP = { ...FIN_DEFAULTS, vase_wall: 1.2 };
+const FP = { ...FIN_DEFAULTS, vase_wall: 0.8 };
 
 // ── Printer / build plate ───────────────────────────────────
 // Not gridfinity-specific: "will this come off my printer?" is a
@@ -2051,7 +2051,7 @@ function buildGridfinityParts() {
   if (GP.part === 'bin')
     {
     const { iw, id } = gfInterior(GP);
-    const divs = GD.layout ? planLayout(GD.layout, iw, id, GP.wall_t).divs : null;
+    const divs = GD.layout ? planLayout(GD.layout, iw, id, GP.div_t).divs : null;
     return { parts: [gfPart(gfBuildBin({ ...GP, divs }), 'bin')] };
   }
 
@@ -2945,7 +2945,7 @@ function drawTrayEditor(plan) {
     const rect = v ? { x: d.c - plan.t / 2, y: -d.a1, width: plan.t, height: d.a1 - d.a0 }
                    : { x: d.a0, y: -(d.c + plan.t / 2), width: d.a1 - d.a0, height: plan.t };
     svgEl('rect', rect, g);
-    // a wider invisible hit area — a 1.6 mm divider is too thin to grab
+    // a wider invisible hit area — a 0.6 mm divider is too thin to grab
     svgEl('rect', v ? { ...rect, x: d.c - grab / 2, width: grab, class: 'hit' }
                     : { ...rect, y: -(d.c + grab / 2), height: grab, class: 'hit' }, g);
     g.addEventListener('pointerdown', e => {
@@ -3335,6 +3335,9 @@ function rebuild() {
       const r = parts[0].res;
       size = `${r.width.toFixed(1)}×${r.depth.toFixed(1)}×${r.height.toFixed(1)} mm`;
       if (GP.part === 'bin') note += photoNote('gridfinity');
+      if (GP.part === 'bin' && GP.style !== 'lite' && GP.wall_t < binWallFor(GP) - 1e-6)
+        note += '  ⚠ ' + statusCopy(`the ribs leave ${Math.max(0, GP.wall_t - GP.rib_amp).toFixed(1)} mm of wall; set the wall to ${binWallFor(GP).toFixed(1)} mm or more`,
+                                   `החריצים משאירים ${Math.max(0, GP.wall_t - GP.rib_amp).toFixed(1)} מ״מ של קיר; קבעו קיר של ${binWallFor(GP).toFixed(1)} מ״מ לפחות`);
     }
   } else if (MODE.mode === 'bayonet') {
     try {
@@ -3861,8 +3864,21 @@ fGfBin.add(GP, 'div_y', 0, 8, 1).name('Dividers Y').onChange(gfEqual);
 fGfBin.add({ from: () => openPhoto() }, 'from').name('Dividers from photo…');
 fGfBin.add({ equal: gfEqual }, 'equal').name('Equal dividers');
 fGfBin.add(GP, 'wall_t', 0.8, 3, 0.1).name('Wall (mm)').onChange(scheduleRebuild);
-fGfBin.add(GP, 'ribs', 0, 48, 1).name('Spiral ribs').onChange(scheduleRebuild);
-fGfBin.add(GP, 'rib_amp', 0, 1.5, 0.05).name('Rib depth').onChange(scheduleRebuild);
+fGfBin.add(GP, 'div_t', 0.4, 3, 0.1).name('Divider thickness (mm)').onChange(scheduleRebuild);
+// Surface relief needs wall behind it. The wall slider goes up with it, and
+// back down as long as nobody has moved it; it can still be set thinner.
+const wallFollows = (state, key, need, gui) => {
+  let last = state[key];
+  return () => {
+    const n = need(state);
+    if (state[key] < n || state[key] === last) state[key] = n;
+    last = n;
+    gui().controllersRecursive().forEach(c => c.updateDisplay());
+  };
+};
+const gfRibWall = wallFollows(GP, 'wall_t', binWallFor, () => fGfBin);
+fGfBin.add(GP, 'ribs', 0, 48, 1).name('Spiral ribs').onChange(() => { gfRibWall(); scheduleRebuild(); });
+fGfBin.add(GP, 'rib_amp', 0, 1.5, 0.05).name('Rib depth').onChange(() => { gfRibWall(); scheduleRebuild(); });
 fGfBin.add(GP, 'rib_twist', -6, 6, 0.25).name('Rib twist').onChange(scheduleRebuild);
 const fGfPlate = fGf.addFolder('Baseplate');
 // Fractional counts are allowed: a leftover that can hold a bin
@@ -4001,8 +4017,10 @@ fCoSize.add(CP, 'lid_t', 3, 15, 0.5).name('Lid thickness (mm)').onChange(conGo);
 fCoSize.add(CP, 'fillet', 0, 20, 0.5).name('Inside fillet (mm, 0 = sharp)').onChange(conGo);
 
 const fCoPat = fCo.addFolder('Outside pattern');
-fCoPat.add(CP, 'pattern', CON_PATTERNS).name('Pattern').onChange(conGo);
-fCoPat.add(CP, 'pattern_amp', 0, 3, 0.1).name('Height of bumps (mm)').onChange(conGo);
+const jarWall = wallFollows(CP, 'wall', jarWallFor, () => fCo);
+const conRelief = () => { jarWall(); conGo(); };
+fCoPat.add(CP, 'pattern', CON_PATTERNS).name('Pattern').onChange(conRelief);
+fCoPat.add(CP, 'pattern_amp', 0, 3, 0.1).name('Height of bumps (mm)').onChange(conRelief);
 fCoPat.add(CP, 'pattern_count', 4, 48, 1).name('Repeats around').onChange(conGo);
 fCoPat.add(CP, 'pattern_pitch', 3, 40, 0.5).name('Vertical repeat (mm)').onChange(conGo);
 fCoPat.add(CP, 'pattern_fade', 1, 30, 0.5).name('Ease in/out over (mm)').onChange(conGo);
@@ -4010,13 +4028,13 @@ fCoPat.add(CP, 'pattern_fade', 1, 30, 0.5).name('Ease in/out over (mm)').onChang
 const fCoKn = fCo.addFolder('Knurl (grip)');
 fCoKn.add(CP, 'knurl', {
   'Off': 'off', 'Lid edge': 'lid', 'Band at the bottom of the jar': 'body', 'Lid + jar band': 'both',
-}).name('Knurl').onChange(conGo);
+}).name('Knurl').onChange(conRelief);
 fCoKn.add(CP, 'knurl_pitch', 1.2, 5, 0.1).name('Ridge spacing (mm)').onChange(conGo);
-fCoKn.add(CP, 'knurl_depth', 0.2, 1.2, 0.05).name('Ridge height (mm)').onChange(conGo);
+fCoKn.add(CP, 'knurl_depth', 0.2, 1.2, 0.05).name('Ridge height (mm)').onChange(conRelief);
 fCoKn.add(CP, 'knurl_h', 4, 40, 1).name('Jar band height (mm)').onChange(conGo);
 
 const fCoSeal = fCo.addFolder('Airtight seal');
-fCoSeal.add(CP, 'seal').name('O-ring seal (air + water)').onChange(conGo);
+fCoSeal.add(CP, 'seal').name('O-ring seal (air + water)').onChange(conRelief);
 fCoSeal.add(CP, 'oring_d', { '1.0 mm cord': 1, '1.5 mm cord': 1.5, '2.0 mm cord': 2, '2.5 mm cord': 2.5, '3.0 mm cord': 3 })
   .name('O-ring cord').onChange(conGo);
 
@@ -4123,8 +4141,14 @@ fTraySize.add(TP, 'floor', 0.6, 6, 0.1).name('Floor').onChange(scheduleRebuild);
 fTraySize.add(TP, 'corner_r', 0, 30, 0.5).name('Corner radius').onChange(scheduleRebuild);
 const fTrayDiv = fTray.addFolder('Dividers');
 fTrayDiv.add(TP, 'dividers', { 'Built-in — one solid part': 'builtin', 'Removable — plates in floor tracks': 'removable' })
-  .name('Type').onChange(scheduleRebuild);
-fTrayDiv.add(TP, 'div_t', 0.8, 5, 0.1).name('Thickness (mm)').onChange(scheduleRebuild);
+  .name('Type').onChange(v => {
+    // each type starts from its own thicknesses; what the user has set stays
+    const from = TRAY_THICKNESS[v === 'removable' ? 'builtin' : 'removable'];
+    for (const [k, t] of Object.entries(TRAY_THICKNESS[v])) if (TP[k] === from[k]) TP[k] = t;
+    fTray.controllersRecursive().forEach(c => c.updateDisplay());
+    scheduleRebuild();
+  });
+fTrayDiv.add(TP, 'div_t', 0.4, 5, 0.1).name('Thickness (mm)').onChange(scheduleRebuild);
 fTrayDiv.add(TP, 'rim_gap', 0, 50, 0.5).name('Space below rim (mm)').onChange(scheduleRebuild);
 fTrayDiv.add(TP, 'fit', 0, 0.8, 0.05).name('Removable: fit per side (mm)').onChange(scheduleRebuild);
 fTrayDiv.add(TP, 'track_depth', 0.4, 3, 0.1).name('Removable: track depth (mm)').onChange(scheduleRebuild);
@@ -4156,6 +4180,7 @@ fBoxSize.add(XP, 'width', 15, 300, 1).name('Width X (mm)').onChange(boxGo);
 fBoxSize.add(XP, 'depth', 15, 300, 1).name('Depth Y (mm)').onChange(boxGo);
 fBoxSize.add(XP, 'height', 10, 250, 1).name('Height Z (mm)').onChange(boxGo);
 fBoxSize.add(XP, 'wall', 1.6, 8, 0.1).name('Wall (mm)').onChange(boxGo);
+fBoxSize.add(XP, 'floor', 0.6, 8, 0.1).name('Floor and lid top (mm)').onChange(boxGo);
 fBoxSize.add(XP, 'corner_r', 0.5, 40, 0.5).name('Corner radius').onChange(boxGo);
 fBoxSize.add(XP, 'chamfer', 0, 8, 0.5).name('Top / bottom chamfer').onChange(boxGo);
 fBoxSize.add(XP, 'fillet', 0, 1, 0.1).name('Edge fillet (0 = off)').onChange(boxGo);
@@ -4207,7 +4232,9 @@ fBoxLid.add(XP, 'fit', 0.05, 0.4, 0.05).name('Rim clearance (mm)').onChange(boxG
 const fBoxTub = fBox.addFolder('Inner tub');
 fBoxTub.add(XP, 'tub', { 'No tub': 'none', ...Object.fromEntries(Object.entries(TUB_MATERIALS).map(([k, m]) => [m.label, k])) }).name('Tub material')
   .onChange(v => {
-    // each material starts from its own wall and play
+    // each material starts from its own wall, play and dividers; a divider thickness the user has set stays
+    if ([BOX_DEFAULTS.div_t, ...Object.values(TUB_MATERIALS).map(m => m.div)].includes(XP.div_t)) XP.div_t = TUB_MATERIALS[v]?.div ?? BOX_DEFAULTS.div_t;
+    fBoxIn.controllers.forEach(c => c.updateDisplay());
     if (TUB_MATERIALS[v]) { XP.tub_wall = TUB_MATERIALS[v].wall; XP.tub_fit = TUB_MATERIALS[v].fit; }
     boxTubCtls.forEach(c => c.updateDisplay());
     syncBoxGui(); boxGo();
@@ -4225,7 +4252,7 @@ fBoxIn.add(XP, 'div_x', 0, 12, 1).name('Across the width').onChange(boxEqual);
 fBoxIn.add(XP, 'div_y', 0, 12, 1).name('Across the depth').onChange(boxEqual);
 fBoxIn.add({ from: () => openPhoto() }, 'from').name('Dividers from photo…');
 fBoxIn.add({ equal: boxEqual }, 'equal').name('Equal dividers');
-fBoxIn.add(XP, 'div_t', 0.8, 4, 0.1).name('Thickness (mm)').onChange(boxGo);
+fBoxIn.add(XP, 'div_t', 0.4, 4, 0.1).name('Thickness (mm)').onChange(boxGo);
 fBoxIn.add(XP, 'div_h', 0.1, 1, 0.05).name('Height (part of the depth)').onChange(boxGo);
 const fBoxTex = fBox.addFolder('Outside pattern');
 fBoxTex.add(XP, 'pattern', BOX_PATTERNS).name('Pattern').onChange(boxGo);
@@ -4831,6 +4858,8 @@ function restoreSession(data) {
   if (data.gridfinity)
     for (const k of Object.keys(GP))
       if (k in data.gridfinity) GP[k] = data.gridfinity[k];
+  // before 0.6 the dividers were as thick as the wall
+  if (data.gridfinity && !('div_t' in data.gridfinity) && 'wall_t' in data.gridfinity) GP.div_t = data.gridfinity.wall_t;
   loadPhoto(data);
   if (data.bayonet) {
     for (const k of Object.keys(BP))
@@ -4881,6 +4910,8 @@ function restoreSession(data) {
   if (data.box) {
     for (const k of BOX_KEYS)
       if (k in data.box) XP[k] = data.box[k];
+    // before 0.6 the floor was as thick as the wall
+    if (!('floor' in data.box) && 'wall' in data.box) XP.floor = data.box.wall;
     XP.div_layout = splitLayout(data.box.div_layout);
     if (data.box.view) XV.view = data.box.view;
     if (data.box.open !== undefined) XV.open = data.box.open;

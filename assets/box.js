@@ -48,9 +48,9 @@ export const CLOSURES = {
 export const BOX_SIDES = { front: 0, back: 180, left: -90, right: 90 };   // turn about z from the front
 // Starting values per tub material. A soft tub may touch the wall, so it needs less play, and more wall to stand up.
 export const TUB_MATERIALS = {
-  same: { label: 'Same as the box', wall: 1.2, fit: 0.3, soft: false },
-  tpu:  { label: 'TPU', wall: 1.6, fit: 0.15, soft: true },
-  peba: { label: 'PEBA', wall: 1.6, fit: 0.15, soft: true },
+  same: { label: 'Same as the box', wall: 0.8, div: 0.6, fit: 0.3, soft: false },
+  tpu:  { label: 'TPU', wall: 1.6, div: 1.6, fit: 0.15, soft: true },
+  peba: { label: 'PEBA', wall: 1.6, div: 1.6, fit: 0.15, soft: true },
 };
 export const BOX_PATTERNS = ['none', 'stripes', 'diamonds', 'ribs', 'hexagon'];
 export const SCREWS = {           // socket-head screws + standard nuts, mm
@@ -64,7 +64,9 @@ const SCREW_LENGTHS = [10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 60];
 export const BOX_DEFAULTS = {
   dims_for: 'inside',                 // inside | outside
   width: 80, depth: 60, height: 40,   // mm
-  wall: 3, corner_r: 8, chamfer: 2,
+  // The rim is half the wall less its clearance and needs 0.8 mm: 2 mm of wall.
+  // The floor and the top of the lid carry no hardware.
+  wall: 2, floor: 0.8, corner_r: 8, chamfer: 2,
   fillet: 0.4,                        // radius on every exposed edge, 0.2–1 mm; 0 = sharp
   gridfinity: false,                  // round the footprint up to 42 mm units, add feet
   lid_shape: 'angle',                 // angle | flat
@@ -84,8 +86,8 @@ export const BOX_DEFAULTS = {
   front: 'maglatch', front_n: 1, back: 'maglatch', back_n: 1,
   left: 'none', left_n: 1, right: 'none', right_n: 1,
   tub: 'none',                        // none | same | tpu | peba — with a tub, the dividers are in the tub
-  tub_wall: 1.2, tub_floor: 1.2, tub_fit: 0.3, tub_h: 1,
-  div_x: 0, div_y: 0, div_t: 1.6, div_h: 0.7,
+  tub_wall: 0.8, tub_floor: 0.8, tub_fit: 0.3, tub_h: 1,
+  div_x: 0, div_y: 0, div_t: 0.6, div_h: 0.7,
   div_layout: null,                   // layout tree of tray.js: dividers at free positions instead of div_x / div_y
   pattern: 'stripes', pattern_depth: 0.8, pattern_scale: 10,
 };
@@ -126,6 +128,7 @@ export function planBox(params = {}) {
   for (const k of BOX_KEYS) if (k in params) o[k] = typeof BOX_DEFAULTS[k] === 'number' ? num(params[k], BOX_DEFAULTS[k]) : params[k];
   const warnings = [];
   const wall = clamp(o.wall, 1.6, 10);
+  const floor = clamp(o.floor, 0.6, 10);          // and the top of the lid
   const texD = o.pattern === 'none' ? 0 : clamp(o.pattern_depth, 0.2, 3);
   const T = wall + texD;              // the pattern is cut into extra wall, never into the strength
   const grow = o.dims_for === 'inside' ? 1 : 0;
@@ -138,11 +141,11 @@ export function planBox(params = {}) {
   if (W < 2 * T + 5) W = 2 * T + 5;
   if (D < 2 * T + 5) D = 2 * T + 5;
   R = clamp(R, 0.5, Math.min(W, D) / 2 - 1);
-  const H = z0 + Math.max(clamp(o.height, 10, 500) + grow * 2 * wall, 2 * wall + 8);
+  const H = z0 + Math.max(clamp(o.height, 10, 500) + grow * 2 * floor, 2 * floor + 8);
   const ch = clamp(o.chamfer, 0, Math.min(R, H / 5));
   const fillet = o.fillet > 0 ? clamp(o.fillet, 0.2, 1) : 0;
   const iw = W - 2 * T, id = D - 2 * T, ri = Math.max(R - T, 0.5);
-  const zFloor = z0 + wall, zCeil = H - wall;
+  const zFloor = z0 + floor, zCeil = H - floor;
   const ext = texD + Math.min(1, wall / 3);          // hardware roots this deep into the wall
 
   const hinged = o.hinge !== 'none';
@@ -161,7 +164,7 @@ export function planBox(params = {}) {
   const rimH = uses('snap') ? clamp(o.rim_h, 3, 6) : clamp(o.rim_h, 0, 6);
   // both halves need a stretch of full wall between their chamfer (outside
   // and inside) and the rim, or the rim cuts a sliver loose
-  const root = wall + Math.max(ch - wall / 2, 0);
+  const root = Math.max(ch, floor + Math.max(ch - wall / 2, 0));
   const lidMin = root + rimH + 1.5, lidMax = H - zFloor - 5;
   let zHinge = o.hinge === 'pip' ? z0 + (H - z0) / 2 : H - Math.min(Math.max(o.lid_h, lidMin), lidMax);
   if (o.hinge !== 'pip' && o.lid_h < lidMin && lidMin <= lidMax) warnings.push(`lid height raised to ${lidMin.toFixed(1)} mm to leave room for the chamfer and the rim`);
@@ -274,6 +277,7 @@ export function planBox(params = {}) {
       L.need = SKIN + mh + 0.2 + 0.5;
       L.pad = L.mag ? Math.max(0, L.need - T) : 0;
       L.zm = L.z + L.wm;
+      if (L.mag && ch - (L.zm - md / 2 - z0) > 0.4) warnings.push('the wall magnet reaches down into the chamfer — make the chamfer smaller or the box taller');
       if (L.mag && L.zm - md / 2 < zFloor + 0.5) warnings.push('the wall magnet sits at floor level — make the box taller to reach its pocket');
       c.latch = L;
     }
@@ -284,7 +288,7 @@ export function planBox(params = {}) {
 
   // ── dividers
   const free = !!o.div_layout;
-  const nx = free ? 0 : clamp(Math.round(o.div_x), 0, 20), ny = free ? 0 : clamp(Math.round(o.div_y), 0, 20), dt = clamp(o.div_t, 0.8, 6);
+  const nx = free ? 0 : clamp(Math.round(o.div_x), 0, 20), ny = free ? 0 : clamp(Math.round(o.div_y), 0, 20), dt = clamp(o.div_t, 0.4, 6);
   const at = (n, len) => Array.from({ length: n }, (_, k) => -len / 2 + (k + 1) * (len + dt) / (n + 1) - dt / 2);
   // ── inner tub: takes over the dividers
   let tub = null;
@@ -299,6 +303,7 @@ export function planBox(params = {}) {
             r: Math.max(ri - play, 0.5), ch: Math.max(ch - wall / 2, 0.001), name: mat === 'same' ? 'tub' : 'tub_' + mat };
     if (tub.w - 2 * tw < 8 || tub.d - 2 * tw < 8 || Math.min(top, zLip - 0.5) - zb - tf < 4) warnings.push('the tub has almost no room inside — make the box bigger or the tub wall thinner');
     if (soft && tw < 1.2) warnings.push(`a ${label} tub under 1.2 mm walls will flop — use 1.6 mm or more`);
+    if (soft && dt < 1.2 && (nx || ny || free)) warnings.push(`${label} dividers under 1.2 mm will flop — use 1.6 mm or more`);
     tub.magnetsFirst = closures.some(c => c.magnets || (c.latch && c.latch.mag));   // the tub covers their pockets
   }
   const room = tub ? { w: tub.w - 2 * tub.wall, d: tub.d - 2 * tub.wall, cx: (tub.x0 + tub.x1) / 2, cy: (tub.y0 + tub.y1) / 2, z: tub.zb + tub.floor, top: tub.top }
@@ -352,7 +357,7 @@ export function planBox(params = {}) {
   if (nMag) bom.push(`${nMag} × ⌀${md}×${mh} mm magnet`);
 
   return {
-    o, W, D, H, R, T, wall, texD, ch, fillet, iw, id, ri, z0, cells, zFloor, zCeil, zHinge, zLip, yA, yB, ext, usable,
+    o, W, D, H, R, T, wall, floor, texD, ch, fillet, iw, id, ri, z0, cells, zFloor, zCeil, zHinge, zLip, yA, yB, ext, usable,
     hinged, hinge, closures, latch: latches[0]?.latch ?? null, magnets: rims[0]?.magnets ?? null, front, tub, md, mh, rimH, fit, dividers, sc, nutR, pinD, strength, bom, warnings,
   };
 }
@@ -393,11 +398,16 @@ export function buildBox(params, MF) {
   // Where a 45° root runs out onto the chamfered edge the wall has stepped
   // back, and the tip would start in mid-air. This wedge follows the wall
   // in. The root's sloped face is w = c − u, measured from zRef toward `dir`.
-  const eDeep = Math.min(P.T - 0.2, P.ext + P.ch);
+  // A big chamfer or a thin wall steps back further than the wall is thick:
+  // there the wedge reaches all the way, and `rooted` cuts off what would
+  // stand into the box.
+  const eDeep = Math.min(P.T - 0.2, P.ext + P.ch), deep = P.ch > 3 || P.wall < 3, eFoot = deep ? P.ext + P.ch : eDeep;
+  let cavityOf = null;
+  const rooted = (m, c) => deep && P.ch >= 0.05 ? k(m.subtract(c && c.rot ? k(cavityOf.rotate([0, 0, -c.rot])) : cavityOf)) : m;
   const chamferAt = (zRef, dir) => dir < 0 && P.z0 ? Infinity : Math.abs((dir > 0 ? P.H : 0) - zRef) - P.ch;
   const chamferFoot = (at, zRef, dir, c) => {
     const w = Math.max(chamferAt(zRef, dir) - 0.3, P.rimH + 0.6);
-    return P.ch < 0.05 || c + P.ext <= w || c + eDeep <= w + 0.05 ? [] : [poly([[-eDeep, dir * w], [c - w, dir * w], [-eDeep, dir * (c + eDeep)]].map(at))];
+    return P.ch < 0.05 || c + P.ext <= w || c + eFoot <= w + 0.05 ? [] : [poly([[-eFoot, dir * w], [c - w, dir * w], [-eFoot, dir * (c + eFoot)]].map(at))];
   };
 
   // Knuckle: barrel + a root that leaves the wall at 45° toward `dir`
@@ -450,9 +460,11 @@ export function buildBox(params, MF) {
       }
       outer = sum([outer, ...feet]);
     }
+    const hullOf = outer;                              // before the pattern is cut
     const ci = Math.max(P.ch - P.wall / 2, 0.001);
     const cavity = loft([rr(P.iw - 2 * ci, P.id - 2 * ci, P.ri - ci), P.zFloor], [rr(P.iw, P.id, P.ri), P.zFloor + ci],
                         [rr(P.iw, P.id, P.ri), P.zCeil - ci - 0.001], [rr(P.iw - 2 * ci, P.id - 2 * ci, P.ri - ci), P.zCeil - 0.001]);
+    cavityOf = cavity;
     if (P.texD > 0) {
       const g = patternCutters();
       if (g) outer = k(outer.subtract(g));
@@ -524,7 +536,7 @@ export function buildBox(params, MF) {
       const zTopClip = m => k(m.intersect(box(-wide, wide, -far, far, P.z0, P.H)));
       const earB = ear(1, HG.z, HG.off, HG.r, -1), earL = ear(1, HG.z, HG.off, HG.r, 1);
       const add = { body: [], lid: [] }, cut = { body: [], lid: [] };
-      for (const s of HG.segs) add[s.owner].push(zTopClip(alongX(s.owner === 'body' ? earB : earL, s.x0, s.x1)));
+      for (const s of HG.segs) add[s.owner].push(rooted(zTopClip(alongX(s.owner === 'body' ? earB : earL, s.x0, s.x1))));
       const bore = (r, a, b, n) => xCyl(r, HG.y, HG.z, Math.min(a, b), Math.max(a, b), n);
       if (HG.type === 'screw') {
         const st = HG.stack, sc = P.sc;
@@ -589,9 +601,14 @@ export function buildBox(params, MF) {
         return k(channel.subtract(sum([ridge(-1), ridge(1)])));
       };
       const zb = P.zLip, zl = P.zLip + PARTING;
-      const inside = m => k(m.intersect(box(-wide, wide, -far, yIn, P.z0, P.H)));
-      body = k(k(body.add(turned(c, inside(sum(M.xs.map(x => boss(x, zb, -1))))))).subtract(turned(c, sum(M.xs.map(x => pocket(x, zb, -1))))));
-      lid = k(k(lid.add(turned(c, inside(sum(M.xs.map(x => boss(x, zl, 1))))))).subtract(turned(c, sum(M.xs.map(x => pocket(x, zl, 1))))));
+      const inside = m => {
+        const b = k(m.intersect(box(-wide, wide, -far, yIn, P.z0, P.H)));
+        // a big chamfer on a thin wall steps back past the boss: keep it from coming out through the chamfer
+        const at = turned(c, b), proud = k(at.subtract(hullOf));
+        return proud.volume() > 1e-3 ? k(at.intersect(hullOf)) : at;
+      };
+      body = k(k(body.add(inside(sum(M.xs.map(x => boss(x, zb, -1)))))).subtract(turned(c, sum(M.xs.map(x => pocket(x, zb, -1))))));
+      lid = k(k(lid.add(inside(sum(M.xs.map(x => boss(x, zl, 1)))))).subtract(turned(c, sum(M.xs.map(x => pocket(x, zl, 1))))));
       for (const x of M.xs) hardware.push(...[
         { type: 'magnet', owner: 'body', axis: 'z', d: P.md, h: P.mh, c: [x, yc, zb - M.roof - M.ph / 2] },
         { type: 'magnet', owner: 'lid', axis: 'z', d: P.md, h: P.mh, c: [x, yc, zl + M.roof + M.ph / 2] }].map(h => ({ ...turnedPart(c, h), side: c.side })));
@@ -604,7 +621,7 @@ export function buildBox(params, MF) {
       // rooted in the wall, but short of the snap groove
       const e = P.front?.type === 'snap' ? Math.min(P.ext, Math.max(0.05, P.texD + P.wall / 2 - clamp(o.snap_d, 0.05, 0.8) - 0.15)) : P.ext;
       const tab = alongX(uni([poly([[-e, 0], [hd, 0], [hd, 1.4], [-e, 1.4 + hd + e]].map(at)), ...chamferFoot(at, P.zLip + PARTING, 1, 1.4 + hd)]), -half, half);
-      let t = k(tab.intersect(box(-wide, wide, -far, far, 0, P.H)));
+      let t = rooted(k(tab.intersect(box(-wide, wide, -far, far, 0, P.H))));
       if (M) t = k(t.subtract(sum(M.xs.map(x => k(k(Manifold.cylinder(P.H, M.lobe - 0.3, M.lobe - 0.3, 48)).translate([x, -P.id / 2 - M.ci, 0]))))));
       lid = k(lid.add(t));
     }
@@ -631,9 +648,9 @@ export function buildBox(params, MF) {
         const name = `latch_${flaps.length + 1}`;
         const x0 = xc - st.total / 2;                // nut side → head side runs −x → +x
         const f0 = x0 + st.c + GAP, f1 = f0 + st.b, xf = (f0 + f1) / 2, xe = x0 + st.total;
-        addL.push(alongX(earSec, x0, x0 + st.c), alongX(earSec, f1 + GAP, xe));
+        addL.push(rooted(alongX(earSec, x0, x0 + st.c), c), rooted(alongX(earSec, f1 + GAP, xe), c));
         const hb = st.b / 2 + 0.4;
-        addB.push(alongX(bar, xf - hb - 0.5, xf + hb + 0.5), alongX(lugEar, xf - hb - 3, xf - hb), alongX(lugEar, xf + hb, xf + hb + 3));
+        addB.push(alongX(bar, xf - hb - 0.5, xf + hb + 0.5), rooted(alongX(lugEar, xf - hb - 3, xf - hb), c), rooted(alongX(lugEar, xf + hb, xf + hb + 3), c));
         let flap = alongX(flapSec, f0, f1);
         const cyl = (r, a, b, seg) => xCyl(r, ay, az, a, b, seg);
         if (L.pivotScrew) {
@@ -657,7 +674,11 @@ export function buildBox(params, MF) {
           flap = k(flap.subtract(alongNegY(slot, -c.half - L.us, h + 0.3)));
           // wall magnet: pushed in from inside the box, pulled into its seat by the latch
           const yOut = -c.half + SKIN, yIn = -c.half + P.T + L.pad, hh = d / 2 + 2, half = d / 2 + 2;
-          if (L.pad > 0) addB.push(alongX(poly([[-c.half + P.T - 0.5, zm + hh], [yIn, zm + hh], [yIn, zm - hh], [-c.half + P.T - 0.5, zm - hh - L.pad - 0.5]]), xf - half, xf + half));
+          if (L.pad > 0) {
+            const pad = alongX(poly([[-c.half + P.T - 0.5, zm + hh], [yIn, zm + hh], [yIn, zm - hh], [-c.half + P.T - 0.5, zm - hh - L.pad - 0.5]]), xf - half, xf + half);
+            // not out through a big chamfer
+            addB.push(deep ? k(pad.intersect(c.rot ? k(hullOf.rotate([0, 0, -c.rot])) : hullOf)) : pad);
+          }
           cutB.push(alongNegY(disc((d + 0.25) / 2, xf, zm, 48), yOut + h + 0.2, h + 0.2),
                     alongNegY(disc((d - 0.35) / 2, xf, zm, 48), yIn + 1, yIn + 1 - yOut));
           bought.push({ type: 'magnet', owner: 'body', axis: 'y', d, h, c: [xf, yOut + h / 2, zm] },

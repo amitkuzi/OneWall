@@ -21,7 +21,7 @@ console.log('1. plan');
   ok(p.warnings.length === 0, 'defaults give no warnings' + (p.warnings.length ? ' — ' + p.warnings.join('; ') : ''));
   ok(p.strength.length >= 4 && p.strength.every(s => s.ok), 'defaults pass every weak-point check');
   ok(p.hinge.r >= 4.6, `hinge barrel is ⌀${(2 * p.hinge.r).toFixed(1)} mm (the reference box has 4.6)`);
-  ok(planBox({ pattern_depth: 2 }).T - 2 === 3, 'a pattern adds wall instead of eating it');
+  ok(near(planBox({ pattern_depth: 2 }).T - 2, BOX_DEFAULTS.wall), 'a pattern adds wall instead of eating it');
   const g = planBox({ gridfinity: true });
   ok(near(g.W % 42, 41.5) && near(g.D % 42, 41.5), 'gridfinity footprint is n × 42 − 0.5');
   for (const [name, sc] of Object.entries(SCREWS)) for (const th of ['nut', 'tap']) {

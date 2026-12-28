@@ -23,9 +23,9 @@
 
 export const TRAY_DEFAULTS = {
   width: 150, depth: 100, height: 30,  // outside, mm
-  wall: 2, floor: 1.6, corner_r: 4,
+  wall: 0.8, floor: 0.8, corner_r: 4,  // two lines, four layers: enough for a tray, and little plastic
   dividers: 'builtin',      // builtin | removable
-  div_t: 1.6,               // divider thickness
+  div_t: 0.6,               // divider thickness
   rim_gap: 2,               // dividers stop this far below the rim
   fit: 0.25,                // removable: clearance per side
   track_depth: 1,           // removable: floor track depth
@@ -33,6 +33,12 @@ export const TRAY_DEFAULTS = {
   stack: false, stack_h: 3, stack_fit: 0.3,
 };
 export const TRAY_KEYS = Object.keys(TRAY_DEFAULTS);
+// Starting thicknesses per divider type. Removable plates stand in a slot
+// in the wall (wall − 1 mm deep) and a track in the floor, so both need body.
+export const TRAY_THICKNESS = {
+  builtin: { wall: TRAY_DEFAULTS.wall, floor: TRAY_DEFAULTS.floor, div_t: TRAY_DEFAULTS.div_t },
+  removable: { wall: 2, floor: 1.8, div_t: 1.6 },
+};
 export const MIN_CELL = 5;          // mm, narrowest compartment the editor allows
 export const PART_GAP = 6;          // mm between parts in the print layout
 const LIP_W = 1.6;                  // lid lip wall, mm
@@ -163,13 +169,14 @@ export function planLayout(layout, iw, id, t) {
 }
 
 export function planTray(params = {}, layout = {}) {
-  const o = { ...TRAY_DEFAULTS };
-  for (const k of TRAY_KEYS) if (k in params) o[k] = typeof TRAY_DEFAULTS[k] === 'number' ? num(params[k], TRAY_DEFAULTS[k]) : params[k];
+  const start = { ...TRAY_DEFAULTS, ...TRAY_THICKNESS[params.dividers] };
+  const o = { ...start };
+  for (const k of TRAY_KEYS) if (k in params) o[k] = typeof TRAY_DEFAULTS[k] === 'number' ? num(params[k], start[k]) : params[k];
   const warnings = [];
   const W = clamp(o.width, 20, 600), D = clamp(o.depth, 20, 600), H = clamp(o.height, 6, 300);
   const wall = clamp(o.wall, 0.8, Math.min(W, D) / 4);
   const R = clamp(o.corner_r, 0, Math.min(W, D) / 2 - 0.01);
-  const t = clamp(o.div_t, 0.8, 10);
+  const t = clamp(o.div_t, 0.4, 10);
   const removable = o.dividers === 'removable';
   const fit = clamp(o.fit, 0, 1);
   const trackD = removable ? clamp(o.track_depth, 0.2, 3) : 0;

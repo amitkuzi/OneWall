@@ -34,8 +34,9 @@ export const CONTAINER_DEFAULTS = {
   volume: 300,              // mL (cm³), sealed capacity
   radius: 30,               // inner radius, mm
   height: 100,              // inner height, floor → lid underside, mm
-  wall: 2.4,                // body wall, mm
-  floor_t: 3,               // floor, mm
+  // airtight takes three lines / six layers of solid plastic: 1.2 mm
+  wall: 2,                  // body wall with the pattern's bumps, mm
+  floor_t: 1.2,             // floor, mm
   lid_t: 6,                 // lid top plate, mm
   fillet: 6,                // inside fillet radius (floor and lid), mm — for resin coating
   // — outside pattern —
@@ -104,7 +105,10 @@ function ampMax(o) {
 // narrower than the jar by the skirt and one clearance.
 const twinOff = o => (o.closure === 'twin' ? SKIRT_T + Math.max(0, num(o.clearance, 0.2)) : 0);
 // wall = outside radius (bump peaks) − inside radius
-const wallFor = o => Math.max(num(o.wall, 2.4), ampMax(o) + 0.8);
+const wallFor = o => Math.max(num(o.wall, CONTAINER_DEFAULTS.wall), ampMax(o) + 0.8);
+// The wall that suits these bumps: 0.8 mm behind them is solid, 1.2 mm is
+// also airtight.
+export const jarWallFor = o => Math.round((ampMax(o) + (o.seal === false ? 0.8 : 1.2)) * 100) / 100;
 
 const bayParams = (o, rb) => ({
   ...BAYONET_DEFAULTS,
@@ -308,7 +312,8 @@ export function buildContainer(bp = {}) {
   const off = twinOff(o);
   const Rout = ro + off;                             // outside radius of the jar AND of the lid (bump peaks)
   const wall = Rout - r;                             // outside (bump peaks) − inside
-  const floorT = Math.max(0.8, num(o.floor_t, 3));
+  if (sd.on && wall < jarWallFor(o) - 1e-3) warnings.push(`The wall behind the pattern is ${(wall - ampMax(o)).toFixed(1)} mm; an airtight jar needs 1.2 mm. Set the wall to ${jarWallFor(o).toFixed(1)} mm or more.`);
+  const floorT = Math.max(0.8, num(o.floor_t, CONTAINER_DEFAULTS.floor_t));
   const neckD = Math.max(0, r - sd.rbN);             // the shoulder from the opening out to the cavity
   const zc0 = -T - neckD;                            // where the cavity reaches its full radius
   const loss = neckLoss(plan, r, sd);

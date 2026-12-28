@@ -27,7 +27,7 @@ const closed = ({ i }) => manifoldReport({ indices: i }).ok;
 const tool = (name, w, d, h = 10) => ({ name, w, d, h });
 const TOOLS = [tool('a', 90, 20), tool('b', 60, 30), tool('c', 45, 45), tool('d', 70, 15), tool('e', 30, 25)];
 const binState = { part: 'bin', style: 'normal', units_x: 1, units_y: 1, height_units: 3, leg_mult: 1,
-  wall_t: 1.2, floor_t: 1, lip: true, div_x: 0, div_y: 0, corner_r: 4 };
+  wall_t: 1.2, floor_t: 1, lip: true, div_x: 0, div_y: 0, div_t: 0.6, corner_r: 4 };
 const holds = (w, d, q) => (q.w <= w + 1e-6 && q.d <= d + 1e-6) || (q.d <= w + 1e-6 && q.w <= d + 1e-6);
 // is there a one-to-one choice of cells for the tools?
 const match = (tools, cells, fits, used = new Set(), k = 0) => k === tools.length
@@ -50,7 +50,7 @@ console.log('2. bins');
   const r = fitTab('gridfinity', binState, four, { resize: true });
   const state = { ...binState, ...r.set };
   const iw = footprint(state.units_x) - 2 * state.wall_t, id = footprint(state.units_y) - 2 * state.wall_t;
-  const { cells, divs } = planLayout(r.layout, iw, id, state.wall_t);
+  const { cells, divs } = planLayout(r.layout, iw, id, state.div_t);
   const bare = buildBin({ ...state, divs: null }), full = buildBin({ ...state, divs });
   const nv = bare.positions.length, ni = bare.indices.length;
   const extraV = (full.positions.length - nv) / 24, extraI = (full.indices.length - ni) / 36;
@@ -60,7 +60,7 @@ console.log('2. bins');
     const P = full.positions.slice(nv + 24 * k, nv + 24 * (k + 1));
     const axis = i => { const a = Array.from({ length: 8 }, (_, j) => P[3 * j + i]); return [Math.min(...a), Math.max(...a)]; };
     const [across, along] = v.dir === 'v' ? [axis(0), axis(1)] : [axis(1), axis(0)];
-    atPlace = near(across[0], v.c - state.wall_t / 2) && near(across[1], v.c + state.wall_t / 2) && along[0] <= v.a0 && along[1] >= v.a1;
+    atPlace = near(across[0], v.c - state.div_t / 2) && near(across[1], v.c + state.div_t / 2) && along[0] <= v.a0 && along[1] >= v.a1;
     const indices = Array.from(full.indices.slice(ni + 36 * k, ni + 36 * (k + 1)), x => x - nv / 3 - 8 * k);
     solid = solid && indices.every(x => x >= 0 && x < 8) && manifoldReport({ indices }).ok;
   });
@@ -152,15 +152,16 @@ if (MF) {
   }
   ok(res.every(x => x.ok), `[PHOTO-TP-25] box with and without tub closed and matching (${res.map(x => x.detail).join('; ')})`);
 
-  console.log('4. defaults are those of 0.5.0 (commit e22d790)');
+  // the defaults became thinner later (docs/thin-defaults): the thicknesses of 0.5.0 are given here
+  console.log('4. models are those of 0.5.0 (commit e22d790)');
   const hash = parts => {
     const s = createHash('sha256');
     for (const [p, i] of parts) { s.update(Buffer.from(Float64Array.from(p).buffer)); s.update(Buffer.from(Uint32Array.from(i).buffer)); }
     return s.digest('hex').slice(0, 16);
   };
-  const t = TRAY_DEFAULTS, L = gridLayout(3, 2, t.width - 2 * t.wall, t.depth - 2 * t.wall, t.div_t);
-  const bin = a => { const r = buildBin(a); return hash([[r.positions, r.indices]]); };
-  const bx = a => hash(buildBox(a, MF).parts.map(q => [q.p, q.i]));
+  const t = { ...TRAY_DEFAULTS, wall: 2, floor: 1.6, div_t: 1.6 }, oldBox = { wall: 3, floor: 3, div_t: 1.6, tub_wall: 1.2, tub_floor: 1.2 }, L = gridLayout(3, 2, t.width - 2 * t.wall, t.depth - 2 * t.wall, t.div_t);
+  const bin = a => { const r = buildBin({ wall_t: 1.2, floor_t: 1, ...a }); return hash([[r.positions, r.indices]]); };
+  const bx = a => hash(buildBox({ ...oldBox, ...a }, MF).parts.map(q => [q.p, q.i]));
   const got = {
     tray: hash(buildTray(t, L, MF).parts.map(q => [q.p, q.i])), bin: bin(),
     appBin: bin({ wall_t: 1.2, lip: true, height_units: 3, spacing: 2.2, layer_step: 1.4 }),
