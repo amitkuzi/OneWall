@@ -188,5 +188,30 @@ console.log('5. messages');
     `[PHOTO-TP-50] photo dialog messages have English and Hebrew (${used.size} keys, missing: ${[...missing, ...literal].join(', ') || 'none'})`);
 }
 
+// round inside corners: a tool filling its compartment must clear them
+{
+  const st = { ...TRAY_DEFAULTS, corner_r: 30 }, r = fitTab('trays', st, [{ name: 'a', w: 100, d: 60, h: 10 }], { clear: 0, resize: true });
+  const ri = 30 - st.wall, { w, d } = r.cells[0], slack = Math.min(Math.max(w, d) - 100, Math.min(w, d) - 60) / 2;
+  ok(r.ok && Math.SQRT2 * (ri - slack) <= ri + 1e-6, 'round tray corners are kept clear of the tools at clearance 0');
+  // 230 × 60 and 60 × 60: end to end is smaller in area, but does not fit a 240 mm bed
+  const tools = [{ name: 'a', w: 230, d: 60, h: 9 }, { name: 'b', w: 60, d: 60, h: 9 }], bed = { w: 240, d: 240 };
+  const free = fitTab('trays', TRAY_DEFAULTS, tools, { resize: true }), onBed = fitTab('trays', TRAY_DEFAULTS, tools, { resize: true, bed });
+  ok(Math.max(free.set.width, free.set.depth) > 240 && Math.max(onBed.set.width, onBed.set.depth) <= 240, 'a size that fits the bed is preferred');
+}
+
+// found by the code review of 2026-12-28
+{
+  const one = (w, d, h) => [{ name: 'a', w, d, h }];
+  const tiny = fitTab('boxes', BOX_DEFAULTS, one(20, 8, 8), { resize: true });
+  const p = planBox({ ...BOX_DEFAULTS, ...tiny.set, div_layout: null });
+  ok(tiny.ok && !p.warnings.some(w => /screw hinge needs|wider than the straight part/.test(w)), `a box for one small tool still has room for its hinge and latch (${p.iw.toFixed(0)}×${p.id.toFixed(0)})`);
+  const pad = { ...BOX_DEFAULTS, width: 100, depth: 80, height: 40, wall: 1.6, pattern: 'none', magnet_h: 5 };
+  const stands = planBox(pad).closures[0].latch.pad;
+  ok(stands > 3 && !fitTab('boxes', pad, one(94, 74, 10)).ok && fitTab('boxes', pad, one(100 - 2 * stands - 0.1, 80 - 2 * stands - 0.1, 10)).ok, 'tools keep clear of the pad behind a wall magnet');
+  const odd = { ...TRAY_DEFAULTS, width: 20, depth: 200, corner_r: 30 }, r = fitTab('trays', odd, one(150, 100, 5), { clear: 0, resize: true });
+  const ri = planTray({ ...odd, ...r.set }).ri;
+  ok(r.ok && r.clear >= ri * (1 - Math.SQRT1_2) - 1e-6, 'corner clearance follows the size that results');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

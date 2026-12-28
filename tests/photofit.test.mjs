@@ -184,5 +184,6 @@ console.log('4. session data');
     `[PHOTO-TP-30] damaged photo data is dropped (${threw || names})`);
 }
 
+ok(sanitizePhoto({ imgW: 100, imgH: 100, quad: [[0, 0], [9, 0], [9, 9], [0, 9]], ref: { w: null, h: 297 } }).quad === null, 'corners are dropped when the size of their rectangle is missing');
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

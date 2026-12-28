@@ -4747,7 +4747,7 @@ phEl.apply.onclick = () => {
   needsFrame = needsFrame || Object.keys(r.set).length > 0;
   scheduleRebuild();
   phSay([phText('done', r.cells.length), switched && phText('toNormal'), r.clear > PF.clear + 0.05 && phText('wider', r.clear.toFixed(1)),
-         r.proud.length && phText('proud', r.proud.join(', ')), r.capped && phText('capped')].filter(Boolean).join(' '));
+         r.proud.length && phText('proud', r.proud.join(', ')), r.capped && phText('capped'), ...r.warnings.map(w => '⚠ ' + w + '.')].filter(Boolean).join(' '));
   window.owTrack && owTrack('photo_fit', { mode: tab, tools: tools.length });
 };
 // Status line: tools whose compartment is gone after a later change.

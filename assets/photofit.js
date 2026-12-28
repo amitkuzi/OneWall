@@ -341,6 +341,7 @@ export function sanitizePhoto(raw) {
         .map((t, i) => ({ id: i + 1, name: text(t.name, `Tool ${i + 1}`), on: t.on !== false, h: t.h, flat: t.flat === true, pts: t.pts.map(p => [p[0], p[1]]) }));
   }
   if (raw.ref && inRange(raw.ref.w, 1e-3, 1e5) && inRange(raw.ref.h, 1e-3, 1e5)) out.ref = { w: raw.ref.w, h: raw.ref.h };
+  else out.quad = null;                            // corners without their size would measure wrongly
   if (inRange(raw.camZ, 1, 1e5)) out.camZ = raw.camZ;
   if (inRange(raw.clear, 0, CLEAR_MAX)) out.clear = raw.clear;
   for (const tab of PLACED_TABS) {

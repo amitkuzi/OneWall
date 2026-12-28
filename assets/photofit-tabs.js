@@ -35,7 +35,21 @@ export function roomOf(tab, state) {
       least: b.lip_in + cornerNeed((state.corner_r ?? 4) - state.wall_t - b.lip_in) };
   }
   const p = planBox({ ...state, div_layout: null }), r = p.dividers.room;
-  return { iw: r.w, id: r.d, t: p.dividers.t, high: p.zCeil - r.z, least: cornerNeed(p.tub ? p.tub.r - p.tub.wall : p.ri), plan: p };
+  return { iw: r.w, id: r.d, t: p.dividers.t, high: p.zCeil - r.z, plan: p,
+    // without a tub, the pad behind a wall magnet stands into the room
+    least: Math.max(cornerNeed(p.tub ? p.tub.r - p.tub.wall : p.ri), p.tub ? 0 : Math.max(0, ...p.closures.map(c => c.latch ? c.latch.pad : 0))) };
+}
+
+// The least inside width or depth at which the hinge, the latches and the
+// magnets still fit: from there on planBox warns of nothing that a big box
+// is not warned of too.
+const kinds = p => new Set(p.warnings.map(w => w.replace(/[\d.]+/g, '#')));
+function hardwareMin(base, key) {
+  const big = kinds(planBox({ ...base, width: 300, depth: 300 }));
+  const other = key === 'width' ? 'depth' : 'width';
+  for (let v = LIMITS.boxes.min; v < 300; v++)
+    if ([...kinds(planBox({ ...base, [other]: 300, [key]: v }))].every(w => big.has(w))) return v;
+  return LIMITS.boxes.min;
 }
 
 export function fitTab(tab, state, tools, { resize = false, clear = 3, tall = false, bed = null } = {}) {
@@ -68,10 +82,11 @@ export function fitTab(tab, state, tools, { resize = false, clear = 3, tall = fa
     // inside dimensions; an inner tub takes its walls and play off them
     const base = { ...state, dims_for: 'inside', gridfinity: false, div_layout: null, width: 100, depth: 100, height: 100 };
     const ref = roomOf(tab, base), T = ref.plan.W - 100, ox = 100 - ref.iw, oy = 100 - ref.id, oz = 100 - ref.high;
-    const side = (v, o) => Math.max(lim.min, up(v + o));
-    score = (w, d) => side(w, ox) > lim.side || side(d, oy) > lim.side ? Infinity : side(w, ox) * side(d, oy) * onBed(side(w, ox) + T, side(d, oy) + T) + small(w, d);
+    const minW = hardwareMin(base, 'width'), minD = hardwareMin(base, 'depth');
+    const sideW = v => Math.max(minW, up(v + ox)), sideD = v => Math.max(minD, up(v + oy));
+    score = (w, d) => sideW(w) > lim.side || sideD(d) > lim.side ? Infinity : sideW(w) * sideD(d) * onBed(sideW(w) + T, sideD(d) + T) + small(w, d);
     const height = Math.max(up(now.plan.zCeil - now.plan.zFloor), up(top + oz));
-    sizeFor = (w, d) => ({ dims_for: 'inside', width: side(w, ox), depth: side(d, oy), height });
+    sizeFor = (w, d) => ({ dims_for: 'inside', width: sideW(w), depth: sideD(d), height });
   }
   const wantHigh = tab === 'boxes' || tall ? top : 0;
   const settle = found => {
@@ -84,7 +99,9 @@ export function fitTab(tab, state, tools, { resize = false, clear = 3, tall = fa
     const extra = tab === 'gridfinity' ? { part: 'bin', style: 'normal' } : {};
     const proud = tab === 'boxes' ? [] : tools.filter(q => q.h > room.high + 0.05).map(q => q.name);
     return { ok: true, set: { ...extra, ...set }, layout: pack.layout, cells: pack.cells, placed, clear: used,
-             proud, high: room.high, capped: !!tall && proud.length > 0 };
+             proud, high: room.high, capped: !!tall && proud.length > 0,
+             // box warnings that were not there before
+             warnings: room.plan ? room.plan.warnings.filter(w => !kinds(now.plan).has(w.replace(/[\d.]+/g, '#'))) : [] };
   };
 
   if (!resize) {
@@ -102,6 +119,8 @@ export function fitTab(tab, state, tools, { resize = false, clear = 3, tall = fa
   if (!free) return { ok: false, why: 'limit' };
   const s = settle(free);
   if (s.ok === false) return s;
+  // a bigger tray can have rounder corners than the one we started from
+  if (s.room.least > used + 1e-6) return fitTab(tab, state, tools, { resize, clear: s.room.least, tall, bed });
   return finish(s.set, s.room, expand(free, s.room.iw, s.room.id, now.t));
 }
 

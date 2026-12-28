@@ -5,6 +5,8 @@
 | 0 | 2026-12-28 | Separate Claude agent (Sonnet); Codex / Astra not installed in this environment | BLIND | documents 1–4, request, fractal-docs | BLOCKED |
 | 1 | 2026-12-28 | Separate Claude agent (Sonnet), fresh context | BLIND | same, then findings and diff | PASS |
 | 2 | 2026-12-28 | Separate Claude agent (Sonnet), fresh context | BLIND | same, then findings and diff | PASS |
+| 0 (after design DES-5, DES-7 and contracts were amended during implementation) | 2026-12-28 | Separate Claude agent (Sonnet), fresh context | BLIND | same, then findings and diff | PASS |
+| 0 (after DES-5 and DES-7 were amended for the code review findings) | 2026-12-28 | Separate Claude agent (Sonnet), fresh context | BLIND | same, then findings and diff | PASS |
 
 ## Findings
 | ID | Raised in | Severity | Target (doc + ID) | Finding | Status | Reworks (NEW / total) | Resolution log | Reviewer note |
@@ -38,5 +40,11 @@
 | PHOTO-BR-27 | 2 | SHOULD | test-plan | No row applies a layout with a tool left out | CLOSED | – | REJECTED as a row: checked inside TP-16 | |
 | PHOTO-BR-28 | 2 | NIT | test-plan TP-50 | Cites AC-1 for the two languages | CLOSED | – | REJECTED: covers the PRD constraint | |
 | PHOTO-BR-29 | 2 | NIT | design DES-5 | Raised clearance in lip bins is not shown | CLOSED | – | REJECTED as a document change: the result message shows it | |
+| PHOTO-BR-30 | 0 (second) | SHOULD | design DES-5 | Clearance for round inside corners and the lip opening's corners has no row | CLOSED | – | REJECTED as a row: TP-46 measures the mesh with rays through the corners (it found this defect); a round-corner check was added beside it | |
+| PHOTO-BR-31 | 0 (second) | SHOULD | design DES-7 | Preference for a printable size has no row | CLOSED | – | REJECTED as a row: a check was added beside TP-46 | |
+| PHOTO-BR-32 | 0 (second) | NIT | design DES-5 | A failure does not name the raised clearance | CLOSED | – | REJECTED: the named size already allows for it | |
+| PHOTO-BR-33 | 0 (second) | NIT | design DES-5 | 0.29 is slightly below 1 − 1/√2 | CLOSED | – | REJECTED: the code uses the exact value | |
+| PHOTO-BR-34 | 0 (third) | SHOULD | test-plan | No rows for the magnet pad clearance, the hardware minimum and the repeated warnings | CLOSED | – | REJECTED as rows: checks for the first two stand in tests/photofit-tabs.test.mjs beside the planned ones | |
+| PHOTO-BR-35 | 0 (third) | SHOULD | design DES-7 | Does the hardware minimum limit "keep size" too? | CLOSED | – | No: it is part of the "Resize" sizes only; "keep size" uses the room as it is | |
 
 ## Notes (pass-A findings not opened because they restate a settled finding)
