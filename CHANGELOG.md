@@ -1,15 +1,6 @@
 # Release notes
 
-## Unreleased — thin defaults
-
-- New models use less plastic: walls and floors start at 0.8 mm and dividers at 0.6 mm. A default tray needs 56 % less, a default box 45 % less.
-- Thicker where it has to hold: removable tray dividers (2 mm walls for their slots), box walls (2 mm: rim, hinge, latch and magnets), TPU and PEBA tubs (1.6 mm), airtight jars (1.2 mm solid).
-- New sliders: divider thickness for Gridfinity bins, floor and lid top for boxes.
-- Saved sessions keep the thicknesses they were made with.
-- Fixed: with big chamfers, feet of hinges and latches could start in mid-air, and magnet seats could come out of the box.
-- Ribs on a bin and patterns on a sealed jar raise the wall slider with them, so they do not eat the wall. You can still set it thinner; a warning says what is needed.
-
-## Unreleased — photo fit
+## 0.6.0 — 2026-12-28
 
 - **From photo** in Trays, Gridfinity bins and Boxes: photograph tools on a cutting mat or next to an A4 sheet, outline them, and get one compartment per tool. The photo stays in the browser.
 - Photos taken at an angle are straightened from one rectangle of known size. Sizes are corrected for the height of each tool above the mat.
@@ -17,6 +8,12 @@
 - Gridfinity bins and boxes can now have dividers at free positions. "Equal dividers" goes back to the sliders.
 - The status line names a tool that loses its compartment after a later change.
 - Sessions keep the outlines and layouts, never the photo.
+- New models use less plastic: walls and floors start at 0.8 mm and dividers at 0.6 mm. A default tray needs 56 % less, a default box 45 % less.
+- Thicker where it has to hold: removable tray dividers (2 mm walls for their slots), box walls (2 mm: rim, hinge, latch and magnets), TPU and PEBA tubs (1.6 mm), airtight jars (1.2 mm solid).
+- New sliders: divider thickness for Gridfinity bins, floor and lid top for boxes.
+- Saved sessions keep the thicknesses they were made with.
+- Fixed: with big chamfers, feet of hinges and latches could start in mid-air, and magnet seats could come out of the box.
+- Ribs on a bin and patterns on a sealed jar raise the wall slider with them, so they do not eat the wall. You can still set it thinner; a warning says what is needed.
 
 ## 0.5.0 — 2026-12-23
 
