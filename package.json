@@ -4,6 +4,7 @@
   "version": "0.5.0",
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=14 tests/gridfinity.test.mjs tests/scad-consistency.test.mjs tests/build-plate.test.mjs tests/step-exporter.test.mjs tests/threemf-exporter.test.mjs tests/bayonet.test.mjs tests/container.test.mjs tests/tray.test.mjs tests/fillet.test.mjs tests/box.test.mjs tests/fins.test.mjs tests/index-integration.test.mjs tests/vase-export.test.mjs tests/vase-font-integration.test.mjs"
+    "test:photo": "node tests/photo-fit.e2e.mjs",
+    "test": "node --test --test-concurrency=16 tests/gridfinity.test.mjs tests/scad-consistency.test.mjs tests/build-plate.test.mjs tests/step-exporter.test.mjs tests/threemf-exporter.test.mjs tests/bayonet.test.mjs tests/container.test.mjs tests/tray.test.mjs tests/photofit.test.mjs tests/photofit-tabs.test.mjs tests/fillet.test.mjs tests/box.test.mjs tests/fins.test.mjs tests/index-integration.test.mjs tests/vase-export.test.mjs tests/vase-font-integration.test.mjs"
   }
 }

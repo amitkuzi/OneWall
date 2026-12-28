@@ -35,6 +35,7 @@
 // ════════════════════════════════════════════════════════════
 
 import { filletEdges, pocketMesh } from './fillet.js';
+import { planLayout } from './tray.js';
 
 export const HINGES = {
   'Screws (strongest)': 'screw', 'Pin / filament': 'pin',
@@ -85,6 +86,7 @@ export const BOX_DEFAULTS = {
   tub: 'none',                        // none | same | tpu | peba — with a tub, the dividers are in the tub
   tub_wall: 1.2, tub_floor: 1.2, tub_fit: 0.3, tub_h: 1,
   div_x: 0, div_y: 0, div_t: 1.6, div_h: 0.7,
+  div_layout: null,                   // layout tree of tray.js: dividers at free positions instead of div_x / div_y
   pattern: 'stripes', pattern_depth: 0.8, pattern_scale: 10,
 };
 export const BOX_KEYS = Object.keys(BOX_DEFAULTS);
@@ -281,7 +283,8 @@ export function planBox(params = {}) {
   const latches = closures.filter(c => c.latch), rims = closures.filter(c => c.magnets);
 
   // ── dividers
-  const nx = clamp(Math.round(o.div_x), 0, 20), ny = clamp(Math.round(o.div_y), 0, 20), dt = clamp(o.div_t, 0.8, 6);
+  const free = !!o.div_layout;
+  const nx = free ? 0 : clamp(Math.round(o.div_x), 0, 20), ny = free ? 0 : clamp(Math.round(o.div_y), 0, 20), dt = clamp(o.div_t, 0.8, 6);
   const at = (n, len) => Array.from({ length: n }, (_, k) => -len / 2 + (k + 1) * (len + dt) / (n + 1) - dt / 2);
   // ── inner tub: takes over the dividers
   let tub = null;
@@ -301,12 +304,22 @@ export function planBox(params = {}) {
   const room = tub ? { w: tub.w - 2 * tub.wall, d: tub.d - 2 * tub.wall, cx: (tub.x0 + tub.x1) / 2, cy: (tub.y0 + tub.y1) / 2, z: tub.zb + tub.floor, top: tub.top }
                    : { w: iw, d: id, cx: 0, cy: 0, z: zFloor, top: zHinge };
   const dividers = { x: at(nx, room.w).map(v => v + room.cx), y: at(ny, room.d).map(v => v + room.cy), t: dt, room, top: room.z + clamp(o.div_h, 0.05, 1) * (room.top - room.z) };
-  if ((nx && (room.w - nx * dt) / (nx + 1) < 5) || (ny && (room.d - ny * dt) / (ny + 1) < 5)) warnings.push('compartments narrower than 5 mm');
+  const inside = planLayout(o.div_layout || {}, room.w, room.d, dt);
+  dividers.free = free ? inside.divs.map(v => {
+    const [cc, ca] = v.dir === 'v' ? [room.cx, room.cy] : [room.cy, room.cx];
+    return { dir: v.dir, c: v.c + cc, a0: v.a0 + ca, a1: v.a1 + ca };
+  }) : [];
+  dividers.cells = free ? inside.cells : null;
+  if (free ? inside.cells.some(c => c.w < 5 - 1e-6 || c.d < 5 - 1e-6) : (nx && (room.w - nx * dt) / (nx + 1) < 5) || (ny && (room.d - ny * dt) / (ny + 1) < 5)) warnings.push('compartments narrower than 5 mm');
   if (!tub) for (const c of closures) {
     // positions along a wall, turned to its side
     const xs = c.magnets && !c.magnets.embedded ? c.magnets.xs : c.latch && c.latch.mag ? c.latch.xs : [];
     const flip = c.side === 'back' || c.side === 'left' ? -1 : 1;
-    if (xs.some(x => (c.across ? dividers.x : dividers.y).some(v => Math.abs(v - flip * x) < md / 2 + dt / 2))) { warnings.push(`a divider stands in front of a magnet pocket (${c.side}) — change the divider count`); break; }
+    // free dividers count only where they reach this wall
+    const reach = (c.across ? room.d : room.w) / 2 - 1e-6, mid = c.across ? room.cy : room.cx, far = c.side === 'back' || c.side === 'right';
+    const at = [...(c.across ? dividers.x : dividers.y), ...dividers.free
+      .filter(v => v.dir === (c.across ? 'v' : 'h') && (far ? v.a1 - mid >= reach : v.a0 - mid <= -reach)).map(v => v.c)];
+    if (xs.some(x => at.some(v => Math.abs(v - flip * x) < md / 2 + dt / 2))) { warnings.push(`a divider stands in front of a magnet pocket (${c.side}) — change the divider count`); break; }
   }
   if (o.hinge === 'pip') warnings.push('print-in-place: prints open, flat, as one piece — free the hinge gently after cooling');
 
@@ -460,9 +473,11 @@ export function buildBox(params, MF) {
     const walls = () => {
       const { w, d, cx, cy, z } = V.room, e = 0.3;
       return sum([...V.x.map(x => box(x - V.t / 2, x + V.t / 2, cy - d / 2 - e, cy + d / 2 + e, z - e, V.top)),
-                  ...V.y.map(y => box(cx - w / 2 - e, cx + w / 2 + e, y - V.t / 2, y + V.t / 2, z - e, V.top))]);
+                  ...V.y.map(y => box(cx - w / 2 - e, cx + w / 2 + e, y - V.t / 2, y + V.t / 2, z - e, V.top)),
+                  ...V.free.map(v => v.dir === 'v' ? box(v.c - V.t / 2, v.c + V.t / 2, v.a0 - e, v.a1 + e, z - e, V.top)
+                                                   : box(v.a0 - e, v.a1 + e, v.c - V.t / 2, v.c + V.t / 2, z - e, V.top))]);
     };
-    const divided = V.x.length || V.y.length;
+    const divided = V.x.length || V.y.length || V.free.length;
     let tub = null;
     if (P.tub) {
       const U = P.tub, cx = (U.x0 + U.x1) / 2, cy = (U.y0 + U.y1) / 2, c = Math.min(U.ch, U.w / 4, U.d / 4);

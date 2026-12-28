@@ -154,6 +154,14 @@ function walk(node, rect, t, path, cells, divs) {
   });
 }
 
+// Compartments and dividers of a layout over a clear interior iw × id
+// centred on the origin. Also used by the Gridfinity bins and the boxes.
+export function planLayout(layout, iw, id, t) {
+  const cells = [], divs = [];
+  walk(layout, { x0: -iw / 2, x1: iw / 2, y0: -id / 2, y1: id / 2 }, t, [], cells, divs);
+  return { cells, divs };
+}
+
 export function planTray(params = {}, layout = {}) {
   const o = { ...TRAY_DEFAULTS };
   for (const k of TRAY_KEYS) if (k in params) o[k] = typeof TRAY_DEFAULTS[k] === 'number' ? num(params[k], TRAY_DEFAULTS[k]) : params[k];
@@ -186,8 +194,7 @@ export function planTray(params = {}, layout = {}) {
   const zTop = H - gap;
   if (zTop - zFloor < 1) warnings.push('dividers would be under 1 mm tall — make the tray taller or lower the rim gap');
 
-  const cells = [], divs = [];
-  walk(layout, { x0: -iw / 2, x1: iw / 2, y0: -id / 2, y1: id / 2 }, t, [], cells, divs);
+  const { cells, divs } = planLayout(layout, iw, id, t);
   const narrow = cells.filter(c => c.w < MIN_CELL - 1e-6 || c.d < MIN_CELL - 1e-6);
   if (narrow.length) warnings.push(`${narrow.length} compartment(s) narrower than ${MIN_CELL} mm`);
   const EPS = 1e-6;

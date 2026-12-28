@@ -236,6 +236,18 @@ function boxMesh(x0, x1, y0, y1, z0, z1) {
   return { positions, indices };
 }
 
+// Room inside a normal-style bin: clear width and depth, clear depth from
+// the floor to the rim (or to the bottom of the stacking lip), and how
+// far the lip reaches in past the wall.
+export function binInterior({ units_x = 1, units_y = 1, height_units = 3, wall_t = 1.2, floor_t = 1.0, lip = false } = {}) {
+  const span = lip ? Math.abs(lipSeatInset(LIP_H) - wall_t) : 0;      // 45° taper under the lip
+  return {
+    iw: footprint(units_x) - 2 * wall_t, id: footprint(units_y) - 2 * wall_t,
+    clear_h: height_units * GF.HU - floor_t - span,
+    lip_in: lip ? Math.max(0, lipSeatInset(LIP_H) - wall_t) : 0,
+  };
+}
+
 // ── Bin (hollow body on per-cell feet) ──────────────────────
 // The base is a grid of standard Gridfinity feet — one per 42 mm
 // cell (or a single sub-unit foot for 0.5 bins) — so any bin size
@@ -255,6 +267,8 @@ export function buildBin(params = {}) {
     wall_t = 1.2, floor_t = 1.0,
     lip = false,               // stackable top rim (normal style)
     div_x = 0, div_y = 0,      // divider walls across X / Y (normal style)
+    divs = null,               // dividers at free positions instead: `divs` of tray.js planLayout()
+                               // over binInterior(), thickness wall_t (normal style)
     // optional spiral rib texture on the wall above the base
     ribs = 0, rib_amp = 0, rib_twist = 0,
   } = params;
@@ -346,13 +360,22 @@ export function buildBin(params = {}) {
     const bite = Math.min(0.6, wall_t / 2);   // penetration into the walls
     const divTop = height - lipH;
     const divZ0 = floorZ - OVERLAP;
-    for (let i = 1; i <= div_x; i++) {
+    if (divs) for (const v of divs) {
+      // into the wall by `bite`, into a crossing divider by half its thickness
+      const lim = (v.dir === 'v' ? innerD : innerW) / 2 - 1e-6;
+      const a0 = v.a0 - (v.a0 <= -lim ? bite : wall_t / 2);
+      const a1 = v.a1 + (v.a1 >= lim ? bite : wall_t / 2);
+      const c0 = v.c - wall_t / 2, c1 = v.c + wall_t / 2;
+      parts.push(v.dir === 'v' ? boxMesh(c0, c1, a0, a1, divZ0, divTop)
+                               : boxMesh(a0, a1, c0, c1, divZ0, divTop));
+    }
+    for (let i = 1; !divs && i <= div_x; i++) {
       const x = -innerW / 2 + innerW * i / (div_x + 1);
       parts.push(boxMesh(x - wall_t / 2, x + wall_t / 2,
                          -(innerD / 2 + bite), innerD / 2 + bite,
                          divZ0, divTop));
     }
-    for (let i = 1; i <= div_y; i++) {
+    for (let i = 1; !divs && i <= div_y; i++) {
       const y = -innerD / 2 + innerD * i / (div_y + 1);
       parts.push(boxMesh(-(innerW / 2 + bite), innerW / 2 + bite,
                          y - wall_t / 2, y + wall_t / 2,
@@ -364,7 +387,8 @@ export function buildBin(params = {}) {
   return {
     positions, indices,
     width: w, depth: d, height, feet: nx * ny, leg_mult: m,
-    style, lip: lipH > 0, div_x: lite ? 0 : div_x, div_y: lite ? 0 : div_y,
+    style, lip: lipH > 0, div_x: lite || divs ? 0 : div_x, div_y: lite || divs ? 0 : div_y,
+    free: lite || !divs ? 0 : divs.length,
     verts: positions.length / 3, tris: indices.length / 3,
   };
 }

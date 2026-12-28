@@ -43,6 +43,14 @@ Slice with supports off. For OneWall bins also turn spiral vase off. Technique b
 Slant 3D, proportions after [Support Fins](https://printfins.com/); independent
 implementation in [`assets/fins.js`](assets/fins.js).
 
+**From photo** (Trays, Gridfinity bins, Boxes) — take one photo of tools on a
+cutting mat or next to an A4 sheet, mark a rectangle of known size, outline the
+tools, and each gets its own compartment. Everything runs in the browser; the
+photo is not uploaded or saved. Compartments are rectangles.
+Maths: [`assets/photofit.js`](assets/photofit.js),
+[`assets/photofit-tabs.js`](assets/photofit-tabs.js); spec:
+[`docs/photo-fit/`](docs/photo-fit/prd.md).
+
 **Trays tab** (`index.html#trays`, v0.3) — an organiser tray with
 compartments: set the outside size, split it in the 2D top-view editor
 (select → split │ / ─, drag dividers, remove splits, equal grid), choose

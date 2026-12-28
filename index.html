@@ -464,6 +464,48 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   #te-msg { color:var(--error); margin:8px 0 0 }
   #te-msg:empty { display:none }
 
+  /* Photo fit dialog */
+  #modal-photo { width:min(1080px,96vw) }
+  .ph-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:10px 0 }
+  .ph-tools label { display:inline-flex; align-items:center; gap:6px }
+  #modal-photo button:not(.close) { min-height:36px; padding:4px 12px; border:1px solid var(--line); border-radius:4px; background:white; color:var(--ink); font:500 14px var(--body); cursor:pointer }
+  #modal-photo button:not(.close):hover { background:var(--glass) }
+  #modal-photo button.primary { background:var(--blue); border-color:var(--blue); color:white }
+  #modal-photo button.primary:hover { background:var(--ink) }
+  #modal-photo button[aria-pressed=true] { background:var(--yellow); border-color:var(--ink) }
+  #modal-photo button:disabled { color:var(--muted); background:var(--glass); border-color:var(--line); cursor:default }
+  #modal-photo :is(input:not([type=radio],[type=checkbox]),select) { min-height:36px; padding:4px 8px; border:1px solid var(--line); border-radius:3px; background:white; color:var(--ink); font:400 14px var(--body) }
+  #modal-photo input[type=number] { width:84px; font-variant-numeric:tabular-nums }
+  .ph-zoom { margin-inline-start:auto; display:flex; align-items:center; gap:6px }
+  #ph-zoom { min-width:3.2em; text-align:center; font-size:14px }
+  #ph-stage { overflow:auto; max-height:56dvh; border:1px solid var(--line); background:var(--glass); overscroll-behavior:contain }
+  #ph-sheet { position:relative; margin:auto }
+  #ph-canvas, #ph-svg { position:absolute; inset:0; width:100%; height:100% }
+  #ph-svg { cursor:crosshair; user-select:none }
+  #ph-svg * { vector-effect:non-scaling-stroke }
+  #ph-svg .grid { fill:none; stroke:var(--yellow); stroke-width:1; opacity:.55; pointer-events:none }
+  #ph-svg .quad { fill:none; stroke:var(--yellow); stroke-width:2.5; pointer-events:none }
+  #ph-svg .tool { fill:rgb(61 179 137 / 25%); stroke:var(--green); stroke-width:2; cursor:pointer }
+  #ph-svg .tool.off { fill:rgb(70 96 122 / 20%); stroke:var(--on-ink); stroke-dasharray:5 4 }
+  #ph-svg .tool.sel { stroke:var(--yellow); stroke-width:3 }
+  #ph-svg .draft { fill:none; stroke:var(--yellow); stroke-width:2.5; pointer-events:none }
+  #ph-svg .knob { fill:white; stroke:var(--ink); stroke-width:1.5; cursor:move; touch-action:none }
+  #ph-svg .knob.first, #ph-svg .knob.sel { fill:var(--yellow) }
+  #ph-svg .knob:focus-visible { outline:none; stroke:var(--blue); stroke-width:4 }
+  #ph-svg text { fill:white; paint-order:stroke; stroke:var(--ink); stroke-width:3px; font-weight:600; text-anchor:middle; pointer-events:none }
+  #ph-list { list-style:none; margin:10px 0; padding:0; border-top:1px solid var(--line) }
+  #ph-list:empty { display:none }
+  #ph-list li { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; padding:6px 4px; border-bottom:1px solid var(--line) }
+  #ph-list li.sel { background:var(--glass) }
+  #ph-list input[type=text] { width:150px }
+  #ph-list .size { min-width:9.5em; font-variant-numeric:tabular-nums; direction:ltr; text-align:start }
+  #ph-msg { min-height:1.5em; font-weight:500 }
+  #ph-msg.bad { color:var(--error) }
+  @media (pointer:coarse), (max-width:800px) {
+    #modal-photo button:not(.close), #modal-photo :is(input:not([type=radio],[type=checkbox]),select) { min-height:44px; font-size:16px }
+    #modal-photo :is(input[type=radio],input[type=checkbox]) { width:22px; height:22px }
+  }
+
   /* Reading and data-entry surfaces */
   dialog.ow-modal {
     color:var(--ink); padding:0; border:1px solid var(--ink); background:white; border-radius:5px;
@@ -770,6 +812,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button data-act="grid">Equal grid</button>
     <button data-act="open">Open tray</button>
   </div>
+  <div class="te-tools"><button type="button" id="te-photo" title="Measure tools in a photo and give each its own compartment">From photo…</button></div>
   <p id="te-msg" role="status"></p>
 </div>
   </div>
@@ -898,6 +941,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tr><td>Lid text</td><td>Any text on the outer face of the lid, read from above on the closed jar (shrinks to fit). <em>Engraved</em> cuts the letters in; <em>raised in a recessed disc</em> leaves the letters standing inside a shallow disc, flush with the lid face — raised letters on the face itself would have to print into the bed. The lid prints face-down, so keep the depth at 0.4 mm or more.</td></tr>
       <tr><td>Preview</td><td>Assembled with a lid slider (lifted → locked), or the print layout: lid plate-down, jar upright, exactly what the STL / STEP / 3MF contains. Edits rebuild a moment after you stop moving a slider.</td></tr>
     </table>
+
+    <h3>Compartments from a photo (Trays, Gridfinity bins, Boxes)</h3>
+    <p>
+      <strong>From photo…</strong> gives each tool its own compartment without
+      measuring any of them. The photo stays in your browser; a saved session
+      keeps the outlines, not the picture.
+    </p>
+    <ol>
+      <li>Lay the tools on a cutting mat, or next to an A4 sheet, with space between them. Photograph from straight above, from as high as you can.</li>
+      <li>Drag the four corners onto a rectangle whose size you know and type its size. The yellow 10 mm grid must match the mat.</li>
+      <li>Click points around each tool and close the outline. Enter the tool's height above the mat, at its widest part: a high tool looks bigger than it is. Tick <em>Flat top</em> for box-shaped tools.</li>
+      <li>Keep the size or resize to fit, then make the compartments.</li>
+    </ol>
+    <p>
+      Compartments are rectangles, so an L-shaped tool takes the space of its
+      whole outline. The camera height is estimated for a phone's main camera.
+      If you zoomed or used another lens, type the real height. Check one tool
+      with a ruler before a long print.
+    </p>
 
     <h3 data-i18n="help.bx_title">Boxes — a hinged box with a lid, latches and magnets</h3>
     <p data-i18n="help.bx_intro">
@@ -1084,6 +1146,50 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="submit" class="primary">Add printer</button>
       </div>
     </form>
+  </div>
+</dialog>
+
+<!-- ───── Photo fit: measure tools in a photo, one compartment each (docs/photo-fit) ───── -->
+<dialog id="modal-photo" class="ow-modal" aria-labelledby="ph-title">
+  <header>
+    <h2 id="ph-title"></h2>
+    <button type="button" class="close" aria-label="Close">&times;</button>
+  </header>
+  <div class="ow-body">
+    <p data-ph="intro"></p>
+    <div class="ph-tools">
+      <button type="button" class="primary" id="ph-load" data-ph="load"></button>
+      <input type="file" id="ph-file" accept="image/*" hidden>
+      <span id="ph-steps" role="group">
+        <button type="button" id="ph-step-corners" data-ph="stepCorners"></button>
+        <button type="button" id="ph-step-tools" data-ph="stepTools"></button>
+      </span>
+      <span class="ph-zoom" dir="ltr">
+        <button type="button" id="ph-out">−</button><output id="ph-zoom">100%</output><button type="button" id="ph-in">+</button>
+      </span>
+    </div>
+    <p id="ph-hint"></p>
+    <div id="ph-stage" dir="ltr" hidden><div id="ph-sheet"><canvas id="ph-canvas"></canvas><svg id="ph-svg" tabindex="0"></svg></div></div>
+    <div id="ph-corners" class="ph-tools">
+      <label><span data-ph="known"></span> <select id="ph-preset"></select></label>
+      <span dir="ltr"><input type="number" id="ph-w" min="1" step="any"> × <input type="number" id="ph-h" min="1" step="any"></span> <span data-ph="mm"></span>
+      <label><span data-ph="cam"></span> <input type="number" id="ph-cam" min="1" step="1" dir="ltr"></label> <span data-ph="mm"></span>
+    </div>
+    <div id="ph-tools-pane" hidden>
+      <div class="ph-tools">
+        <button type="button" id="ph-close-shape" data-ph="closeShape"></button>
+        <button type="button" id="ph-undo" data-ph="undo"></button>
+      </div>
+      <ul id="ph-list"></ul>
+      <div class="ph-tools">
+        <label><span data-ph="clear"></span> <input type="number" id="ph-clear" min="0" max="20" step="0.5" dir="ltr"></label> <span data-ph="mm"></span>
+        <label><input type="radio" name="ph-size" id="ph-keep" checked> <span data-ph="keep"></span></label>
+        <label><input type="radio" name="ph-size" id="ph-resize"> <span data-ph="resize"></span></label>
+        <label id="ph-tall-row"><input type="checkbox" id="ph-tall" disabled> <span data-ph="tall"></span></label>
+        <button type="button" class="primary" id="ph-apply" data-ph="apply"></button>
+      </div>
+    </div>
+    <p id="ph-msg" role="status"></p>
   </div>
 </dialog>
 
@@ -1300,7 +1406,7 @@ import { CONTAINER_DEFAULTS, CONTAINER_KEYS, PATTERNS as CON_PATTERNS,
   from './assets/container.js';
 // Tray Studio — organiser tray with dividers (also unit-tested in Node)
 import { TRAY_DEFAULTS, TRAY_KEYS, MIN_CELL, gridLayout, splitCell, mergeCell, removeDivider,
-         setCut, planTray, buildTray, printLayout as trayPrintLayout }
+         setCut, planTray, planLayout, buildTray, printLayout as trayPrintLayout }
   from './assets/tray.js';
 // Box Studio — hinged box with a lid, latches and magnets (also unit-tested in Node)
 import { BOX_DEFAULTS, BOX_KEYS, BOX_PATTERNS, BOX_SIDES, HINGES, CLOSURES, SCREWS, TUB_MATERIALS, buildBox, boxPrintParts }
@@ -1308,8 +1414,13 @@ import { BOX_DEFAULTS, BOX_KEYS, BOX_PATTERNS, BOX_SIDES, HINGES, CLOSURES, SCRE
 // 45° support fins — for the parts of every tab (also unit-tested in Node)
 import { FIN_DEFAULTS, FIN_KEYS, finLayout, packParts, shellFromRings }
   from './assets/fins.js';
+// Photo fit — tools measured in a photo, compartments that fit them (also unit-tested in Node)
+import { solveHomography, inverse as invertH, toMm, cameraOver, toolRect, canCorrect, sanitizePhoto, sanitizeLayout,
+         emptyPhoto, MAX_TOOLS, H_MAX }
+  from './assets/photofit.js';
+import { fitTab, misfits } from './assets/photofit-tabs.js';
 // Gridfinity Creator — shared math module (also unit-tested in Node)
-import { buildBin as gfBuildBin, buildBaseplate as gfBuildPlate,
+import { buildBin as gfBuildBin, binInterior as gfInterior, buildBaseplate as gfBuildPlate,
          planPlateTiles as gfPlanTiles, packBuildPlates as gfPackPlates,
          BUILD_PLATES, PLATE_MARGIN }
   from './assets/gridfinity.js';
@@ -1379,6 +1490,11 @@ const GP = {
   // arranged onto build plates, which is what you slice
   layout: 'assembled',
 };
+
+// Dividers at free positions, from the photo dialog; null = the equal ones of div_x / div_y.
+const GD = { layout: null };
+// Photo dialog: what was marked on the photo, and what each tab was fitted to. The picture itself is never kept.
+const PF = emptyPhoto();
 
 // ── Bayonet Designer state ──────────────────────────────────
 // BP mirrors BAYONET_DEFAULTS (sizing + geometry). BV only moves the
@@ -1933,7 +2049,11 @@ function gfPart(res, name, x = 0, y = 0, rot90 = false) {
 // plate broken up rather than an unrelated pile of pieces.
 function buildGridfinityParts() {
   if (GP.part === 'bin')
-    return { parts: [gfPart(gfBuildBin(GP), 'bin')] };
+    {
+    const { iw, id } = gfInterior(GP);
+    const divs = GD.layout ? planLayout(GD.layout, iw, id, GP.wall_t).divs : null;
+    return { parts: [gfPart(gfBuildBin({ ...GP, divs }), 'bin')] };
+  }
 
   const base = { ...GP, mult: GP.cell_mult };
   if (!GP.fit_plate)
@@ -2724,6 +2844,7 @@ function rebuildTray() {
   else if (bp.h && plan.H > bp.h)
     note += `  ⚠ taller than the build height of ${bp.name}`;
   for (const w of plan.warnings) note += `  ⚠ ${w}`;
+  note += photoNote('trays');
   refreshTrayCalc(plan, built);
   return { plan, note, tris, bed: TV.view === 'print' ? { w: bp.w, d: bp.d } : bp };
 }
@@ -2920,6 +3041,7 @@ function trayAction(act) {
     }
     TL.cols = cols; TL.rows = rows;
     TL.layout = gridLayout(cols, rows, plan.iw, plan.id, plan.t);
+    PF.placed.trays = null;
     TV.sel = null;
   }
   drawTrayEditor(planTray(TP, TL.layout));
@@ -3044,6 +3166,7 @@ function rebuildBox() {
           + (XV.view === 'print' ? ' — print the parts in several jobs' : '');
   if (XV.view === 'print' && mixedFile(built)) note += `  ⚠ ${plan.tub.label} tub and box are in one layout — set Inner tub → Export to print them separately`;
   for (const w of plan.warnings) note += `  ⚠ ${w}`;
+  note += photoNote('boxes');
   refreshBoxCalc(plan);
   return { plan, note, tris, bed: bp };
 }
@@ -3116,7 +3239,7 @@ function flatParts(forExport) {
 let finCache = null;
 function finnedLayout(forExport = false) {
   if (!MF) throw new Error('the geometry engine (manifold-3d) has not loaded — check the network and reload the page');
-  const state = { onewall: P, gridfinity: GP, bayonet: BP, container: CP, trays: [TP, TL.layout], boxes: [XP, XV.what] }[MODE.mode];
+  const state = { onewall: P, gridfinity: [GP, GD.layout], bayonet: BP, container: CP, trays: [TP, TL.layout], boxes: [XP, XV.what] }[MODE.mode];
   const key = JSON.stringify([MODE.mode, state, FP, P.sealed, currentPlate(), PRINTER.margin, !!svaseFont]);
   if (finCache && finCache.key === key) return finCache.lay;
   const lay = finLayout(flatParts(forExport), FP, MF, bedWidth());
@@ -3211,6 +3334,7 @@ function rebuild() {
     } else {
       const r = parts[0].res;
       size = `${r.width.toFixed(1)}×${r.depth.toFixed(1)}×${r.height.toFixed(1)} mm`;
+      if (GP.part === 'bin') note += photoNote('gridfinity');
     }
   } else if (MODE.mode === 'bayonet') {
     try {
@@ -3730,8 +3854,12 @@ const legCtrl = fGfBin.add(GP, 'leg_mult', LEG_OPTS)
   .name('Leg size (×42 mm)').onChange(snapLegs);
 fGfBin.add(GP, 'height_units', 1, 12, 0.5).name('Height (7 mm units)').onChange(scheduleRebuild);
 fGfBin.add(GP, 'lip').name('Stacking lip').onChange(scheduleRebuild);
-fGfBin.add(GP, 'div_x', 0, 8, 1).name('Dividers X').onChange(scheduleRebuild);
-fGfBin.add(GP, 'div_y', 0, 8, 1).name('Dividers Y').onChange(scheduleRebuild);
+// moving a slider goes back from photo dividers to equal ones
+const gfEqual = () => { GD.layout = null; PF.placed.gridfinity = null; scheduleRebuild(); };
+fGfBin.add(GP, 'div_x', 0, 8, 1).name('Dividers X').onChange(gfEqual);
+fGfBin.add(GP, 'div_y', 0, 8, 1).name('Dividers Y').onChange(gfEqual);
+fGfBin.add({ from: () => openPhoto() }, 'from').name('Dividers from photo…');
+fGfBin.add({ equal: gfEqual }, 'equal').name('Equal dividers');
 fGfBin.add(GP, 'wall_t', 0.8, 3, 0.1).name('Wall (mm)').onChange(scheduleRebuild);
 fGfBin.add(GP, 'ribs', 0, 48, 1).name('Spiral ribs').onChange(scheduleRebuild);
 fGfBin.add(GP, 'rib_amp', 0, 1.5, 0.05).name('Rib depth').onChange(scheduleRebuild);
@@ -4092,8 +4220,11 @@ const boxTubCtls = [
   fBoxTub.add(XV, 'what', { 'Box and tub': 'all', 'Box only': 'box', 'Tub only': 'tub' }).name('Export').onChange(scheduleRebuild),
 ];
 const fBoxIn = fBox.addFolder('Dividers');
-fBoxIn.add(XP, 'div_x', 0, 12, 1).name('Across the width').onChange(boxGo);
-fBoxIn.add(XP, 'div_y', 0, 12, 1).name('Across the depth').onChange(boxGo);
+const boxEqual = () => { XP.div_layout = null; PF.placed.boxes = null; boxGo(); };
+fBoxIn.add(XP, 'div_x', 0, 12, 1).name('Across the width').onChange(boxEqual);
+fBoxIn.add(XP, 'div_y', 0, 12, 1).name('Across the depth').onChange(boxEqual);
+fBoxIn.add({ from: () => openPhoto() }, 'from').name('Dividers from photo…');
+fBoxIn.add({ equal: boxEqual }, 'equal').name('Equal dividers');
 fBoxIn.add(XP, 'div_t', 0.8, 4, 0.1).name('Thickness (mm)').onChange(boxGo);
 fBoxIn.add(XP, 'div_h', 0.1, 1, 0.05).name('Height (part of the depth)').onChange(boxGo);
 const fBoxTex = fBox.addFolder('Outside pattern');
@@ -4246,6 +4377,404 @@ function labelController(controller) {
 gui.controllersRecursive().forEach(labelController);
 
 // ════════════════════════════════════════════════════════════
+//  PHOTO FIT — tools in a photo → one compartment each
+// ════════════════════════════════════════════════════════════
+// Shared by Trays, Gridfinity bins and Boxes. Measuring and packing are in
+// assets/photofit.js and assets/photofit-tabs.js; this part collects points.
+const PHOTO_TEXT = {
+  title: ['Compartments from a photo', 'תאים לפי תמונה'],
+  intro: ['Lay the tools on a cutting mat or next to an A4 sheet, with space between them. Photograph from straight above, from as high as you can. The photo stays in this browser.',
+          'מניחים את הכלים על משטח חיתוך או ליד דף A4, עם רווח ביניהם, ומצלמים ישר מלמעלה, הכי גבוה שאפשר. התמונה נשארת בדפדפן הזה.'],
+  load: ['Choose photo…', 'בחירת תמונה…'],
+  stepCorners: ['1 · Known size', '1 · גודל ידוע'],
+  stepTools: ['2 · Tools', '2 · כלים'],
+  known: ['The rectangle is', 'המלבן הוא'],
+  custom: ['Other size', 'גודל אחר'],
+  mm: ['mm', 'מ״מ'],
+  cam: ['Camera height', 'גובה המצלמה'],
+  clear: ['Finger room on each side', 'מרווח אצבע מכל צד'],
+  keep: ['Keep the size', 'לשמור על הגודל'],
+  resize: ['Resize to fit', 'להתאים את הגודל'],
+  tall: ['Height to fit the tallest tool', 'גובה לפי הכלי הגבוה ביותר'],
+  apply: ['Make compartments', 'יצירת התאים'],
+  closeShape: ['Close outline', 'סגירת קו המתאר'],
+  undo: ['Remove point', 'הסרת נקודה'],
+  use: ['Use', 'בשימוש'],
+  height: ['Height', 'גובה'],
+  flat: ['Flat top', 'חלק עליון שטוח'],
+  del: ['Delete', 'מחיקה'],
+  name: ['Tool name', 'שם הכלי'],
+  tool: ['Tool', 'כלי'],
+  corner: ['Corner', 'פינה'],
+  point: ['Point', 'נקודה'],
+  hintNone: ['Choose a photo to start.', 'בחרו תמונה כדי להתחיל.'],
+  hintCorners: ['Drag the four corners onto a rectangle whose size you know, the bigger the better: grid lines of the mat, or an A4 sheet. Then type its size. The yellow grid is 10 mm and must match the mat.',
+                'גררו את ארבע הפינות אל מלבן שאת גודלו אתם יודעים, וכמה שיותר גדול: קווי המשבצות של המשטח או דף A4. אחר כך הקלידו את הגודל. הרשת הצהובה היא 10 מ״מ וצריכה להתאים למשטח.'],
+  hintTools: ['Click points around a tool, then click the first point again or press Enter. Drag a point to correct it. For each tool enter the height of its widest part above the mat.',
+              'סמנו נקודות סביב כלי, ואז לחצו שוב על הנקודה הראשונה או על Enter. גררו נקודה כדי לתקן. לכל כלי הזינו את הגובה מהמשטח של החלק הרחב ביותר שלו.'],
+  hintGround: ['The photo is not stored in a session. The outlines are, and you can use them as they are or load the same photo again.',
+               'התמונה לא נשמרת בקובץ ההגדרות. קווי המתאר כן, ואפשר להשתמש בהם כמו שהם או לטעון שוב את אותה תמונה.'],
+  badFile: ['This file cannot be read as a photo. Use a JPG, PNG or WebP file.', 'אי אפשר לקרוא את הקובץ כתמונה. השתמשו בקובץ JPG, PNG או WebP.'],
+  replace: ['Load another photo? The corners and outlines marked on this one will be cleared.', 'לטעון תמונה אחרת? הפינות וקווי המתאר שסימנתם בתמונה הזאת יימחקו.'],
+  sameSize: ['The earlier corners and outlines were kept. Check that they match this photo.', 'הפינות וקווי המתאר הקודמים נשמרו. בדקו שהם מתאימים לתמונה הזאת.'],
+  size: ['Type the width and height of the rectangle in mm, both above zero.', 'הקלידו את הרוחב והגובה של המלבן במ״מ, שניהם גדולים מאפס.'],
+  shape: ['The four corners do not form a rectangle seen in perspective. Put them in order around it, without crossing lines.', 'ארבע הפינות לא יוצרות מלבן בפרספקטיבה. סדרו אותן לפי הסדר סביבו, בלי שהקווים יצטלבו.'],
+  small: ['The rectangle is too small in the photo to measure with. Use a bigger one.', 'המלבן קטן מדי בתמונה כדי למדוד לפיו. בחרו מלבן גדול יותר.'],
+  setCorners: ['Set the known rectangle first.', 'הגדירו קודם את המלבן הידוע.'],
+  few: ['An outline needs at least 3 points.', 'קו מתאר צריך לפחות 3 נקודות.'],
+  none: ['Mark at least one tool, and tick “Use” on it.', 'סמנו לפחות כלי אחד, וודאו שהוא מסומן ״בשימוש״.'],
+  many: ['Up to 24 tools fit in one layout. Untick some of them.', 'אפשר לסדר עד 24 כלים בבת אחת. בטלו את הסימון של חלק מהם.'],
+  noSize: ['not measured', 'לא נמדד'],
+  noFix: ['(height not corrected)', '(בלי תיקון גובה)'],
+  noFit: ['The tools do not fit in this size. A size that works: %s. Nothing was changed.', 'הכלים לא נכנסים בגודל הזה. גודל שמתאים: %s. שום דבר לא השתנה.'],
+  limit: ['No size was found within the limits of this tab. Use fewer tools or less finger room. Nothing was changed.', 'לא נמצא גודל מתאים במגבלות של הלשונית הזאת. השתמשו בפחות כלים או במרווח קטן יותר. שום דבר לא השתנה.'],
+  boxHigh: ['The tallest tool needs a box higher than %s mm, the limit of this tab. Nothing was changed.', 'הכלי הגבוה ביותר דורש קופסה גבוהה מ־%s מ״מ, המגבלה של הלשונית הזאת. שום דבר לא השתנה.'],
+  done: ['%s compartments made.', 'נוצרו %s תאים.'],
+  proud: ['Standing above the rim: %s.', 'בולטים מעל השפה: %s.'],
+  capped: ['The height limit of this tab is reached.', 'הגענו למגבלת הגובה של הלשונית הזאת.'],
+  toNormal: ['Changed to a normal bin, because only that can hold dividers.', 'שונה ל־bin רגיל, כי רק בו אפשר לבנות מחיצות.'],
+  wider: ['Finger room raised to %s mm to clear the lip and the round corners.', 'מרווח האצבע הוגדל ל־%s מ״מ בגלל השפה והפינות המעוגלות.'],
+  lost: ['No compartment left for: %s', 'לא נשאר תא עבור: %s'],
+  lite: ['A lite bin has no dividers: the photo dividers are off', 'ב־bin מסוג lite אין מחיצות: המחיצות מהתמונה כבויות'],
+};
+const phText = (key, arg) => statusCopy(...PHOTO_TEXT[key]).replace('%s', arg);
+const phEl = Object.fromEntries(['title', 'load', 'file', 'hint', 'stage', 'sheet', 'canvas', 'svg', 'zoom', 'in', 'out', 'preset', 'w', 'h', 'cam',
+  'corners', 'tools-pane', 'step-corners', 'step-tools', 'close-shape', 'undo', 'list', 'clear', 'keep', 'resize', 'tall', 'tall-row', 'apply', 'msg']
+  .map(k => [k, document.getElementById('ph-' + k)]));
+const phDialog = document.getElementById('modal-photo');
+const PH_PRESETS = [['A4 210 × 297', 210, 297], ['A4 297 × 210', 297, 210], ['Letter 216 × 279', 215.9, 279.4], ['100 × 100', 100, 100], ['200 × 200', 200, 200], ['200 × 300', 200, 300]];
+// Only for this visit: the picture, zoom, selection and the outline being drawn.
+const PV = { hasImage: false, step: 'corners', zoom: 1, sel: null, knob: null, draft: [], drag: null, moved: false, lastH: 20 };
+let phCal = { error: null, H: null, back: null, cam: null };
+
+function phCalibrate() {
+  phCal = { error: PF.imgW ? 'setCorners' : null, H: null, back: null, cam: null };
+  if (!PF.quad) return;
+  const r = solveHomography(PF.quad, PF.ref.w, PF.ref.h, PF.imgW, PF.imgH);
+  if (r.error) { phCal.error = r.error; return; }
+  const est = cameraOver(r.H, PF.imgW, PF.imgH);
+  phCal = { error: null, H: r.H, back: invertH(r.H), est, cam: PF.camZ ? { x: est ? est.x : 0, y: est ? est.y : 0, z: PF.camZ } : est };
+}
+const phMeasure = t => phCal.H ? toolRect(t, phCal.H, phCal.cam) : null;
+function phSay(text, bad = false) { phEl.msg.textContent = text; phEl.msg.classList.toggle('bad', bad); }
+// shown until the corners have been placed
+const phStartQuad = () => [[0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75]].map(([x, y]) => [x * PF.imgW, y * PF.imgH]);
+const phTool = () => PF.tools.find(t => t.id === PV.sel) || null;
+
+// ── Drawing ──
+function phLayout() {
+  const fit = Math.min((phEl.stage.clientWidth || 800) / PF.imgW, innerHeight * 0.55 / PF.imgH);
+  PV.scale = fit * PV.zoom;
+  phEl.sheet.style.width = PF.imgW * PV.scale + 'px';
+  phEl.sheet.style.height = PF.imgH * PV.scale + 'px';
+  phEl.svg.setAttribute('viewBox', `0 0 ${PF.imgW} ${PF.imgH}`);
+  phEl.zoom.textContent = Math.round(PV.zoom * 100) + '%';
+}
+function phDraw() {
+  const svg = phEl.svg;
+  if (!PF.imgW) { svg.replaceChildren(); return; }
+  const at = document.activeElement?.dataset?.knob, px = v => v / PV.scale;
+  svg.replaceChildren();
+  const path = (pts, cls, closed = true) => svgEl(closed ? 'polygon' : 'polyline', { points: pts.map(p => p.join(',')).join(' '), class: cls }, svg);
+  const knob = (p, key, label, cls = '') => {
+    const c = svgEl('circle', { cx: p[0], cy: p[1], r: px(matchMedia('(pointer:coarse)').matches ? 13 : 7), class: 'knob ' + cls, tabindex: 0, role: 'button', 'aria-label': label }, svg);
+    c.dataset.knob = key;
+    if (key === at) c.focus({ preventScroll: true });
+  };
+  const quad = PF.quad || phStartQuad();
+  if (phCal.back) {
+    // the measured plane, every 10 mm: does it match the mat?
+    const { w, h } = PF.ref, step = Math.max(10, Math.ceil(Math.max(w, h) / 600) * 10);
+    let d = '';
+    const line = (a, b) => { d += 'M' + toMm(phCal.back, a).join(' ') + 'L' + toMm(phCal.back, b).join(' '); };
+    for (let x = step; x < w - 1e-6; x += step) line([x, 0], [x, h]);
+    for (let y = step; y < h - 1e-6; y += step) line([0, y], [w, y]);
+    if (PV.step === 'corners') svgEl('path', { d, class: 'grid' }, svg);
+  }
+  path(quad, 'quad');
+  for (const t of PF.tools) {
+    const g = path(t.pts, 'tool' + (t.on ? '' : ' off') + (t.id === PV.sel && PV.step === 'tools' ? ' sel' : ''));
+    g.dataset.tool = t.id;
+    const c = t.pts.reduce((s, p) => [s[0] + p[0] / t.pts.length, s[1] + p[1] / t.pts.length], [0, 0]);
+    svgEl('text', { x: c[0], y: c[1], 'font-size': px(14) }, svg).textContent = t.name;
+  }
+  if (PV.step === 'corners') quad.forEach((p, i) => knob(p, 'q' + i, `${phText('corner')} ${i + 1}`));
+  else if (PV.draft.length) {
+    path(PV.draft, 'draft', false);
+    PV.draft.forEach((p, i) => knob(p, 'd' + i, `${phText('point')} ${i + 1}`, i ? '' : 'first'));
+  } else if (phTool()) phTool().pts.forEach((p, i) => knob(p, 'p' + i, `${phText('point')} ${i + 1}`, PV.knob === 'p' + i ? 'sel' : ''));
+}
+function phList() {
+  phEl.list.replaceChildren(...PF.tools.map(t => {
+    const li = document.createElement('li');
+    li.className = t.id === PV.sel ? 'sel' : '';
+    li.dataset.id = t.id;
+    const field = (type, label, set, wrap = true) => {
+      const i = document.createElement('input');
+      i.type = type;
+      if (type === 'checkbox') i.checked = set.get(); else i.value = set.get();
+      if (wrap) { const l = document.createElement('label'); const s = document.createElement('span'); s.textContent = label; type === 'checkbox' ? l.append(i, s) : l.append(s, i); li.append(l); }
+      else { i.setAttribute('aria-label', label); li.append(i); }
+      i.addEventListener(type === 'text' ? 'input' : 'change', () => { set.put(type === 'checkbox' ? i.checked : i.value, i); phSizes(); phDraw(); });
+      return i;
+    };
+    field('checkbox', phText('use'), { get: () => t.on, put: v => { t.on = v; } }).dataset.f = 'on';
+    const name = field('text', phText('name'), { get: () => t.name, put: v => { t.name = v.slice(0, 60); } }, false);
+    name.dataset.f = 'name'; name.dir = 'auto'; name.maxLength = 60;
+    const size = document.createElement('span');
+    size.className = 'size'; li.append(size);
+    const h = field('number', `${phText('height')} (${phText('mm')})`, { get: () => t.h, put: (v, i) => {
+      const n = v.trim() === '' ? NaN : +v;
+      if (Number.isFinite(n)) { t.h = Math.min(H_MAX, Math.max(0, n)); PV.lastH = t.h; }
+      i.value = t.h;
+    } });
+    Object.assign(h, { min: 0, max: H_MAX, step: 1, dir: 'ltr' }); h.dataset.f = 'h';
+    field('checkbox', phText('flat'), { get: () => t.flat, put: v => { t.flat = v; } }).dataset.f = 'flat';
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = phText('del'); del.dataset.f = 'del';
+    del.setAttribute('aria-label', `${phText('del')} ${t.name}`);
+    del.onclick = () => { PF.tools = PF.tools.filter(x => x !== t); if (PV.sel === t.id) PV.sel = null; phRefresh(); phEl.svg.focus({ preventScroll: true }); };
+    li.append(del);
+    li.addEventListener('focusin', () => {
+      if (PV.sel === t.id || PV.draft.length) return;
+      PV.sel = t.id; PV.knob = null;
+      phEl.list.querySelectorAll('li').forEach(x => x.classList.toggle('sel', x === li));
+      phDraw();
+    });
+    return li;
+  }));
+  phSizes();
+}
+function phSizes() {
+  for (const li of phEl.list.children) {
+    const t = PF.tools.find(x => x.id === +li.dataset.id), r = t && phMeasure(t);
+    li.querySelector('.size').textContent = r ? `${r.w.toFixed(1)} × ${r.d.toFixed(1)} ${phText('mm')}` + (canCorrect(t.h, phCal.cam) ? '' : ' ' + phText('noFix')) : phText('noSize');
+  }
+}
+function phRefresh() {
+  phCalibrate();
+  document.querySelectorAll('#modal-photo [data-ph]').forEach(e => { e.textContent = phText(e.dataset.ph); });
+  phEl.title.textContent = `${phText('title')} · ${MODE_TABS.find(t => t.id === MODE.mode).label}`;
+  phEl.preset.options[0].textContent = phText('custom');
+  for (const [k, on] of [['corners', PV.step === 'corners'], ['tools', PV.step === 'tools']]) phEl['step-' + k].setAttribute('aria-pressed', String(on));
+  phEl.corners.hidden = PV.step !== 'corners' || !PF.imgW;
+  phEl['tools-pane'].hidden = PV.step !== 'tools' || !PF.imgW;
+  phEl['step-corners'].disabled = phEl['step-tools'].disabled = !PF.imgW;
+  phEl.stage.hidden = !PF.imgW;
+  phEl.hint.textContent = phText(!PF.imgW ? 'hintNone' : PV.step === 'corners' ? 'hintCorners' : 'hintTools') + (PF.imgW && !PV.hasImage ? ' ' + phText('hintGround') : '');
+  if (document.activeElement !== phEl.w) phEl.w.value = PF.ref.w ?? '';
+  if (document.activeElement !== phEl.h) phEl.h.value = PF.ref.h ?? '';
+  phEl.preset.value = String(PH_PRESETS.findIndex(p => p[1] === PF.ref.w && p[2] === PF.ref.h));
+  if (document.activeElement !== phEl.cam) phEl.cam.value = PF.camZ ?? '';
+  phEl.cam.placeholder = phCal.est ? Math.round(phCal.est.z) : '—';
+  phEl.clear.value = PF.clear;
+  phEl['close-shape'].disabled = !PV.draft.length;
+  phEl.undo.disabled = !PV.draft.length && PV.knob === null;
+  phEl.tall.disabled = !phEl.resize.checked;
+  phEl['tall-row'].hidden = MODE.mode === 'boxes';        // a box always closes over its tools
+  if (PF.imgW) phLayout();
+  phDraw();
+  phList();
+}
+
+// ── Photo ──
+phEl.preset.append(new Option('', '-1'), ...PH_PRESETS.map((p, i) => new Option(p[0], i)));
+phEl.load.onclick = () => phEl.file.click();
+phEl.file.addEventListener('change', async () => {
+  const file = phEl.file.files[0];
+  phEl.file.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (!img.naturalWidth) throw new Error('empty image');
+    const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const marked = PF.quad || PF.tools.length || PV.draft.length;
+    const back = !PV.hasImage && marked && w === PF.imgW && h === PF.imgH;      // the ground of a loaded session
+    if (marked && !back && !confirm(phText('replace'))) return;
+    if (!back) { Object.assign(PF, { quad: null, camZ: null, tools: [] }); Object.assign(PV, { draft: [], sel: null, knob: null, step: 'corners' }); }
+    Object.assign(PF, { imgW: w, imgH: h });
+    Object.assign(phEl.canvas, { width: w, height: h });
+    phEl.canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    PV.hasImage = true; PV.zoom = 1;
+    phRefresh();
+    phSay(back ? phText('sameSize') : '');
+  } catch (err) {
+    console.warn('OneWall: photo not readable', err);
+    phSay(phText('badFile'), true);
+  } finally { URL.revokeObjectURL(url); }
+});
+
+// ── Known rectangle ──
+const phCornerCheck = () => { phRefresh(); phSay(phCal.error ? phText(phCal.error) : '', !!phCal.error && phCal.error !== 'setCorners'); };
+for (const k of ['w', 'h']) phEl[k].addEventListener('input', () => { const v = parseFloat(phEl[k].value); PF.ref[k] = Number.isFinite(v) ? v : null; phCornerCheck(); });
+phEl.preset.addEventListener('change', () => { const p = PH_PRESETS[+phEl.preset.value]; if (p) { PF.ref = { w: p[1], h: p[2] }; phCornerCheck(); } });
+phEl.cam.addEventListener('input', () => { const v = parseFloat(phEl.cam.value); PF.camZ = v > 0 && Number.isFinite(v) ? v : null; phRefresh(); });
+function phStep(step) {
+  if (step === 'tools') { phCalibrate(); if (phCal.error) { phSay(phText(phCal.error), true); return; } }
+  PV.step = step; PV.knob = null;
+  phRefresh(); phSay('');
+}
+phEl['step-corners'].onclick = () => phStep('corners');
+phEl['step-tools'].onclick = () => phStep('tools');
+const phZoom = f => {
+  const s = phEl.stage, cx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, cy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight;
+  PV.zoom = Math.min(8, Math.max(1, PV.zoom * f));
+  phLayout(); phDraw();
+  s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2;
+};
+phEl.in.onclick = () => phZoom(1.5);
+phEl.out.onclick = () => phZoom(1 / 1.5);
+phEl.in.setAttribute('aria-label', 'Zoom in'); phEl.out.setAttribute('aria-label', 'Zoom out');
+
+// ── Points: q = corner, d = outline being drawn, p = point of the selected tool ──
+const phPoints = key => key[0] === 'q' ? (PF.quad ||= phStartQuad()) : key[0] === 'd' ? PV.draft : phTool().pts;
+function phMovePoint(key, x, y) {
+  phPoints(key)[+key.slice(1)] = [Math.min(PF.imgW, Math.max(0, x)), Math.min(PF.imgH, Math.max(0, y))];
+  if (key[0] === 'q') phCornerCheck(); else { phDraw(); phSizes(); }
+}
+function phPos(e) {
+  const r = phEl.svg.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * PF.imgW, (e.clientY - r.top) / r.height * PF.imgH];
+}
+phEl.svg.addEventListener('pointerdown', e => {
+  PV.moved = PV.held = false;
+  const key = e.target.dataset?.knob;
+  if (!key || e.button) return;
+  e.preventDefault();
+  const p = phPoints(key)[+key.slice(1)], at = phPos(e);
+  PV.drag = { key, id: e.pointerId, off: [p[0] - at[0], p[1] - at[1]], from: [e.clientX, e.clientY] };
+  PV.knob = key;
+  e.target.focus({ preventScroll: true });
+  phEl.svg.setPointerCapture(e.pointerId);
+});
+phEl.svg.addEventListener('pointermove', e => {
+  const d = PV.drag;
+  if (!d || d.id !== e.pointerId) return;
+  if (!PV.moved && Math.hypot(e.clientX - d.from[0], e.clientY - d.from[1]) < 3) return;
+  PV.moved = true;
+  const at = phPos(e);
+  phMovePoint(d.key, at[0] + d.off[0], at[1] + d.off[1]);
+});
+const phDrop = e => {
+  if (!PV.drag || PV.drag.id !== e.pointerId) return;
+  const { key } = PV.drag;
+  PV.drag = null;
+  PV.held = true;                                  // the click that follows belongs to this knob
+  if (e.type === 'pointerup' && !PV.moved && key === 'd0' && PV.draft.length > 2) phCloseShape();
+  else phRefresh();
+};
+phEl.svg.addEventListener('pointerup', phDrop);
+phEl.svg.addEventListener('pointercancel', phDrop);
+phEl.svg.addEventListener('click', e => {
+  if (PV.held) { PV.held = false; return; }
+  if (PV.step !== 'tools') return;
+  const id = e.target.dataset?.tool;
+  if (id && !PV.draft.length) { PV.sel = +id; PV.knob = null; phRefresh(); return; }
+  if (!PV.draft.length) { PV.sel = null; PV.knob = null; }
+  PV.draft.push(phPos(e));
+  phSay('');
+  phRefresh();
+  phEl.svg.focus({ preventScroll: true });
+});
+function phCloseShape() {
+  if (PV.draft.length < 3) { phSay(phText('few'), true); return; }
+  const id = Math.max(0, ...PF.tools.map(t => t.id)) + 1;
+  PF.tools.push({ id, name: `${phText('tool')} ${id}`, on: true, h: PV.lastH, flat: false, pts: PV.draft });
+  Object.assign(PV, { draft: [], sel: id, knob: null });
+  phSay('');
+  phRefresh();
+}
+function phRemovePoint() {
+  if (PV.draft.length) { PV.draft.splice(PV.knob && PV.knob[0] === 'd' ? +PV.knob.slice(1) : PV.draft.length - 1, 1); }
+  else if (phTool() && PV.knob && PV.knob[0] === 'p') {
+    if (phTool().pts.length <= 3) { phSay(phText('few'), true); return; }
+    phTool().pts.splice(+PV.knob.slice(1), 1);
+  } else return;
+  PV.knob = null;
+  phRefresh();
+  phEl.svg.focus({ preventScroll: true });
+}
+phEl['close-shape'].onclick = phCloseShape;
+phEl.undo.onclick = phRemovePoint;
+phEl.svg.addEventListener('keydown', e => {
+  const key = e.target.dataset?.knob, arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (arrow && key) {
+    e.preventDefault();
+    const p = phPoints(key)[+key.slice(1)], n = e.shiftKey ? 10 : 1;
+    PV.knob = key;
+    phMovePoint(key, p[0] + arrow[0] * n, p[1] + arrow[1] * n);
+  } else if (e.key === 'Enter' && PV.draft.length) { e.preventDefault(); phCloseShape(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); if (key && key[0] !== 'q') PV.knob = key; phRemovePoint(); }
+});
+
+// ── Making the compartments ──
+phEl.clear.addEventListener('change', () => { const v = parseFloat(phEl.clear.value); if (Number.isFinite(v)) PF.clear = Math.min(20, Math.max(0, v)); phEl.clear.value = PF.clear; });
+phEl.keep.onchange = phEl.resize.onchange = () => { phEl.tall.disabled = !phEl.resize.checked; };
+const PH_TABS = {
+  trays: { state: TP, put: l => { TL.layout = l; TV.sel = null; }, gui: () => fTray },
+  gridfinity: { state: GP, put: l => { GD.layout = l; }, gui: () => fGf },
+  boxes: { state: XP, put: l => { XP.div_layout = splitLayout(l); }, gui: () => fBox },
+};
+// a layout with no divider is the same as no layout
+function splitLayout(raw) { const l = sanitizeLayout(raw); return l && l.dir ? l : null; }
+phEl.apply.onclick = () => {
+  const tab = MODE.mode, T = PH_TABS[tab];
+  if (!T) return;
+  phCalibrate();
+  if (phCal.error) { phSay(phText(phCal.error), true); return; }
+  if (PV.draft.length) { phSay(phText('few'), true); if (PV.draft.length < 3) return; phCloseShape(); }
+  const chosen = PF.tools.filter(t => t.on), tools = chosen.map(t => ({ name: t.name.trim() || phText('tool'), h: t.h, ...phMeasure(t) })).filter(t => t.w > 0);
+  const bp = currentPlate(), resize = phEl.resize.checked;
+  const r = fitTab(tab, T.state, tools, { resize, clear: PF.clear, tall: resize && phEl.tall.checked,
+    bed: { w: bp.w - 2 * PRINTER.margin, d: bp.d - 2 * PRINTER.margin } });
+  if (!r.ok) {
+    const s = r.size, unit = tab === 'gridfinity' ? statusCopy(' units', ' יחידות') : ' ' + phText('mm');
+    const dims = s && [s.w, s.d, s.h].filter(v => v !== undefined).join('×') + unit + (s.dims === 'inside' ? statusCopy(' inside', ' פנימי') : s.dims ? statusCopy(' outside', ' חיצוני') : '');
+    phSay(r.why === 'nofit' ? phText('noFit', dims) : r.why === 'height' ? phText('boxHigh', r.limit) : phText(r.why), true);
+    return;
+  }
+  const switched = tab === 'gridfinity' && (GP.part !== 'bin' || GP.style !== 'normal');
+  Object.assign(T.state, r.set);
+  T.put(r.layout);
+  PF.placed[tab] = r.placed;
+  if (tab === 'gridfinity') snapLegs();
+  if (tab === 'boxes') syncBoxGui();
+  T.gui().controllersRecursive().forEach(c => c.updateDisplay());
+  needsFrame = needsFrame || Object.keys(r.set).length > 0;
+  scheduleRebuild();
+  phSay([phText('done', r.cells.length), switched && phText('toNormal'), r.clear > PF.clear + 0.05 && phText('wider', r.clear.toFixed(1)),
+         r.proud.length && phText('proud', r.proud.join(', ')), r.capped && phText('capped')].filter(Boolean).join(' '));
+  window.owTrack && owTrack('photo_fit', { mode: tab, tools: tools.length });
+};
+// Status line: tools whose compartment is gone after a later change.
+function photoNote(tab) {
+  if (tab === 'gridfinity' && GP.style === 'lite') return GD.layout ? '  ⚠ ' + phText('lite') : '';
+  const layout = { trays: TL.layout, gridfinity: GD.layout, boxes: XP.div_layout }[tab];
+  const names = misfits(tab, PH_TABS[tab].state, layout, PF.placed[tab]);
+  return names.length ? '  ⚠ ' + phText('lost', names.join(', ')) : '';
+}
+function openPhoto() {
+  if (!PH_TABS[MODE.mode]) return;
+  phSay('');
+  phDialog.showModal();
+  phRefresh();
+}
+document.getElementById('te-photo').onclick = openPhoto;
+addEventListener('resize', () => { if (phDialog.open && PF.imgW) { phLayout(); phDraw(); } });
+function loadPhoto(data) {
+  Object.assign(PF, sanitizePhoto(data.photo));
+  GD.layout = splitLayout(data.gridfinity_layout);
+  XP.div_layout = null;
+  Object.assign(PV, { hasImage: false, step: PF.tools.length ? 'tools' : 'corners', zoom: 1, sel: null, knob: null, draft: [] });
+  Object.assign(phEl.canvas, { width: 1, height: 1 });
+  if (phDialog.open) phRefresh();
+}
+
+// ════════════════════════════════════════════════════════════
 //  SESSION — save / load all parameters to/from a JSON file
 // ════════════════════════════════════════════════════════════
 function snapshotSession() {
@@ -4256,6 +4785,8 @@ function snapshotSession() {
     mode:     MODE.mode,
     params:   { ...P },
     gridfinity: { ...GP },
+    gridfinity_layout: GD.layout,
+    photo: PF,                         // outlines and sizes only, never the picture
     bayonet: { ...BP, view: BV.view, engage: BV.engage },
     container: { ...CP },
     tray: { ...TP, layout: TL.layout, view: TV.view },
@@ -4300,6 +4831,7 @@ function restoreSession(data) {
   if (data.gridfinity)
     for (const k of Object.keys(GP))
       if (k in data.gridfinity) GP[k] = data.gridfinity[k];
+  loadPhoto(data);
   if (data.bayonet) {
     for (const k of Object.keys(BP))
       if (k in data.bayonet) BP[k] = data.bayonet[k];
@@ -4341,7 +4873,7 @@ function restoreSession(data) {
   if (data.tray) {
     for (const k of Object.keys(TP))
       if (k in data.tray) TP[k] = data.tray[k];
-    if (data.tray.layout && typeof data.tray.layout === 'object') TL.layout = data.tray.layout;
+    if (data.tray.layout && typeof data.tray.layout === 'object') TL.layout = sanitizeLayout(data.tray.layout) || {};
     if (data.tray.view) TV.view = data.tray.view;
     TV.sel = null;
     fTray.controllersRecursive().forEach(c => c.updateDisplay());
@@ -4349,6 +4881,7 @@ function restoreSession(data) {
   if (data.box) {
     for (const k of BOX_KEYS)
       if (k in data.box) XP[k] = data.box[k];
+    XP.div_layout = splitLayout(data.box.div_layout);
     if (data.box.view) XV.view = data.box.view;
     if (data.box.open !== undefined) XV.open = data.box.open;
     XV.what = ['box', 'tub'].includes(data.box.what) ? data.box.what : 'all';
@@ -4687,7 +5220,8 @@ function autoExportBaseName() {
   return GP.part === 'bin'
     ? `gridfinity_bin_${GP.units_x}x${GP.units_y}x${GP.height_units}`
       + gfSuffix
-      + (GP.style !== 'lite' && (GP.div_x || GP.div_y)
+      + (GP.style !== 'lite' && GD.layout ? `_photo${planLayout(GD.layout, 100, 100, 1).cells.length}cells` : '')
+      + (GP.style !== 'lite' && !GD.layout && (GP.div_x || GP.div_y)
           ? `_div${GP.div_x}x${GP.div_y}` : '')
     : `gridfinity_plate_${num(GP.cells_x)}x${num(GP.cells_y)}`
       + `_m${GP.cell_mult}` + gfSuffix + fitSuffix;

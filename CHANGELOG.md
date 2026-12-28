@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased — photo fit
+
+- **From photo** in Trays, Gridfinity bins and Boxes: photograph tools on a cutting mat or next to an A4 sheet, outline them, and get one compartment per tool. The photo stays in the browser.
+- Photos taken at an angle are straightened from one rectangle of known size. Sizes are corrected for the height of each tool above the mat.
+- Keep the current size, or resize to fit. Bins grow in half units; boxes grow until they close over the tallest tool.
+- Gridfinity bins and boxes can now have dividers at free positions. "Equal dividers" goes back to the sliders.
+- The status line names a tool that loses its compartment after a later change.
+- Sessions keep the outlines and layouts, never the photo.
+
 ## 0.5.0 — 2026-12-23
 
 - The six modes share a light work surface, an illustrated mode selector and an ink parameter panel that folds away on phones.
